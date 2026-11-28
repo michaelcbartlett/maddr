@@ -1,0 +1,9 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\208-k9-pounce\\160244_00001_audio.mp4",
+  "source_sha256": "9bcfc167b9c239df6d8aaba77432e4ec1a36686fe770b8f372f105b3d1ce9f0d",
+  "frames": 124,
+  "fps": 24,
+  "audio_preserved": true,
+  "method": "AI-cleaned blank badge composited with per-frame template tracking, scale, rotation and local shading; original videos retained",
+  "unpatched_frames": []
+}

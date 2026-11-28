@@ -1,0 +1,29 @@
+[
+  {
+    "id": "901-noir-scientist-idle",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "body.png",
+    "item_reference": "calibration.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the scientist in <Picture 1>. <Picture 2> is an empty calibration swatch, not an object.\n\nsummary:\n[reference generation] Single scientist idle animation for a graphic-noir game.\n\nretention_analysis:\n<Picture 1>: fully_preserved - identity, silhouette, wardrobe, opaque goggles and drawing style. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Opaque black goggles without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.\n<Picture 2>: not_preserved - empty calibration swatch only.\n\ndetailed_description:\nFeet remain planted. Only an extremely slight chest breathing cycle. Both arms hang beside the torso exactly as the reference, both hands continuously visible outside the coat at the original hip height. Shoulders, elbows and wrists stay in the reference pose throughout. Never tuck hands behind the back, put hands in pockets, fold arms, raise arms or gesture. The final pose matches the first.\nSingle complete scientist only. Empty hands. Fixed three-quarter screen-right camera, slightly elevated.\nRoot remains centered, constant scale, full hair and boots within generous margins, ground at 90 percent.\nUniform flat dark blue-gray background, no scenery, floor shadow, text, glow or particles.\nSharp separate drawings without blur, blending or ghosting. No additional limbs or floating parts.\nExternal effects and modular equipment are rendered separately by the game.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "902-noir-scientist-walk",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "body.png",
+    "item_reference": "calibration.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the scientist in <Picture 1>. <Picture 2> is an empty calibration swatch, not an object.\n\nsummary:\n[reference generation] Single scientist walk animation for a graphic-noir game.\n\nretention_analysis:\n<Picture 1>: fully_preserved - identity, silhouette, wardrobe, opaque goggles and drawing style. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Opaque black goggles without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.\n<Picture 2>: not_preserved - empty calibration swatch only.\n\ndetailed_description:\nAlternating natural walking strides in place. Restrained arm counter-swing, level head. Match the first and last gait phase. No weapon or shooting.\nSingle complete scientist only. Empty hands. Fixed three-quarter screen-right camera, slightly elevated.\nRoot remains centered, constant scale, full hair and boots within generous margins, ground at 90 percent.\nUniform flat dark blue-gray background, no scenery, floor shadow, text, glow or particles.\nSharp separate drawings without blur, blending or ghosting. No additional limbs or floating parts.\nExternal effects and modular equipment are rendered separately by the game.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "903-noir-scientist-hurt",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "body.png",
+    "item_reference": "calibration.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the scientist in <Picture 1>. <Picture 2> is an empty calibration swatch, not an object.\n\nsummary:\n[reference generation] Single scientist hurt animation for a graphic-noir game.\n\nretention_analysis:\n<Picture 1>: fully_preserved - identity, silhouette, wardrobe, opaque goggles and drawing style. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Opaque black goggles without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.\n<Picture 2>: not_preserved - empty calibration swatch only.\n\ndetailed_description:\nAt one second recoil briefly through the shoulders, bend knees, then recover to neutral by three seconds. Hold.\nSingle complete scientist only. Empty hands. Fixed three-quarter screen-right camera, slightly elevated.\nRoot remains centered, constant scale, full hair and boots within generous margins, ground at 90 percent.\nUniform flat dark blue-gray background, no scenery, floor shadow, text, glow or particles.\nSharp separate drawings without blur, blending or ghosting. No additional limbs or floating parts.\nExternal effects and modular equipment are rendered separately by the game.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  }
+]

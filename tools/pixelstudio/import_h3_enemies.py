@@ -34,7 +34,7 @@ KINDS={
   'cornered':('144',R(42,26,2),24,False,500),'hurt':('131',[24,25,27,30,33],20,False,500),'frozen':('136',[90],1,False,500),
   'stunned':('135',R(39,30,3),9,True,500),'sick':('137',R(45,30,3),8,True,500),'hypnotized':('138',R(59,32,2),12,True,500),
   'burning':('140',R(71,24,2),14,True,500),'death':('133',R(37,28),24,False,330),'death_poison':('154',R(20,62,3),10,False,330),
-  'death_melt':('155',R(36,82,3),14,False,330),'death_burnt':('156',R(16,102,4),13,False,330)},
+  'death_melt':('155',R(36,82,3),14,False,330),'death_burnt':('156',[i for i in R(16,102,4) if i!=88],13,False,330)},
   'hits':{}}}
 
 

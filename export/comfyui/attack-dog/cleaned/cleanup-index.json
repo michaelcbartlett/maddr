@@ -1,0 +1,138 @@
+{
+  "clips": [
+    {
+      "id": "201-k9-idle",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\201-k9-idle\\cleaned_audio.mp4"
+    },
+    {
+      "id": "202-k9-walk",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\202-k9-walk\\cleaned_audio.mp4"
+    },
+    {
+      "id": "203-k9-trot",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\203-k9-trot\\cleaned_audio.mp4"
+    },
+    {
+      "id": "204-k9-run",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\204-k9-run\\cleaned_audio.mp4"
+    },
+    {
+      "id": "205-k9-start-stop",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\205-k9-start-stop\\cleaned_audio.mp4"
+    },
+    {
+      "id": "206-k9-alert-bark",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\206-k9-alert-bark\\cleaned_audio.mp4"
+    },
+    {
+      "id": "207-k9-bite",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\207-k9-bite\\cleaned_audio.mp4"
+    },
+    {
+      "id": "208-k9-pounce",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\208-k9-pounce\\cleaned_audio.mp4"
+    },
+    {
+      "id": "209-k9-hurt",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\209-k9-hurt\\cleaned_audio.mp4"
+    },
+    {
+      "id": "210-k9-stagger",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\210-k9-stagger\\cleaned_audio.mp4"
+    },
+    {
+      "id": "211-k9-stunned",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\211-k9-stunned\\cleaned_audio.mp4"
+    },
+    {
+      "id": "212-k9-frozen",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\212-k9-frozen\\cleaned_audio.mp4"
+    },
+    {
+      "id": "213-k9-sick",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\213-k9-sick\\cleaned_audio.mp4"
+    },
+    {
+      "id": "214-k9-hypnotized",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\214-k9-hypnotized\\cleaned_audio.mp4"
+    },
+    {
+      "id": "215-k9-tazed",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\215-k9-tazed\\cleaned_audio.mp4"
+    },
+    {
+      "id": "216-k9-burning",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\216-k9-burning\\cleaned_audio.mp4"
+    },
+    {
+      "id": "217-k9-search",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\217-k9-search\\cleaned_audio.mp4"
+    },
+    {
+      "id": "218-k9-retreat",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\218-k9-retreat\\cleaned_audio.mp4"
+    },
+    {
+      "id": "219-k9-death-front",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\219-k9-death-front\\cleaned_audio.mp4"
+    },
+    {
+      "id": "220-k9-death-side",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\220-k9-death-side\\cleaned_audio.mp4"
+    },
+    {
+      "id": "221-k9-death-poison",
+      "frames": 124,
+      "patched_frames": 124,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\221-k9-death-poison\\cleaned_audio.mp4"
+    },
+    {
+      "id": "222-k9-death-ash",
+      "frames": 124,
+      "patched_frames": 66,
+      "output": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\222-k9-death-ash\\cleaned_audio.mp4"
+    }
+  ],
+  "total_frames": 2728,
+  "note": "Ash frames where the badge is no longer visible are left unchanged. Original videos and audio are retained."
+}

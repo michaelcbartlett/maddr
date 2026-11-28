@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] Clean alternating leg poses.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the same large armored man, brown mustache, navy helmet and gold badge, curved transparent closed visor covering the face, broad navy armor, gold star patches, blank solid chest plate, gray straps and guards, gloves, belt pouches, knee pads, boots, original short baton in its original hand. Preserve the original shapes, proportions, palette, outline and attached accessories. Follow an explicitly described final silhouette transformation when present.
+<Picture 2>: not_preserved.
+
+detailed_description:
+One complete original armored officer and attached clothing and baton only. Alternate deliberate in-place running steps at a controlled cadence, one full left-right cycle per second, with slight forward torso lean. Show one sharp solid shape for each arm, each leg and the single baton in every frame. Shoulders remain stable, visor remains lowered, original proportions fixed. Grip the rigid baton continuously in its original hand. Continue upright supported steps throughout all five seconds, with first and last gait phases matching. Root and camera fixed, flat empty dark blue-gray surroundings, generous clear margins, crisp pixel-art edges on every extremity.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

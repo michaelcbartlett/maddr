@@ -1,0 +1,7 @@
+{
+  "role": "mobile circling ranged enemy",
+  "first_wave_target": 14,
+  "behavior": "Circles the player and fires while repositioning. Distinct from the undercover three-shot burst and roundhouse enemy.",
+  "ready": false,
+  "note": "Animation preparation only; gameplay and MoGe import follow review. Frozen can reuse a held idle frame; elemental effects depend on fatal damage type."
+}

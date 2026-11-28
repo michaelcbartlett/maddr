@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Edit this exact pixel art police captain into a neutral animation conditioning sprite. Preserve his exact identity, proportions, chunky pixel style and black outlines, peaked cap with gold laurels, gray streaked brown hair and beard, cheek scar, cream rolled sleeve shirt, maroon tie, navy coat draped cape-like over shoulders with gold trim and maroon lining, badges, hanging sunglasses, radio, utility belt, charcoal cargo trousers and brown boots. Keep three-quarter view facing right and same standing full-body pose. Close his mouth into a stern neutral expression. Lower the red-and-cream megaphone in the same hand so it is held near waist/chest height pointing right, clearly separated from face and body silhouette. His other hand remains on his hip. Remove the three floating yellow sound marks and remove ground shadow. Only the single complete captain and attached clothing/accessories/one megaphone, generous margins on a genuinely transparent background. Do not add anything.",
+  "source": "references/source.png",
+  "output": "references/neutral-alpha.png",
+  "original_preserved": true
+}

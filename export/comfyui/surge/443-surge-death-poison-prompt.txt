@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the ONE electric speedster Surge from <Picture 1>.
+<Picture 2> is a calibration swatch only; never render its object.
+
+summary:
+[reference generation] One exhausted side collapse.
+
+retention_analysis:
+<Picture 1>: fully_preserved - swept spiky brown hair, navy eye mask with white eyes, uncovered lower face, gold round lightning ear discs, navy fitted suit, gold lightning chest emblem and suit trim, cyan luminous inset strips, gray knee pads, gold belt with lightning buckle and side pouch, fingerless gloves, navy/gold boots with cyan soles, original proportions, thick outlines and chunky pixel palette.
+<Picture 2>: not_preserved - calibration only.
+
+detailed_description:
+One complete character in the original three-quarter SCREEN-RIGHT view. Exactly two natural arms, two legs, original face, costume and attached accessories. Hands empty, no weapon. Cyan suit strips are inset details and remain attached, not floating lightning. Fixed body scale and root except the explicitly described death transformation.
+Use smaller reference size. Hunch, knees weaken, lower to knees by 1.4s and settle onto near side by 2.7s. Hold entirely still after 3.2s. Game supplies green tint, no vomiting or expelled material.
+Keep all hair, hands, boots and fallen body inside generous canvas margins. Uniform flat dark blue-gray background. No floor shadow, dust, smoke, particles, fire, sparks, detached lightning, energy ball, projectile, glow trail, incoming object, second character, duplicate limb, lettering, blood, gore, skeleton or wounds. Game supplies fire and electrical effects separately. Fixed camera: no zoom, pan, orbit or cuts. Crisp pixel frames, no motion blur, smoothing or ghosting.
+
+overall_soundscape:
+Silent. No voice, music or sound effects.
+
+non_diegetic_music:
+N/A

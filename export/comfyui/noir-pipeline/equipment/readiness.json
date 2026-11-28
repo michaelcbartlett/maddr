@@ -1,0 +1,2431 @@
+{
+  "version": 1,
+  "scientist_rig": "godot/noir/ready_doctor_rig.gd",
+  "scientist_pose_index_sha256": "fbe4056e82695af0a28234a134a6f898aa2388939fbe13922c7b1bd6f53bfe8d",
+  "views": [
+    "east",
+    "southeast",
+    "south",
+    "southwest",
+    "west",
+    "northwest",
+    "north",
+    "northeast"
+  ],
+  "installed_prototype_modules": [
+    {
+      "id": "long_barrel",
+      "name": "Extended Barrel",
+      "description": "+25% blaster damage per level",
+      "price": 8,
+      "max_level": 2,
+      "rig_property": "barrel_variant",
+      "effect": "damage",
+      "per_level": 0.25
+    },
+    {
+      "id": "fast_capacitor",
+      "name": "Rapid Capacitor",
+      "description": "+20% fire rate per level",
+      "price": 8,
+      "max_level": 2,
+      "rig_property": "capacitor_variant",
+      "effect": "fire_rate",
+      "per_level": 0.2
+    },
+    {
+      "id": "impact_rail",
+      "name": "Impact Rail",
+      "description": "+50% shot knockback",
+      "price": 6,
+      "max_level": 1,
+      "rig_property": "addon_variant",
+      "effect": "strength",
+      "per_level": 0.5
+    }
+  ],
+  "routing_is_provisional": true,
+  "legacy_items": [
+    {
+      "id": "phase_extender",
+      "name": "Phase Extender",
+      "look": "A violet phase coil on the belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "phase_governor",
+      "name": "Phase Governor",
+      "look": "A compact cyan phase regulator on the belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "palm_driver",
+      "name": "Palm Driver",
+      "look": "A compact impact pad on the pushing palm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "repulsor_brace",
+      "name": "Repulsor Brace",
+      "look": "A small repulsor coil around the pushing wrist",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "pressure_fan",
+      "name": "Pressure Fan",
+      "look": "A broad pressure vent on the pushing glove",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "phase_stimulant",
+      "name": "Phase Stimulant",
+      "look": "A cyan capsule bottle on the belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "adrenal_booster",
+      "name": "Adrenal Booster",
+      "look": "An orange capsule bottle on the belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shock_buffer",
+      "name": "Shock Buffer",
+      "look": "A padded copper shock absorber clipped inside the lab coat",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "overclocked_nerves",
+      "name": "Overclocked Nerves",
+      "look": "A tiny nerve stimulator clipped to the collar",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "capacitor",
+      "name": "Patience Capacitor",
+      "look": "Copper capacitor with three amber charge windows on the gun",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "charge_capacitor",
+      "name": "Charge Capacitor",
+      "look": "Blue capacitor with three cyan charge windows on the gun",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "rhythm_capacitor",
+      "name": "Rhythm Capacitor",
+      "look": "Gun-mounted timing capacitor with a blinking green LED",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "strong_capacitor",
+      "name": "Strong Capacitor",
+      "look": "Red capacitor with an illuminated plus sign",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "weak_capacitor",
+      "name": "Weak Capacitor",
+      "look": "Violet capacitor with a descending health indicator",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "blood_power",
+      "name": "Blood Power",
+      "look": "A red power cell clipped to the blaster",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "adrenaline_power",
+      "name": "Adrenaline Power",
+      "look": "An amber emergency power cell clipped to the blaster",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "kinetic_power",
+      "name": "Kinetic Power",
+      "look": "A compact flywheel power unit",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "isolated_power",
+      "name": "Isolated Power",
+      "look": "A small stabilizing power unit",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "tesla_helmet",
+      "name": "Electrode Helmet",
+      "look": "Silver wire cage helmet with copper electrodes and blue sparks",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": true
+    },
+    {
+      "id": "bionic_arm",
+      "name": "Bionic Arm",
+      "look": "A metal arm with a glowing fist",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": true
+    },
+    {
+      "id": "fins",
+      "name": "Cooling Fins",
+      "look": "Fins line the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "cell",
+      "name": "Power Cell",
+      "look": "Glowing cell under the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "telescope",
+      "name": "Telescoping Monocle",
+      "look": "A stacked spyglass eyepiece that extends from your eye as you aim",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "monocle",
+      "name": "Monocle of Disdain",
+      "look": "A big brass monocle on a chain",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "scope",
+      "name": "Targeting Scope",
+      "look": "Scope on top; the barrel gets longer",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "flare",
+      "name": "Flared Muzzle",
+      "look": "Wider muzzle cone",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "drill",
+      "name": "Drill Tip",
+      "look": "Drill bit on the muzzle",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "coat",
+      "name": "Lead-Lined Coat",
+      "look": "Grey riveted lab coat (2+: shoulder pads)",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "boots",
+      "name": "Rejuvenation Pills",
+      "look": "A small bottle of bright rejuvenation capsules clipped to the belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "magnet",
+      "name": "Scrap Magnet",
+      "look": "Giant magnet on your backpack",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": true
+    },
+    {
+      "id": "serum",
+      "name": "Regen Serum",
+      "look": "Green vial on your belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "thermite",
+      "name": "Thermite Tank",
+      "look": "Fuel tank; your hair catches fire",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "acid",
+      "name": "Acid Canister",
+      "look": "Yellow canister; acid stains on your coat",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "poison",
+      "name": "Toxin Vial",
+      "look": "Green vial; gas mask at your neck",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "napalm",
+      "name": "Napalm Gel",
+      "look": "A sticky orange gel canister",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "spores",
+      "name": "Toxic Spores",
+      "look": "A puffing green spore pod",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "bleed",
+      "name": "Serrated Edge",
+      "look": "Serrated blade; blood spatter on your coat",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla Prong",
+      "look": "Tesla prong on the gun and an antenna in your hair",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "cryo",
+      "name": "Cryo Coil",
+      "look": "Ice coil on the barrel; ice crystals on your shoulders",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "auto",
+      "name": "Hair Trigger",
+      "look": "Ammo feed belt",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "split",
+      "name": "Splitter Nozzle",
+      "look": "Another nozzle on the muzzle",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "hypno",
+      "name": "Hypno Disc",
+      "look": "Spinning spiral disc; spiral badge on your chest",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "virus",
+      "name": "Plague Drum",
+      "look": "Biohazard drum; biohazard patch on your arm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "grenade",
+      "name": "Grenade Clip",
+      "look": "Grenade on the gun; bandolier across your chest",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "clock",
+      "name": "Time Bomb Dispenser",
+      "look": "Alarm clock on the gun and your belt",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "remote",
+      "name": "Remote Mine Layer",
+      "look": "Antenna on the gun and on your backpack",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "syringe",
+      "name": "Life Suck Syringe",
+      "look": "Blood syringe; vampire cape",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "goggles",
+      "name": "Blast Goggles",
+      "look": "Orange blast goggles",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "pickpocket",
+      "name": "Pickpocket Glove",
+      "look": "A sticky-fingered glove",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "overkill",
+      "name": "Overkill Charge",
+      "look": "A smoking over-volted charge cell",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "greed",
+      "name": "Greed Gland",
+      "look": "Gold chain; gold-plated barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "orb",
+      "name": "Plasma Orb",
+      "look": "Orbiting orb",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "sustain",
+      "name": "Sustained Beam Emitter",
+      "look": "Glowing red capacitor rings on the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "lens",
+      "name": "Focusing Lens",
+      "look": "A crystal lens clamped over the emitter",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "offhand",
+      "name": "Bionic Weapon Mount",
+      "look": "A metal arm holding a rear-facing weapon",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "gLaser",
+      "name": "Laser Emitter",
+      "look": "Extra laser barrel bolted on",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "gBullet",
+      "name": "Bullet Barrel",
+      "look": "Extra gun barrel bolted on",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "gRazor",
+      "name": "Razor Launcher",
+      "look": "Extra saw launcher bolted on",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "disint",
+      "name": "Disintegration Lens",
+      "look": "Red crystal on the gun; a red cyber-eye",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "reactor",
+      "name": "Doomsday Reactor",
+      "look": "Reactor on the gun and glowing in your chest",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "hive",
+      "name": "Hive Mind Antenna",
+      "look": "Glass brain dome on your head",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "zero",
+      "name": "Absolute Zero Core",
+      "look": "Frosty barrel; your hair turns icy blue",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "storm",
+      "name": "Storm Generator",
+      "look": "Twin storm rods",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "nuke",
+      "name": "Mini Nuke Payload",
+      "look": "Nuke on the gun; radiation patch",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "moon",
+      "name": "Moon Laser Uplink",
+      "look": "Satellite dish on the gun and backpack",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "mutagen",
+      "name": "Mutagen Overdose",
+      "look": "Your skin turns green",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "singular",
+      "name": "Pocket Singularity",
+      "look": "A black hole floats near you",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "core_isotope",
+      "name": "Unstable Isotope Pack",
+      "look": "Bubbling green isotope tank on your back",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "core_hamster",
+      "name": "Hamster Wheel Pack",
+      "look": "A hamster running in a wheel on your back",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "core_battery",
+      "name": "Stolen Car Battery",
+      "look": "Car battery backpack, jumper cables clamped to your head",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "core_brain",
+      "name": "Brain in a Jar",
+      "look": "A floating brain in a jar, wired to your temple",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "time_freeze",
+      "name": "Time Freeze",
+      "look": "Blue clock emitter on the bionic wrist",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "proximity_bomb",
+      "name": "Proximity Bomb",
+      "look": "Red proximity detonator on the bionic arm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "seeker_rack",
+      "name": "Triple Seeker Rack",
+      "look": "Three pink-tipped rocket tubes on the bionic forearm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shrink_ray",
+      "name": "Shrink Ray",
+      "look": "A violet ray dish on the bionic wrist",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "freeze_ray",
+      "name": "Freeze Ray",
+      "look": "A frosted cryo nozzle on the bionic wrist",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "knife",
+      "name": "Switchblade",
+      "look": "A flick-out switchblade clipped to the bionic fist",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "whip",
+      "name": "Shock Whip",
+      "look": "A coiled electrified whip hanging from the bionic fist",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "katana",
+      "name": "Mad Katana",
+      "look": "A long glowing katana gripped in the bionic fist",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "servos",
+      "name": "Overclocked Servos",
+      "look": "Whirring servo rings on the bionic elbow",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "extender",
+      "name": "Telescoping Forearm",
+      "look": "A sliding piston section in the bionic forearm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "knuckles",
+      "name": "Brass Knuckle Plating",
+      "look": "Riveted brass plates over the bionic knuckles",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "berserker",
+      "name": "Berserker Gyro",
+      "look": "A spinning red gyroscope bolted to the bionic shoulder",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "bellows",
+      "name": "Oxygen Bellows",
+      "look": "A leather bellows pumping air into the gun",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "venom",
+      "name": "Concentrated Venom",
+      "look": "A dripping green venom gland on the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "windings",
+      "name": "Copper Windings",
+      "look": "Tight copper coil windings around the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "uranium",
+      "name": "Uranium Slugs",
+      "look": "Glowing green slugs in a lead-lined hopper",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "geiger",
+      "name": "Geiger Amplifier",
+      "look": "A clicking Geiger counter strapped to the stock",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "payraise",
+      "name": "Henchman Pay Raise",
+      "look": "A wad of cash tucked in the coat pocket",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "kit_disguise",
+      "name": "Disguise Kit",
+      "look": "A fake moustache and tourist hat",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "kit_grenade",
+      "name": "Grenade Satchel",
+      "look": "A canvas satchel of grenades",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "kit_shrink_pill",
+      "name": "Shrinking Pills",
+      "look": "Violet shrinking capsules",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "kit_enlarge_pill",
+      "name": "Enlargement Pills",
+      "look": "Amber enlargement capsules",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "kit_tesla_coil",
+      "name": "Portable Tesla Coils",
+      "look": "Copper coil with a silver discharge cap",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "teleport",
+      "name": "Teleport Pads",
+      "look": "Two glowing purple floor pads clipped to the lab coat",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "vault_plating",
+      "name": "Vault Door Plating",
+      "look": "Riveted steel slabs cut from a vault door",
+      "routes": [
+        "prop_or_effect_review"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "money_counter",
+      "name": "Money Counter Motor",
+      "look": "A whirring bank-note counter feeding the breech",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "dye_pack",
+      "name": "Exploding Dye Pack",
+      "look": "A red dye pack taped under the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "tumbler_scope",
+      "name": "Tumbler Lockpick Scope",
+      "look": "A safecracker tumbler dial mounted as a sight",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "gold_reserve",
+      "name": "Federal Gold Reserve",
+      "look": "Gold bars stacked along the stock",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "zigzag",
+      "name": "Viper Zigzag",
+      "look": "Pink speed coils at the ankles",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "iron_slam",
+      "name": "Ironclad Leap",
+      "look": "Gold impact pistons on the boots",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "bullion",
+      "name": "Gold Bullion Ballast",
+      "look": "A stolen gold bar strapped under the barrel",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "rail_spike",
+      "name": "Rail Spike Bayonet",
+      "look": "An iron rail spike lashed under the muzzle",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "steam_piston",
+      "name": "Steam Piston Rings",
+      "look": "Brass piston rings on the barrel that puff steam",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "firebox",
+      "name": "Locomotive Firebox",
+      "look": "A glowing coal firebox under the gun",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "headlamp",
+      "name": "Express Headlamp",
+      "look": "A huge brass locomotive headlamp on top of the gun",
+      "routes": [
+        "illustrated_scientist_layer",
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "ebola",
+      "name": "Ebola Ammo",
+      "look": "A sealed yellow biohazard magazine",
+      "routes": [
+        "ink_weapon_geometry"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shove_burn",
+      "name": "Palm Igniter",
+      "look": "Igniter module fitted to the palm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shove_poison",
+      "name": "Palm Venom",
+      "look": "Venom module fitted to the palm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shove_frost",
+      "name": "Palm Cryocell",
+      "look": "Cryocell module fitted to the palm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shove_shock",
+      "name": "Palm Discharger",
+      "look": "Discharger module fitted to the palm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "dash_burn",
+      "name": "Phase Igniter",
+      "look": "Igniter module fitted to the phase boots",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "dash_poison",
+      "name": "Phase Venom",
+      "look": "Venom module fitted to the phase boots",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "dash_frost",
+      "name": "Phase Cryocell",
+      "look": "Cryocell module fitted to the phase boots",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "dash_shock",
+      "name": "Phase Discharger",
+      "look": "Discharger module fitted to the phase boots",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "shove_radiation",
+      "name": "Palm Isotope Cell",
+      "look": "Lead-lined isotope cell on the palm",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    },
+    {
+      "id": "dash_radiation",
+      "name": "Phase Isotope Cell",
+      "look": "Lead-lined isotope cell on the phase boots",
+      "routes": [
+        "illustrated_scientist_layer"
+      ],
+      "shop_ready": false,
+      "state": "needs_noir_port",
+      "required_gates": [
+        "design_and_slot_review",
+        "gameplay_port",
+        "illustrated_layers_or_weapon_geometry",
+        "exact_source_normals",
+        "per_pose_sockets_and_occlusion",
+        "walk_run_push_dash_turn_test",
+        "in_game_review"
+      ],
+      "first_pilot": false
+    }
+  ],
+  "rules": [
+    "Never use rejected geometric body limbs or turn on body_kit as finished equipment.",
+    "Weapon geometry reuses the grip and muzzle contract; it does not need new Scientist drawings.",
+    "Body layers must follow each current Scientist pose, with explicit front/back masks and anchors.",
+    "Animation normals must match the exact visually reviewed source and frame selection.",
+    "Pilot approval precedes the other facings and walk/run/push/dash/turn batches.",
+    "Prepared prompts and legacy art do not imply installed or visually approved assets."
+  ]
+}

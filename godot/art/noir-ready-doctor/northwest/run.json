@@ -1,0 +1,91 @@
+{
+  "fps": 12,
+  "source_sha256": "b23453aaef4c0cbd0027eeb8942f008dbae98acebf66dc3d83074949b89a8508",
+  "pose_sha256": "3ee23f58a2dd99bf895faf0a42f7581512787e506c130ff467fdb20743f6557c",
+  "frames": [
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 6,
+      "body": "run/000-body.png",
+      "normal": "run/000-normal.png",
+      "hand": "run/000-hand.png",
+      "lenses": "run/000-lenses.png",
+      "lens_normals": "run/000-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 8,
+      "body": "run/001-body.png",
+      "normal": "run/001-normal.png",
+      "hand": "run/001-hand.png",
+      "lenses": "run/001-lenses.png",
+      "lens_normals": "run/001-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 10,
+      "body": "run/002-body.png",
+      "normal": "run/002-normal.png",
+      "hand": "run/002-hand.png",
+      "lenses": "run/002-lenses.png",
+      "lens_normals": "run/002-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 12,
+      "body": "run/003-body.png",
+      "normal": "run/003-normal.png",
+      "hand": "run/003-hand.png",
+      "lenses": "run/003-lenses.png",
+      "lens_normals": "run/003-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 14,
+      "body": "run/004-body.png",
+      "normal": "run/004-normal.png",
+      "hand": "run/004-hand.png",
+      "lenses": "run/004-lenses.png",
+      "lens_normals": "run/004-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 16,
+      "body": "run/005-body.png",
+      "normal": "run/005-normal.png",
+      "hand": "run/005-hand.png",
+      "lenses": "run/005-lenses.png",
+      "lens_normals": "run/005-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 18,
+      "body": "run/006-body.png",
+      "normal": "run/006-normal.png",
+      "hand": "run/006-hand.png",
+      "lenses": "run/006-lenses.png",
+      "lens_normals": "run/006-lens_normals.png"
+    }
+  ]
+}

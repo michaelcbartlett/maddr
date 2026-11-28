@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "id": "901-noir-scientist-idle",
+      "status": "retake",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\901-noir-scientist-idle\\095925_00001_audio.mp4",
+      "source_sha256": "99915fa222b699352b64f4f710f0a0327fed0102c1bc0af1b777ba81d7d13fae",
+      "reason": "Style consistent, but hands move behind back. Not approved for MoGe or installation."
+    }
+  ]
+}

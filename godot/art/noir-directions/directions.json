@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "views": {
+    "east": {
+      "source": "E:\\repos\\mad villain\\export\\comfyui\\noir-pipeline\\directions\\references\\east-master.png",
+      "source_sha256": "9111f9733dfff51b6d581979d6ddf1efc06fd24052efe2b36bde7104207fcd14",
+      "source_bounds": [
+        315,
+        62,
+        560,
+        1144
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "origin": [
+        384,
+        730
+      ],
+      "body_height": 680,
+      "lens_mask": "authored for this pose",
+      "forearm_mask": "prototype pose-specific cutout",
+      "primary_elbow": [
+        0.43984352236305363,
+        0.6100654513130098,
+        0.13
+      ],
+      "off_elbow": [
+        0.5513054552056017,
+        0.5820104069920964,
+        -0.18
+      ]
+    },
+    "southeast": {
+      "source": "E:\\repos\\mad villain\\export\\comfyui\\noir-pipeline\\references\\scientist-gray-v1.png",
+      "source_sha256": "7b1b8019fc3011126c2c69f059df28239bc19188d9fe886de2cfce89f8e53db3",
+      "source_bounds": [
+        243,
+        60,
+        757,
+        1161
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "origin": [
+        384,
+        730
+      ],
+      "body_height": 680,
+      "lens_mask": "authored for this pose",
+      "forearm_mask": "prototype pose-specific cutout",
+      "primary_elbow": [
+        0.2628676759214399,
+        0.6021168106696814,
+        0.12
+      ],
+      "off_elbow": [
+        0.7216127468462892,
+        0.5991282434323858,
+        -0.02
+      ]
+    },
+    "south": {
+      "source": "E:\\repos\\mad villain\\export\\comfyui\\noir-pipeline\\directions\\references\\south-master.png",
+      "source_sha256": "02fb3a382a18bf768c0bf24c816bc219a0411ad4c1d141253292db13478d979e",
+      "source_bounds": [
+        256,
+        48,
+        742,
+        1171
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "origin": [
+        384,
+        730
+      ],
+      "body_height": 680,
+      "lens_mask": "authored for this pose",
+      "forearm_mask": "prototype pose-specific cutout",
+      "primary_elbow": [
+        0.26443786360482496,
+        0.6066043201145744,
+        0.12
+      ],
+      "off_elbow": [
+        0.7111170090334117,
+        0.6066043201145744,
+        0.1
+      ]
+    },
+    "northeast": {
+      "source": "E:\\repos\\mad villain\\export\\comfyui\\noir-pipeline\\directions\\references\\northeast-master.png",
+      "source_sha256": "f2fec1845028bc68c938da1e46d43fbd1c5142e494955258233673beab643396",
+      "source_bounds": [
+        261,
+        59,
+        672,
+        1162
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "origin": [
+        384,
+        730
+      ],
+      "body_height": 680,
+      "lens_mask": "authored for this pose",
+      "forearm_mask": "prototype pose-specific cutout",
+      "primary_elbow": [
+        0.690075032271945,
+        0.6136141244666165,
+        -0.1
+      ],
+      "off_elbow": [
+        0.28771216282540873,
+        0.6024166420144865,
+        0.12
+      ]
+    },
+    "north": {
+      "source": "E:\\repos\\mad villain\\export\\comfyui\\noir-pipeline\\directions\\references\\north-master.png",
+      "source_sha256": "d6f1598562bff7559cb9b81195fda56589b5e0fef2cfdea4526d634dc93360d0",
+      "source_bounds": [
+        276,
+        73,
+        702,
+        1132
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "origin": [
+        384,
+        730
+      ],
+      "body_height": 680,
+      "lens_mask": "authored for this pose",
+      "forearm_mask": "prototype pose-specific cutout",
+      "primary_elbow": [
+        0.7076625217397305,
+        0.6133688128036662,
+        -0.1
+      ],
+      "off_elbow": [
+        0.2693490072189708,
+        0.6133688128036662,
+        -0.1
+      ]
+    },
+    "west": {
+      "mirrored_from": "east",
+      "primary_elbow": [
+        0.4486945447943983,
+        0.5820104069920964,
+        -0.18
+      ],
+      "off_elbow": [
+        0.5601564776369463,
+        0.6100654513130098,
+        0.13
+      ]
+    },
+    "southwest": {
+      "mirrored_from": "southeast",
+      "primary_elbow": [
+        0.2783872531537108,
+        0.5991282434323858,
+        -0.02
+      ],
+      "off_elbow": [
+        0.7371323240785601,
+        0.6021168106696814,
+        0.12
+      ]
+    },
+    "northwest": {
+      "mirrored_from": "northeast",
+      "primary_elbow": [
+        0.7122878371745913,
+        0.6024166420144865,
+        0.12
+      ],
+      "off_elbow": [
+        0.309924967728055,
+        0.6136141244666165,
+        -0.1
+      ]
+    }
+  },
+  "mirrors": {
+    "west": "east",
+    "southwest": "southeast",
+    "northwest": "northeast"
+  }
+}

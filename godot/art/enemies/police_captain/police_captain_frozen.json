@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "police_captain",
+  "animation": "frozen",
+  "frame_width": 87,
+  "frame_height": 109,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    46,
+    98
+  ],
+  "anchors": [
+    {
+      "head": [
+        14.4,
+        -72.0
+      ],
+      "eye": [
+        19.8,
+        -64.8
+      ],
+      "eye_far": [
+        10.799999999999999,
+        -64.8
+      ],
+      "chest": [
+        0,
+        -37.8
+      ],
+      "hand_n": [
+        22.5,
+        -36.0
+      ],
+      "hand_f": [
+        -18.0,
+        -31.499999999999996
+      ],
+      "muzzle": [
+        37.8,
+        -49.50000000000001
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "501-police-captain-idle",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\501-police-captain-idle\\084712_00001_audio.mp4",
+  "source_sha256": "fcdde7c02e4716360b5fc8eddeef47a132e89259aeefa94d4f6cfb4db36ecbeb",
+  "source_frames": [
+    50
+  ],
+  "normal_frame_keys": [
+    "f116ce0c1af4a73df7be9162"
+  ]
+}

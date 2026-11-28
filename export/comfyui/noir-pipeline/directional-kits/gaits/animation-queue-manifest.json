@@ -1,0 +1,65 @@
+[
+  {
+    "id": "960-noir-east-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "east.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "east.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact east facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact east camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "963-noir-southwest-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "southwest.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "southwest.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact southwest facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact southwest camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "965-noir-northwest-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "northwest.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "northwest.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact northwest facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact northwest camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "967-noir-northeast-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "northeast.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "northeast.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact northeast facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact northeast camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "962-noir-south-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "south.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "south.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact south facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact south camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "964-noir-west-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "west.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "west.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact west facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact west camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  },
+  {
+    "id": "966-noir-north-paired-walk",
+    "seconds": 3,
+    "fps": 24,
+    "subject_reference": "north.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "north.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint-motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Isolated paired-leg walk loop in the exact north facing.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact grayscale illustrated trousers and boots, camera view and scale.\n<Video 1>: partially_preserved - transfer hip knee ankle motion and timing only, not diagram colors or geometry.\n\ndetailed_description:\nOnly pelvis and both legs. Waist socket stays pinned at the original position. Alternate walking steps in place, gentle heel-to-toe planting and visible knee bends. Constant leg lengths. Keep the exact north camera and facing; never turn to camera. All boots inside canvas. Match the first and last gait phase. Preserve broad charcoal planes, hard black ink shadows and sparse large angular folds. No head torso coat arms hands weapon or full person. No effects or camera motion. Empty uniform dark blue-gray background. No extra limbs, floating or sliding feet, anatomy changes or texture shimmer.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  }
+]

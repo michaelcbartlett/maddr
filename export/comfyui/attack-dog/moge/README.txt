@@ -1,0 +1,1 @@
+Normal-map MP4s are review previews, not production normal textures. Use the exact lossless PNG paths in frame-index.json for sprite import. Match source/art cropping, scaling and alpha to each normal map.

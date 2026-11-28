@@ -1,0 +1,8 @@
+{
+  "visible_character": "H3 illustrated body and limbs",
+  "guide": "colored stick figure with joint coordinates",
+  "normals": "exact reviewed H3 frames through MoGe",
+  "weapon": "3D ink-shaded components aligned to extracted proxy grip",
+  "procedural_geometry_arms": "rejected; not the production approach",
+  "queue_next": "review holding first, then reference its accepted ready pose for recoil"
+}

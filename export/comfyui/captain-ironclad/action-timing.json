@@ -1,0 +1,35 @@
+{
+  "flight": {
+    "windup": 0.55,
+    "active": 0.65,
+    "recovery": 0.4,
+    "target": "player position captured at wind-up; direction locked"
+  },
+  "rocket_slam": {
+    "airtime": 1.0,
+    "landing_radius": 100,
+    "target": "player position captured on takeoff; visible landing warning"
+  },
+  "punch": {
+    "windup": 0.3,
+    "active": 0.1,
+    "recovery": 0.3,
+    "range": 75
+  },
+  "death": {
+    "knees_down": 1.2,
+    "collapse_start": 1.7,
+    "corpse_hold_start": 3.0
+  },
+  "note": "Clip timing and gameplay timing are separate; import must identify and retime their phases. New boss art is not activated by this builder.",
+  "arrival": {
+    "drop_seconds": 0.65,
+    "pose_hold_seconds": 0.65,
+    "one_time": true,
+    "name_splash": "CAPTAIN IRONCLAD in supplied Bangers font",
+    "title_seconds": 1.6,
+    "impact_shake": 14.0,
+    "landing_pose": "three-point superhero pose",
+    "note": "Independent of repeatable combat slam; current entrance hook uses existing boss art until new action retakes are ready."
+  }
+}

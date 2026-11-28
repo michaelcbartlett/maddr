@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the ONE Captain Ironclad in <Picture 1>, exactly as drawn.
+<Picture 2> is a calibration swatch only. Never render its object.
+
+summary:
+[reference generation] One controlled studio joint-pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved - original face, swept dark hair with silver temples, stern eyebrows and eyes, broad human proportions, steel-gray armor with gold trim and star chest emblem, shoulder clasps, navy undersuit, brown utility pouches, gold belt buckle, gray armored fists and boots, flowing red cape with gold border, thick black outlines, chunky pixel clusters and palette.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+One slow near-arm return. By 0.5s extend the near fist toward screen-right at chest height. Hold to 1.0s, then smoothly fold the elbow and bring the fist beside the ribs by 2.2s. Hold relaxed guard through 5.0s. No repeated extensions, no outside event.
+
+Exactly the original one armored character, natural two arms and two legs, one attached red/gold cape, unchanged face, hair, star, armor and palette. Use the SMALL reference framing and generous empty margin. Keep every cape tip, fist, boot and hair inside the canvas. The image contains only this body and attached clothing against one uniform dark blue-gray color. No object enters or leaves. No floor, dust, smoke, cloud, ring, flash, starburst, spark, projectile, trail, blood or glow. Fixed camera, root position and scale. No zoom, pan, cut, blur, ghosting or smoothing. Silent.
+
+overall_soundscape:
+Silent. No speech, music or sound effects.
+
+non_diegetic_music:
+N/A

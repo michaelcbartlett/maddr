@@ -2,6 +2,7 @@ extends RefCounted
 ## Street and military reinforcements. All movement still goes through arena wall collision.
 
 static func distracted(e, dt: float) -> void:
+	if e.hero=="witch":e.action_phase="";e.action_cd=maxf(e.action_cd,1.0)
 	if e.hero == "vex": preload("res://game/rival_scientist.gd").cancel(e)
 	if e.action_phase == "swing": e.action_phase = ""
 	if e.action_phase in ["aim","flee","cornered"]: e.action_phase = ""
@@ -17,6 +18,7 @@ static func distracted(e, dt: float) -> void:
 	e._move(velocity.x, velocity.y)
 
 static func tick(e, dt: float, speed: float) -> void:
+	if preload("res://game/expanded_enemy_ai.gd").tick(e,dt,speed):return
 	var target := Vector2(e.A.P.x, e.A.P.y)
 	var delta := target - Vector2(e.x, e.y)
 	var distance := delta.length()
@@ -26,6 +28,7 @@ static func tick(e, dt: float, speed: float) -> void:
 	match e.behavior:
 		"rifle": _rifle(e, dt, speed, distance, dir)
 		"ram": _rush(e, dt, speed, distance, dir, false)
+		"charger": _charger(e,dt,speed,distance,dir)
 		"pounce": _rush(e, dt, speed, distance, dir, true)
 		"cannon": _cannon(e, dt, speed, distance, dir)
 		"marksman":
@@ -33,7 +36,7 @@ static func tick(e, dt: float, speed: float) -> void:
 			return   # he runs from contact instead of hitting back
 	if distance < e.r + e.A.P.r and e.atk_cd <= 0.0:
 		e.atk_cd = 1.0
-		e.A.hurt_player(e.dmg)
+		e.A.hurt_player(e.outgoing_damage())
 		if not e.vehicle:
 			e._move(-dir.x * 26.0, -dir.y * 26.0)
 
@@ -63,6 +66,8 @@ static func _rifle(e, dt: float, speed: float, distance: float, dir: Vector2) ->
 		e.burst_left = 0
 		return
 	if e.shoot_cd > 0.0: return
+	if EnemyView.native(e) and EnemyView.Sheets.EditedArt.has(e.spr,"shoot"):
+		e.gfx.state="shoot";e.gfx.frame=0;e.gfx.native_state="";e.gfx.shot_t=0.0
 	var muzzle := EnemyView.muzzle_world(e)
 	var target := Vector2(e.A.P.x,e.A.P.y)
 	if not e.A.nav.clear_segment(Vector2(e.x,e.y),muzzle,0.0) or not e.A.nav.clear_segment(muzzle,target,0.0): return
@@ -70,8 +75,11 @@ static func _rifle(e, dt: float, speed: float, distance: float, dir: Vector2) ->
 	var shot: Vector2 = (target-muzzle).normalized().rotated(randf_range(-0.045, 0.045))
 	if shot.x * e.face < -0.05: return
 	var shot_speed := float(spec.get("shot_speed", 260))
-	e.A.ebul.append({"x":muzzle.x, "y":muzzle.y, "vx":shot.x * shot_speed, "vy":shot.y * shot_speed,
-		"r":3.0, "dmg":e.dmg, "t":2.2, "col":Color("#ffb85c")})
+	var count:=int(spec.get("fan",1))
+	for i in count:
+		var direction:=shot.rotated((i-(count-1)*0.5)*0.16)
+		e.A.ebul.append({"x":muzzle.x, "y":muzzle.y, "vx":direction.x * shot_speed, "vy":direction.y * shot_speed,
+			"r":3.0, "dmg":e.outgoing_damage(), "t":2.2, "col":Color("#ffb85c")})
 	e.burst_left -= 1
 	e.shoot_cd = 0.18 if e.burst_left > 0 else float(spec.get("cooldown", 2.6)) * randf_range(0.9, 1.1)
 	e.gfx.shot_t = 0.0
@@ -130,7 +138,7 @@ static func _revolver(e, wild: bool) -> void:
 	var muzzle := EnemyView.muzzle_world(e); var target := Vector2(e.A.P.x, e.A.P.y - 28.0)
 	if not e.A.nav.clear_segment(Vector2(e.x, e.y), muzzle, 0.0) or not e.A.nav.clear_segment(muzzle, target, 0.0): return
 	var shot := (target - muzzle).normalized().rotated(randf_range(-0.16, 0.16) if wild else 0.0)
-	e.A.ebul.append({"x":muzzle.x, "y":muzzle.y, "vx":shot.x * 400.0, "vy":shot.y * 400.0, "r":4.0, "dmg":e.dmg, "t":3.0})
+	e.A.ebul.append({"x":muzzle.x, "y":muzzle.y, "vx":shot.x * 400.0, "vy":shot.y * 400.0, "r":4.0, "dmg":e.outgoing_damage(), "t":3.0})
 	e.gfx.shot_t = 0.0
 	EnemyView._fire_flash(e, e.gfx, shot)
 	e.A.snd("ebul")
@@ -192,6 +200,33 @@ static func _rush(e, dt: float, speed: float, distance: float, dir: Vector2, dog
 	if e.action_phase == "windup" or e.action_phase == "rush":
 		e.aim_dir = e.action_dir; e.face = 1 if e.action_dir.x >= 0.0 else -1
 
+## Arena shield officer: visible brace, committed rush, then a punishable pause.
+static func _charger(e,dt: float,speed: float,distance: float,dir: Vector2) -> void:
+	if e.action_phase=="windup":
+		e.action_t-=dt
+		if e.action_t<=0.0:e.action_phase="rush";e.action_t=0.55;e.A.snd("charge")
+	elif e.action_phase=="rush":
+		var step_time:=minf(dt,maxf(0.0,e.action_t));e.action_t-=dt
+		var start:=Vector2(e.x,e.y)
+		var finish: Vector2=start+e.action_dir*430.0*(0.55 if e.slow_t>0.0 else 1.0)*step_time
+		var contact: Dictionary=e.A._projectile_wall_hit(start,finish,e.r)
+		if not contact.is_empty():finish=start.lerp(finish,maxf(0.0,float(contact.fraction)-0.01));e.action_t=0.0
+		e._move(finish.x-start.x,finish.y-start.y)
+		var player:=Vector2(e.A.P.x,e.A.P.y)
+		if Geometry2D.get_closest_point_to_segment(player,start,Vector2(e.x,e.y)).distance_to(player)<e.r+e.A.P.r and e.atk_cd<=0.0:
+			e.atk_cd=1.0;e.A.hurt_player(e.outgoing_damage())
+		if e.action_t<=0.0:e.action_phase="recover";e.action_t=0.55
+	elif e.action_phase=="recover":
+		e.action_t-=dt
+		if e.action_t<=0.0:e.action_phase="";e.action_cd=randf_range(2.5,3.5)
+	else:
+		e.action_cd-=dt
+		if distance>e.r+e.A.P.r+2.0:_advance(e,Vector2(e.A.P.x,e.A.P.y),speed,dt)
+		if e.action_cd<=0.0 and distance>65.0 and distance<480.0 and _clear(e,dir,distance):
+			e.action_target=Vector2(e.A.P.x,e.A.P.y);e.action_dir=dir;e.action_phase="windup";e.action_t=0.55
+	if e.action_phase in ["windup","rush"]:
+		e.aim_dir=e.action_dir;e.face=1 if e.action_dir.x>=0.0 else -1
+
 static func _cannon(e, dt: float, speed: float, distance: float, dir: Vector2) -> void:
 	if e.action_phase == "windup":
 		e.action_t -= dt
@@ -204,7 +239,7 @@ static func _cannon(e, dt: float, speed: float, distance: float, dir: Vector2) -
 			if clear < barrel.length(): muzzle = Vector2(e.x,e.y) + barrel.normalized()*maxf(0.0,clear-2.0)
 			shot_dir = (e.action_target - muzzle).normalized()
 			e.A.ebul.append({"x":muzzle.x, "y":muzzle.y, "vx":shot_dir.x * 240.0, "vy":shot_dir.y * 240.0,
-				"r":7.0, "dmg":e.dmg, "t":muzzle.distance_to(e.action_target) / 240.0, "blast":72.0, "col":Color("#ffd574")})
+				"r":7.0, "dmg":e.outgoing_damage(), "t":muzzle.distance_to(e.action_target) / 240.0, "blast":72.0, "col":Color("#ffd574")})
 			e.A.poof(muzzle.x,muzzle.y,Color("#ffda88"),7,85,3)
 			e.action_phase = ""; e.action_cd = 4.4; e.A.snd("slam"); e.A.shake = maxf(e.A.shake, 3.0)
 	else:
@@ -245,6 +280,9 @@ static func _sight(e) -> void:
 	e.draw_circle(end, 1.5 + 1.5 * k, col)
 
 static func draw_warning(e) -> void:
+	if e.buff_t>0.0:e.draw_arc(Vector2(0,8),e.r+5,0,TAU,20,Color("#e9bf68"),1.5)
+	if e.action_phase in ["heal","command"]:
+		e.draw_arc(Vector2.ZERO,85 if e.action_phase=="heal" else 270,0,TAU,40,Color(0.4,1.0,0.6,0.25) if e.action_phase=="heal" else Color(1.0,0.8,0.3,0.2),2)
 	if e.ally or e.frozen_t > 0.0 or e.time_lock > 0.0: return
 	if e.hero == "vex" or e.behavior in ["vex_sentry","vex_mine"]:
 		preload("res://game/rival_scientist.gd").draw_warning(e)
@@ -260,6 +298,8 @@ static func draw_warning(e) -> void:
 			e.draw_circle(end,6.0,Color("#ffb2d8",0.65)); previous = end
 		return
 	_sight(e)
+	# Baton Chargers keep their brace timing without painting a charge lane.
+	if e.behavior in ["charger","bruiser"]: return
 	if e.action_phase != "windup": return
 	var col := Color("#ffb044", 0.65)
 	var start := Vector2.ZERO

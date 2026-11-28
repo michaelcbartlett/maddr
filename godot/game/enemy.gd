@@ -46,6 +46,8 @@ var time_lock := 0.0
 var stun_t := 0.0         # knocked silly by a shove or slam; status damage still ticks
 var burn_t := 0.0
 var burn_dps := 0.0
+var ability_poison_dps := 0.0
+var ability_radiation_dps := 0.0
 var acid_t := 0.0
 var poison_s := 0
 var poison_t := 0.0
@@ -66,7 +68,8 @@ var slide_from = null        # the frozen cop that was kicked into this one neve
 var _full_r := 0.0
 var _full_dmg := 0.0
 var rad_t := 0.0
-var dot := 0.0
+var dot_by_cause := {}
+var death_cause := "physical"
 var bomb_t := 0.0
 var bomb_dmg := 0.0
 var ally := false
@@ -80,6 +83,10 @@ var disint := false
 var hero := ""
 var hero_name := ""
 var charge_t := 3.0
+var arrival_t:=0.0
+var arrival_landed:=false
+var arrival_from:=Vector2.ZERO
+var arrival_to:=Vector2.ZERO
 var charge_windup := 0.7
 var charging := 0.0
 var cvx := 0.0
@@ -87,7 +94,13 @@ var cvy := 0.0
 var slam = null
 var air := 0.0
 var slam_cd := 4.0
+var punch_cd := 0.0
+var punch_t := 0.0
+var punch_dir := Vector2.RIGHT
 var blink_cd := 2.0
+var fire_cd := 5.0
+var fire_points := PackedVector2Array()
+var fire_cursor := 0
 var shard_cd := 1.5
 var nova_cd := 4.0
 var laser_cd := 3.0
@@ -117,6 +130,9 @@ var burst_left := 0
 var shield_flash := 0.0
 var gadget_targets: Array[Vector2] = []
 var attack_cycle := 0
+var buff_t:=0.0
+var age:=0.0
+var boss_stage:=1
 var summoner_id := 0
 ## Per-enemy approach angle: chasers fan out around the villain instead of queueing behind each other.
 var flank := 0.0
@@ -127,13 +143,17 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 	A = arena; type = t; x = px; y = py; position = Vector2(x, y)
 	self.px = px; self.py = py
 	var T: Dictionary = Run.ET[t]
+	if t=="swat_shield" and A.arena_run and A.arena_swat_ready:
+		T=T.duplicate(true)
+		T.merge({"hp":4.0,"hp_wave":2.5,"spd":160.0,"dmg":4.0,"scrap":2.0,"ranged":0,"behavior":"charger"},true)
 	var w := Run.wave - 1
 	var sc: Dictionary = Run.SCALING
 	var hp_m: float = 1.0 + sc.hp_lin * w + sc.hp_quad * w * w
 	hp = T.hp * hp_m
 	# Flat growth ("hp_wave") keeps fodder one-shot early on, like a Brotato Baby Alien: base + n per wave.
 	if T.has("hp_wave"): hp = float(T.hp) + float(T.hp_wave) * w
-	if T.get("boss", 0): hp = T.hp * hp_m * (Run.wave / 5.0) * float((Run.boss_for(Run.wave) if Run.boss_for(Run.wave) != null else Run.BOSSES[20]).get("hp", 1.0))   # per-hero factor (bosses table)
+	if T.get("boss", 0): hp = T.hp * hp_m * (Run.wave / 5.0) * float((A.boss_spec() if A.boss_spec() != null else Run.BOSSES[20]).get("hp", 1.0))
+	if T.get("boss",0) and A.arena_run and A.boss_spec()!=null:hp=float(A.boss_spec().base_hp)
 	hp *= Run.tough_mult()
 	max_hp = hp; r = T.r
 	spd = T.spd * (1.0 + sc.spd * w) * Run.speed_mult() * randf_range(0.8, 1.2)   # wide jitter: a crowd of one type spreads out
@@ -149,13 +169,14 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 	aim_dir = Vector2(A.P.x - x, A.P.y - y).normalized(); action_dir = aim_dir
 	action_cd = randf_range(1.3, 2.4)
 	flank = _feel_rng.randf_range(-0.6, 0.6)
-	if type == "undercover" and randf() < 0.5: spr = "undercover_hood"
+	if type == "undercover" and not A.arena_run and randf() < 0.5: spr = "undercover_hood"
 	shoot_cd = randf_range(1, 2.5); walk = randf() * 10.0
 	if T.get("civ", 0):
 		civ = true; civ_kind = EnemyArt.CIVPALS.keys().pick_random(); spr = "civ_" + civ_kind
 		rich = 1.6 if civ_kind == "suit" else 1.0; juke = randf() * TAU
 	if boss:
-		var B: Dictionary = Run.boss_for(Run.wave) if Run.boss_for(Run.wave) != null else Run.BOSSES[20]
+		var B: Dictionary = A.boss_spec() if A.boss_spec() != null else Run.BOSSES[20]
+		boss_stage=int(B.get("stage",1))
 		hero = B.id; spr = "hero_" + hero; hero_name = B.name
 		if hero == "paragon": fly = true
 		if hero == "surge": spd *= 1.3
@@ -164,7 +185,9 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 			spd *= float(B.get("speed", 1.0)); charge_t = 1.25; charge_windup = 0.55; slam_cd = 2.4
 
 func damage_taken(element: String) -> float:
-	return float(Run.ET[type].get("damage_taken", {}).get(element, 1.0))
+	return float(Run.ET[type].get("damage_taken", {}).get(element, 1.0))*(0.85 if buff_t>0.0 else 1.0)
+
+func outgoing_damage() -> float:return dmg*(1.2 if buff_t>0.0 else 1.0)
 
 ## Shrink Ray: half size, a smaller hitbox and 30% damage until shrunk_t runs out (stomping is in Arena._update_stomps).
 func shrink(duration: float) -> void:
@@ -178,47 +201,72 @@ func unshrink() -> void:
 	if _full_r > 0.0: r = _full_r; dmg = _full_dmg
 	_full_r = 0.0
 
+## Shared by medic triage and its treatment pulse. Attached bombs and captain buffs
+## are equipment/buffs, and are deliberately retained when ailments are removed.
+func needs_cleanse() -> bool:
+	return burn_t>0.0 or acid_t>0.0 or poison_t>0.0 or bleed_t>0.0 or rad_t>0.0 or sick_t>0.0 or ebola_t>0.0 or chill>0.0 or slow_t>0.0 or frozen_t>0.0 or stun_t>0.0 or time_lock>0.0 or shrunk_t>0.0 or shrink_meter>0.0 or ally
+
+func cleanse_statuses() -> void:
+	burn_t=0.0;burn_dps=0.0;burn_gen=0
+	acid_t=0.0;poison_t=0.0;poison_s=0;poison_gen=0;ability_poison_dps=0.0
+	bleed_t=0.0;bleed_s=0;rad_t=0.0;rad_s=0;ability_radiation_dps=0.0
+	sick_t=0.0;ebola_t=0.0;ebola_dps=0.0;dot_by_cause.clear()
+	chill=0.0;slow_t=0.0;frozen_t=0.0;stun_t=0.0;time_lock=0.0
+	unshrink();shrink_meter=0.0;slide=Vector2.ZERO;slide_from=null
+	if ally:
+		ally=false;ally_t=0.0;tgt=null;tgt_t=0.0;action_phase="";burst_left=0
+
 # =============== UPDATE ===============
 func tick(dt: float) -> void:
+	if arrival_t>0.0:
+		if hero=="surge":preload("res://game/surge_arrival.gd").tick(self,dt)
+		elif hero=="witch":arrival_t=maxf(0.0,arrival_t-dt)
+		else:preload("res://game/ironclad_arrival.gd").tick(self,dt)
+		return
 	if time_lock>0.0: time_lock = maxf(0.0,time_lock-dt); return
+	age+=dt;buff_t=maxf(0.0,buff_t-dt)
 	var S: Dictionary = Run.S
 	flash -= dt; shield_flash = maxf(0.0, shield_flash - dt); orb_cd -= dt; atk_cd -= dt; walk += dt * 8.0
 	# DOTs
-	var dps := 0.0; var dcol := Color.WHITE
+	var dots: Array = []
 	if burn_t > 0.0:
-		burn_t -= dt; dps += burn_dps; dcol = Color("#ff8a30")
+		burn_t -= dt; dots.append(["fire",burn_dps,Color("#ff8a30"),"fire"])
 		if randf() < dt * 8.0: A.part(x + randf_range(-6, 6), y - r, 0, -50, 0.4, [Color("#ff7a2a"), Color("#ffd23c")].pick_random(), 3)
 	if acid_t > 0.0:
-		acid_t -= dt; dps += S.acid; dcol = Color("#e8f040")
+		acid_t -= dt; dots.append(["acid",S.acid,Color("#e8f040"),"acid"])
 		if randf() < dt * 4.0: A.part(x + randf_range(-6, 6), y, 0, 30, 0.4, Color("#e8f040"), 3)
-	if damage_taken("poison") <= 0.0: poison_s = 0; poison_t = 0.0
+	if damage_taken("poison") <= 0.0: poison_s = 0; poison_t = 0.0; ability_poison_dps=0.0
 	if poison_t > 0.0:
-		poison_t -= dt; dps += S.poison * S.poisonMul * poison_s; dcol = Color("#5aff5a")
+		poison_t -= dt; dots.append(["poison",maxf(S.poison,ability_poison_dps)*S.poisonMul*poison_s,Color("#5aff5a"),"poison"])
 		if randf() < dt * 4.0: A.part(x + randf_range(-8, 8), y - r, 0, -25, 0.6, Color("#5aff5a"), 3)
-	else: poison_s = 0
+	else: poison_s = 0; ability_poison_dps=0.0
 	if (burn_t > 0.0 and S.burnSpread > 0.0) or (poison_t > 0.0 and S.poisonSpread > 0.0): _spread(dt, S)
 	if bleed_t > 0.0:
-		bleed_t -= dt; dps += S.bleed * bleed_s; dcol = Color("#ff3040")
+		bleed_t -= dt; dots.append(["physical",S.bleed*bleed_s,Color("#ff3040"),"bleed"])
 		if randf() < dt * 5.0: A.part(x + randf_range(-5, 5), y, 0, 40, 0.35, Color("#c01828"), 3)
 	else: bleed_s = 0
+	if damage_taken("radiation") <= 0.0: rad_s = 0; rad_t = 0.0; ability_radiation_dps=0.0
 	if rad_t > 0.0:
-		rad_t -= dt; dps += S.rad * S.radMul * rad_s; dcol = Color("#b6ff3a")
+		rad_t -= dt; dots.append(["radiation",maxf(S.rad,ability_radiation_dps)*S.radMul*rad_s,Color("#b6ff3a"),"radiation"])
 		if randf() < dt * 3.0: A.part(x + randf_range(-7, 7), y - r, 0, -20, 0.5, Color("#b6ff3a"), 2)
-	else: rad_s = 0
+	else: rad_s = 0; ability_radiation_dps=0.0
 	if sick_t > 0.0:
-		sick_t -= dt; dps += 3.0 * (1.0 + Run.wave * 0.1); dcol = Color("#b0e040")
+		sick_t -= dt; dots.append(["poison",3.0*(1.0+Run.wave*0.1),Color("#b0e040"),"sick"])
 		if randf() < dt * 0.8:
 			for o in A.enemies:
 				if not o.dead and not o.ally and o != self and o.sick_t <= 0.0 and _d2(o) < 60 * 60:
 					o.sick_t = 5.0; break
 	if ebola_t > 0.0:
 		# Damage continues after leaving a body; only corpse contact spreads this infection.
-		ebola_t = maxf(0.0,ebola_t-dt); dps += ebola_dps; dcol = Color("#c7da3a")
-	if dps > 0.0 and not ally:
-		dot += dps * dt
-		if dot >= maxf(1.0, dps * 0.5):
-			var d := dot; dot = 0.0; A.hit(self, d, {"col": dcol})
-			if dead: return
+		ebola_t = maxf(0.0,ebola_t-dt); dots.append(["poison",ebola_dps,Color("#c7da3a"),"ebola"])
+	for effect in dots:
+		var dps: float=effect[1];var cause: String=effect[3]
+		if dps<=0.0 or ally:continue
+		dot_by_cause[cause]=float(dot_by_cause.get(cause,0.0))+dps*dt
+		if dot_by_cause[cause]>=maxf(1.0,dps*0.5):
+			var damage: float=dot_by_cause[cause];dot_by_cause[cause]=0.0
+			A.hit(self,damage,{"col":effect[2],"element":effect[0],"death_cause":cause})
+			if dead:return
 	if bomb_t > 0.0:
 		bomb_t -= dt
 		if bomb_t <= 0.0:
@@ -244,6 +292,9 @@ func tick(dt: float) -> void:
 		preload("res://game/rival_scientist.gd").gadget_tick(self,dt)
 		return
 	var sp := spd * (0.55 if slow_t > 0.0 else 1.0) * (0.7 if sick_t > 0.0 or ebola_t > 0.0 else 1.0) * (0.6 if shrunk_t > 0.0 else 1.0)
+	if buff_t>0.0:sp*=1.2
+	# Medics treat hypnotized teammates instead of switching to generic attack AI.
+	if behavior=="medic":Tactics.tick(self,dt,sp);return
 	var P = A.P
 	var tx: float = P.x; var ty: float = P.y; var tgt_ally: Enemy = null
 	tgt_t -= dt
@@ -294,7 +345,7 @@ func tick(dt: float) -> void:
 	if tgt_ally == null and not boss and SWING.has(type):
 		_swing(dt, pd)
 	elif tgt_ally == null and pd < r + P.r and atk_cd <= 0.0 and not boss:
-		atk_cd = 1.0; A.hurt_player(dmg)
+		atk_cd = 1.0; A.hurt_player(outgoing_damage())
 		# the bite knocks the biter back a step, so a contact attacker doesn't sit glued to you
 		var kd := maxf(0.0001, pd); _move(-(P.x - x) / kd * BITE_KNOCKBACK, -(P.y - y) / kd * BITE_KNOCKBACK)
 
@@ -307,10 +358,10 @@ const COP_SWING_FOLLOW := 0.75
 const COP_CLUB_REACH := 52.0
 const COP_STRIKE_STEP := 16.0
 ## Called by EnemyView (dynamically, so the view never compiles this script ahead of the Run autoload).
-func swings() -> bool: return SWING.has(type)
+func swings() -> bool: return SWING.has(type) or type=="brute"
 
 func strike_profile() -> Dictionary:
-	if type != "cop": return {}
+	if type not in ["cop","brute"]: return {}
 	var clip := EnemyView.Sheets.EditedArt.clip(spr, "attack")
 	if clip.is_empty() or not clip.metadata.has("hit_frames"): return {}
 	return clip.metadata
@@ -357,7 +408,7 @@ func _strike(dt: float, pd: float, profile: Dictionary, victim = null) -> void:
 				if victim != null:
 					A.hit(victim, (dmg * 2.0 + Run.D.dmg * 0.5) * Run.S.minionMul / hits.size(), {"col": Color("#d07bff")})
 					hp -= victim.dmg * (1.0 if victim.boss else 0.6) / hits.size()
-				elif A.hurt_player(dmg / hits.size()):
+				elif A.hurt_player(outgoing_damage() / hits.size()):
 					var away := (Vector2(x, y) - target).normalized()
 					_move(away.x * BITE_KNOCKBACK * 0.6 / hits.size(), away.y * BITE_KNOCKBACK * 0.6 / hits.size())
 	if action_t <= 0.0:
@@ -412,6 +463,7 @@ func _spread(dt: float, S: Dictionary) -> void:
 			A.part(o.x, o.y - o.r, 0, -60, 0.5, Color("#ffb040"), 4)
 		if tox and o.poison_t <= 0.0 and o.damage_taken("poison") > 0.0:
 			o.poison_s = maxi(1, int(poison_s / 2.0)); o.poison_t = 4.0; o.poison_gen = poison_gen + 1; tox = false
+			o.ability_poison_dps=maxf(o.ability_poison_dps,ability_poison_dps)
 			A.part(o.x, o.y - o.r, 0, -40, 0.6, Color("#7aff5a"), 4)
 		if not fire and not tox: return
 
@@ -472,21 +524,39 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 	var P = A.P
 	var AW: float = A.AW; var AH: float = A.AH
 	match hero:
+		"witch":
+			preload("res://game/witch_boss.gd").tick(self,dt,sp)
 		"vex":
 			preload("res://game/rival_scientist.gd").tick(self,dt,sp)
-		"ironclad":   # armored bruiser: charge + leaping ground slam
-			var rage := hp < max_hp * 0.5
+		"ironclad":   # armored bruiser: flying rush, rocket slam and proximity punch
+			var rage := hp < max_hp * 0.5 or boss_stage==2
+			punch_cd=maxf(0.0,punch_cd-dt)
 			charge_windup = 0.45 if rage else 0.55   # a touch more telegraph than before (was 0.4 / 0.5)
 			if rage: sp *= 1.18
 			if slam != null:
+				gfx.airborne_move=true
 				var s: Dictionary = slam; s.t -= dt; var k: float = 1.0 - maxf(0.0, s.t) / s.T
 				x = s.sx + (s.x - s.sx) * k; y = s.sy + (s.y - s.sy) * k; air = sin(k * PI)
 				if s.t <= 0.0:
 					air = 0.0; var rr: float = s.get("radius", 115.0)
+					A.collide_walls(self,r)
+					s.x=x;s.y=y
 					A.booms.append({"x": x, "y": y, "r": rr, "t": 0.4, "col": Color("#d8c8a8")}); A.poof(x, y, Color("#a89878"), 26, 280, 5)
 					A.shake = 12.0; Controls.rumble(0.6, 1.0, 300); A.snd("slam")
-					if Vector2(P.x - x, P.y - y).length() < rr + P.r: A.hurt_player(dmg * 1.2)   # was 1.3: a slightly gentler landing
+					if Vector2(P.x-x,P.y-y).length()<rr+P.r and A.nav.clear_segment(Vector2(x,y),Vector2(P.x,P.y),0.0):A.hurt_player(dmg*1.2)
 					slam = null
+				return
+			if punch_t>0.0:
+				var before:=punch_t;punch_t=maxf(0.0,punch_t-dt)
+				if before>0.3 and punch_t<=0.3:
+					var delta:=Vector2(P.x-x,P.y-y)
+					A.snd("punch")
+					if delta.length()<=r+P.r+40.0 and (delta.length()<1.0 or delta.normalized().dot(punch_dir)>=0.5):A.hurt_player(dmg*0.9)
+				return
+			if charging<=0.0 and charge_t>=0.0 and punch_cd<=0.0 and Vector2(P.x-x,P.y-y).length()<=r+P.r+40.0:
+				punch_t=0.6;punch_cd=1.0 if rage else 1.4;air=0.0
+				punch_dir=Vector2(P.x-x,P.y-y).normalized()
+				if punch_dir==Vector2.ZERO:punch_dir=Vector2.RIGHT
 				return
 			if charging > 0.0:
 				charging -= dt; x += cvx * dt; y += cvy * dt
@@ -506,10 +576,12 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 				if slam_cd <= 0.0 and Vector2(P.x - x, P.y - y).length() < 450:
 					slam_cd = randf_range(2.5, 3.2) if rage else randf_range(3.2, 4.0)
 					var duration := 0.85 if rage else 1.0   # leap airtime: long enough to run out of the circle after seeing it
-					slam = {"sx": x, "sy": y, "x": P.x, "y": P.y, "t": duration, "T": duration, "radius":115.0 if rage else 100.0}; A.snd("leap")
+					var landing: Vector2=A.safe_landing(Vector2(P.x,P.y),r,Vector2(x,y))
+					slam = {"sx": x, "sy": y, "x": landing.x, "y": landing.y, "t": duration, "T": duration, "radius":115.0 if rage else 100.0}; A.snd("leap")
 		"viper":
 			preload("res://game/viper_boss.gd").tick(self, dt, sp)
 		"surge":   # speedster: blink + lightning volleys
+			if preload("res://game/surge_fire.gd").tick(self,dt):return
 			blink_cd -= dt
 			if blink_cd <= 0.0:
 				var rage := hp < max_hp * 0.5; blink_cd = 2.1 if rage else 3.1
@@ -572,7 +644,9 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 				summon_cd -= dt
 				if summon_cd <= 0.0:
 					summon_cd = 7.0
-					for i in 4: A.markers.append({"x": clampf(P.x + randf_range(-260, 260), 40, AW - 40), "y": clampf(P.y + randf_range(-260, 260), 40, AH - 40), "t": 0.9, "type": "swat"})
+					for i in 4:
+						var spawn: Vector2 = A._spread_enemy_spawn(float(Run.ET.swat.r))
+						if spawn.is_finite(): A.markers.append({"x":spawn.x,"y":spawn.y,"t":0.9,"type":"swat"})
 	if Vector2(P.x - x, P.y - y).length() < r + P.r and atk_cd <= 0.0 and air <= 0.0:
 		atk_cd = 1.0; A.hurt_player(dmg)
 		if hero == "surge": P.zap_t = 0.6

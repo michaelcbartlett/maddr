@@ -1584,14 +1584,15 @@ func render_weapon(bend = WBEND0, spec = null, off = false, include_arm: bool = 
 				P.call(x_6 + 11, tb - 7, "#ffffff")
 				lift.call(0)
 				A2.call({"k": "pulse", "x": x_6 + 12, "y": tb - 6, "r": 6, "c": "#fff0b0", "a": 0.35})
-			"capacitor":
+			"capacitor", "charge_capacitor", "rhythm_capacitor", "strong_capacitor", "weak_capacitor":
+				var cap_mode: String=getv(it_3,"id")
 				layer.call(28, Profiles.slab(x_6,tb-10,x_6+10,tb-1,3,1))
-				box.call(x_6,tb-10,10,9,"#ad783f")
+				box.call(x_6,tb-10,10,9,"#ad783f" if cap_mode=="capacitor" else "#526c86")
 				R.call(x_6+1,tb-9,8,1,"#efd49a")
 				R.call(x_6+1,tb-7,8,5,"#372f37")
 				for window in 3: R.call(x_6+2+window*2,tb-6,1,3,"#725842")
 				R.call(x_6+2,tb-1,2,2,"#6b8491"); R.call(x_6+7,tb-1,2,2,"#6b8491")
-				A2.call({"k":"capacitor","x":x_6+2,"y":tb-6})
+				A2.call({"k":"capacitor","x":x_6+2,"y":tb-6,"mode":cap_mode})
 			"scope":
 				layer.call(28, Profiles.cylH((tb - 3.5), 2.5, 2.5))
 				box.call(x_6, (tb - 6), 12, 5, "#2a2e33")
@@ -1881,9 +1882,19 @@ func draw_effect(p, a, o, t):
 	match getv(a, "k"):
 		"capacitor":
 			var charge: float = clampf(float(o.get("capacitor_charge",0.0)),0.0,1.0)
+			var cap_mode: String=a.get("mode","capacitor")
+			if cap_mode=="rhythm_capacitor":
+				p.R(a.x,a.y,5,3,"#18382b")
+				p.R(a.x+2,a.y,2,3,"#aaff63" if charge>0.5 else "#345341")
+				if charge>0.5:p.P(a.x+2,a.y-1,"#f2ffd9")
+				return
+			var ready: Color=Color("#ffe7a0")
+			if cap_mode=="charge_capacitor":ready=Color("#74eeff")
+			elif cap_mode=="strong_capacitor":ready=Color("#ff6262");charge=1.0
+			elif cap_mode=="weak_capacitor":ready=Color("#d195ff");charge=1.0
 			for window in 3:
 				var intensity := clampf(charge*3.0-window,0.0,1.0)
-				p.R(a.x+window*2,a.y,1,3,"#"+Color("#725842").lerp(Color("#ffe7a0"),intensity).to_html(false))
+				p.R(a.x+window*2,a.y,1,3,"#"+Color("#725842").lerp(ready,intensity).to_html(false))
 			if charge>=0.999: p.P(a.x+5,a.y-2,"#fff9d9")
 		"tank":
 			var i = 0

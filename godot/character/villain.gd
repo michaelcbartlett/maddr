@@ -77,6 +77,7 @@ var white := false
 var zap := false
 var hook_out := false   # Shock Grapple: the claw has left the muzzle
 var armed := false
+var relaxed_unarmed := false
 var items: Array[String] = []
 var ammo := "laser"
 var frame_id := "pistol"
@@ -173,11 +174,15 @@ func set_items(p_items: Array, p_ammo: String = "laser", p_frame: String = "pist
 			if _gear_cache.size()>CACHE_LIMIT: _gear_cache.clear()
 			_gear_cache[worn_key] = Gear.new().build(worn)
 		gear = _gear_cache[worn_key]
-	if armed and items.has("capacitor"):
+	var capacitor := ""
+	for id in Run.CAPACITORS:
+		if items.has(id):capacitor=id
+	if armed and capacitor!="":
 		var rear_context: Dictionary = art.weapon_context(off_spec)
 		if art.AMMO[rear_context.ammo].id == "laser":
 			var rear_items: Array = off_spec.get("items",[]).duplicate()
-			if not rear_items.has("capacitor"): rear_items.append("capacitor")
+			rear_items=rear_items.filter(func(id):return id not in Run.CAPACITORS)
+			rear_items.append(capacitor)
 			off_spec.items = rear_items
 	muzzle_light.color = AMMO_COL.get(ammo,Color.WHITE)
 	if armed:
@@ -222,16 +227,10 @@ func set_state(state: Dictionary) -> void:
 
 func prepare_for_play() -> void:
 	# Bake on the wave transition so a first walk, hit or aim change doesn't stall combat.
-	for index in [6,7,8,9,10,11,12,13,14,15,16,17,18]:
-		art.body_frame(index,has_bionic)
-		var hurt = art.body_frame(index,has_bionic,true)
-		art.xray_texture(hurt)
-	for bend in range(-2,5):
-		art.weapon_frame(bend)
-		if armed: art.weapon_frame(bend,off_spec,true)
 	if has_bionic:
 		for step in 9: art.bionic_frame(step/8.0)
 	if _native_skin():
+		art.body_frame(6,has_bionic,true)
 		for clip in Scientist.data().clips:
 			for index in int(Scientist.data().clips[clip].count):
 				Scientist.frame(art.body_frame(6,has_bionic),clip,index,has_bionic,gear)
@@ -240,6 +239,13 @@ func prepare_for_play() -> void:
 		for side in ["near","far"]:
 			for index in Scientist.data().poses[side].size():
 				Scientist.part(side+"_arm",index); Scientist.part(side+"_hand",index)
+	else:
+		for index in range(6,19):
+			art.body_frame(index,has_bionic)
+			art.xray_texture(art.body_frame(index,has_bionic,true))
+		for bend in range(-2,5):
+			art.weapon_frame(bend)
+			if armed:art.weapon_frame(bend,off_spec,true)
 
 func shoulder_global() -> Vector2: return gun_pivot.global_position
 func off_shoulder_global() -> Vector2: return off_pivot.global_position
@@ -344,7 +350,7 @@ func _update() -> void:
 			clip = dash_clip()
 			if not Scientist.has_clip(clip): clip = "idle"
 			index = mini(int(dash_progress*Scientist.data().clips[clip].count),int(Scientist.data().clips[clip].count)-1)
-		_body_frame = Scientist.frame(_body_frame,clip,index,face<0 or is_dashing() or is_shoving(),gear)
+		_body_frame = Scientist.frame(_body_frame,clip,index,not relaxed_unarmed and (face<0 or is_dashing() or is_shoving()),gear)
 		if turn_progress>=1.0/3.0 and turn_progress<2.0/3.0 and not is_dashing():
 			_body_frame = Scientist.front_frame(_body_frame,moving)
 		_last_native_time = t
@@ -419,12 +425,13 @@ func _update() -> void:
 		if _xray_on(): bionic.texture = art.tinted_texture(_bionic_frame,Color("#3a68ff"),0.65,"blue")
 		off_fx.position = Vector2.ZERO
 	_update_native_arm(far_arm,far_hand,secondary_arm_view,false,recoil2)
-	rest_pivot.visible = native and (face<0 or is_shoving())
+	rest_pivot.visible = native and (relaxed_unarmed or face<0 or is_shoving())
 	if rest_pivot.visible:
 		# Empty off hand: the relaxed drawn arm, never the gun pose without its gun.
 		rest_pivot.z_index = 0; rest_hand.visible = false; rest_arm.visible = true
 		var stride := fposmod(t*24.0,float(Scientist.data().clips.walk.count))/float(Scientist.data().clips.walk.count)
 		rest_pivot.position = natural_off_socket; rest_pivot.scale = Vector2(face,1)
+		if relaxed_unarmed and face>0:rest_pivot.position=Vector2(shoulder.x*face,shoulder.y)
 		rest_pivot.rotation = sin(stride*TAU)*0.09*face if moving else 0.0
 		rest_arm.texture = Scientist.worn_part("rest_near",-1,gear)
 		rest_arm.scale = Vector2.ONE*Scientist.WORLD_SCALE; rest_arm.rotation = 0.0
@@ -445,6 +452,9 @@ func _update() -> void:
 			body.material = _unshaded if reaction == "burn" else null
 	gun_pivot.visible = not phased and not posed
 	if phased or posed: off_pivot.visible = false; rest_pivot.visible = false; bionic_support.visible = false
+	if relaxed_unarmed:
+		gun_pivot.hide();off_pivot.hide();bionic_support.hide()
+		muzzle_light.energy=0.0;off_muzzle_light.energy=0.0
 	body.self_modulate = Color(AMMO_COL.get(ammo,Color("#9d7bff")).lerp(Color.WHITE,0.45),0.7) if phased else Color.WHITE
 	# Depth belongs to the limb, not to an aim-angle fade. The near arm stays
 	# foreground; OffPivot already draws the far arm behind the torso and head.

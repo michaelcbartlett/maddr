@@ -1,0 +1,497 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "fps": 15,
+      "source_sha256": "16b125398d9a724b94d2c24b3adf54ddc48b225727f68ff73d071491112e8433",
+      "frames": [
+        {
+          "grip": [
+            438.11527265670486,
+            431.4067533475645
+          ],
+          "source_frame": 14,
+          "angle_radians": 0.20943951023931956,
+          "socket_offset": [
+            21.066666666666666,
+            -11.6
+          ],
+          "body": "turn-to-southeast/000-body.png",
+          "normal": "turn-to-southeast/000-normal.png",
+          "hand": "turn-to-southeast/000-hand.png",
+          "lenses": "turn-to-southeast/000-lenses.png",
+          "lens_normals": "turn-to-southeast/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            383.42789840229415,
+            434.9240065546907
+          ],
+          "source_frame": 18,
+          "angle_radians": 0.4188790204786391,
+          "socket_offset": [
+            22.133333333333333,
+            -13.2
+          ],
+          "body": "turn-to-southeast/001-body.png",
+          "normal": "turn-to-southeast/001-normal.png",
+          "hand": "turn-to-southeast/001-hand.png",
+          "lenses": "turn-to-southeast/001-lenses.png",
+          "lens_normals": "turn-to-southeast/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            326.66983695652175,
+            435.36752717391306
+          ],
+          "source_frame": 22,
+          "angle_radians": 0.6283185307179586,
+          "socket_offset": [
+            23.2,
+            -14.8
+          ],
+          "body": "turn-to-southeast/002-body.png",
+          "normal": "turn-to-southeast/002-normal.png",
+          "hand": "turn-to-southeast/002-hand.png",
+          "lenses": "turn-to-southeast/002-lenses.png",
+          "lens_normals": "turn-to-southeast/002-lens_normals.png"
+        }
+      ],
+      "from_view": "east",
+      "to_view": "southeast",
+      "folder": "east"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "a999daff5f870a779eb1d4fa581e08488e91f2aa02002ae40deb105a4b2fd228",
+      "frames": [
+        {
+          "grip": [
+            290.0576131687243,
+            434.1895747599451
+          ],
+          "source_frame": 26,
+          "angle_radians": 0.9773843811168246,
+          "socket_offset": [
+            18.133333333333333,
+            -12.088888888888889
+          ],
+          "body": "turn-to-south/000-body.png",
+          "normal": "turn-to-south/000-normal.png",
+          "hand": "turn-to-south/000-hand.png",
+          "lenses": "turn-to-south/000-lenses.png",
+          "lens_normals": "turn-to-south/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            288.1645259938838,
+            432.8107033639144
+          ],
+          "source_frame": 28,
+          "angle_radians": 1.1868238913561442,
+          "socket_offset": [
+            11.733333333333334,
+            -7.822222222222223
+          ],
+          "body": "turn-to-south/001-body.png",
+          "normal": "turn-to-south/001-normal.png",
+          "hand": "turn-to-south/001-hand.png",
+          "lenses": "turn-to-south/001-lenses.png",
+          "lens_normals": "turn-to-south/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            286.0388349514563,
+            431.3412994772218
+          ],
+          "source_frame": 30,
+          "angle_radians": 1.3962634015954636,
+          "socket_offset": [
+            5.333333333333333,
+            -3.5555555555555554
+          ],
+          "body": "turn-to-south/002-body.png",
+          "normal": "turn-to-south/002-normal.png",
+          "hand": "turn-to-south/002-hand.png",
+          "lenses": "turn-to-south/002-lenses.png",
+          "lens_normals": "turn-to-south/002-lens_normals.png"
+        }
+      ],
+      "from_view": "southeast",
+      "to_view": "south",
+      "folder": "southeast"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "d68df47e7408ee9893bbb0ab63407ab9ea39ab5c7a4144bfbccdbb794718a911",
+      "frames": [
+        {
+          "grip": [
+            248.45991561181435,
+            392.309423347398
+          ],
+          "source_frame": 26,
+          "angle_radians": 1.7802358370342162,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-southwest/000-body.png",
+          "normal": "turn-to-southwest/000-normal.png",
+          "hand": "turn-to-southwest/000-hand.png",
+          "lenses": "turn-to-southwest/000-lenses.png",
+          "lens_normals": "turn-to-southwest/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            233.43308746048473,
+            389.6059009483667
+          ],
+          "source_frame": 29,
+          "angle_radians": 1.9896753472735358,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-southwest/001-body.png",
+          "normal": "turn-to-southwest/001-normal.png",
+          "hand": "turn-to-southwest/001-hand.png",
+          "lenses": "turn-to-southwest/001-lenses.png",
+          "lens_normals": "turn-to-southwest/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            228.09915014164307,
+            386.1038715769594
+          ],
+          "source_frame": 32,
+          "angle_radians": 2.199114857512855,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-southwest/002-body.png",
+          "normal": "turn-to-southwest/002-normal.png",
+          "hand": "turn-to-southwest/002-hand.png",
+          "lenses": "turn-to-southwest/002-lenses.png",
+          "lens_normals": "turn-to-southwest/002-lens_normals.png"
+        }
+      ],
+      "from_view": "south",
+      "to_view": "southwest",
+      "folder": "south"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "0cef36888864ff151fcfb812ecf69b46e242abfe27c3c1325a0e0e3eac827db4",
+      "frames": [
+        {
+          "grip": [
+            215.38785046728972,
+            388.64719626168227
+          ],
+          "source_frame": 23,
+          "angle_radians": 2.5656340004316642,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-west/000-body.png",
+          "normal": "turn-to-west/000-normal.png",
+          "hand": "turn-to-west/000-hand.png",
+          "lenses": "turn-to-west/000-lenses.png",
+          "lens_normals": "turn-to-west/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            211.38455935906774,
+            390.890750182083
+          ],
+          "source_frame": 25,
+          "angle_radians": 2.775073510670984,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-west/001-body.png",
+          "normal": "turn-to-west/001-normal.png",
+          "hand": "turn-to-west/001-hand.png",
+          "lenses": "turn-to-west/001-lenses.png",
+          "lens_normals": "turn-to-west/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            211.63212795549373,
+            392.9728789986092
+          ],
+          "source_frame": 27,
+          "angle_radians": 2.9845130209103035,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-west/002-body.png",
+          "normal": "turn-to-west/002-normal.png",
+          "hand": "turn-to-west/002-hand.png",
+          "lenses": "turn-to-west/002-lenses.png",
+          "lens_normals": "turn-to-west/002-lens_normals.png"
+        }
+      ],
+      "from_view": "southwest",
+      "to_view": "west",
+      "folder": "southwest"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "ddcc284b3483f471337ceb6c3a78874a9118da8a17e52d8d30f70e146e9c143e",
+      "pose_sha256": "5bcb2ab147c0e4a4235af01174f1f898670b620d0b0eb66c9c4be0d3e349b292",
+      "frames": [
+        {
+          "grip": [
+            512.4161992371551,
+            400.8815346645726
+          ],
+          "source_frame": 29,
+          "angle_radians": 5.707226654021458,
+          "socket_offset": [
+            5.333333333333333,
+            -2.6666666666666665
+          ],
+          "body": "turn-to-east/000-body.png",
+          "normal": "turn-to-east/000-normal.png",
+          "hand": "turn-to-east/000-hand.png",
+          "lenses": "turn-to-east/000-lenses.png",
+          "lens_normals": "turn-to-east/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            502.06090947017105,
+            410.86649979140594
+          ],
+          "source_frame": 32,
+          "angle_radians": 5.916666164260777,
+          "socket_offset": [
+            10.666666666666666,
+            -5.333333333333333
+          ],
+          "body": "turn-to-east/001-body.png",
+          "normal": "turn-to-east/001-normal.png",
+          "hand": "turn-to-east/001-hand.png",
+          "lenses": "turn-to-east/001-lenses.png",
+          "lens_normals": "turn-to-east/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            490.08302035975487,
+            420.7112077485669
+          ],
+          "source_frame": 35,
+          "angle_radians": 6.126105674500097,
+          "socket_offset": [
+            16.0,
+            -8.0
+          ],
+          "body": "turn-to-east/002-body.png",
+          "normal": "turn-to-east/002-normal.png",
+          "hand": "turn-to-east/002-hand.png",
+          "lenses": "turn-to-east/002-lenses.png",
+          "lens_normals": "turn-to-east/002-lens_normals.png"
+        }
+      ],
+      "from_view": "northeast",
+      "to_view": "east",
+      "folder": "northeast",
+      "from_pose_sha256": "5bcb2ab147c0e4a4235af01174f1f898670b620d0b0eb66c9c4be0d3e349b292",
+      "to_pose_sha256": "13517b051d8615aa8c3b605cd1094c52882bb6d78e797100f603a917a273dcf9"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "02fbb2a2514ed980f279b3f8df1a8b6ec8ae0eec09cfe9c4f40cb08a50a430db",
+      "pose_sha256": "c3e52d9be7ff91c810e4754ba292c7a1544195c4e0d20a258c616bae0d184416",
+      "frames": [
+        {
+          "grip": [
+            535.1629778672033,
+            359.00804828973844
+          ],
+          "source_frame": 20,
+          "angle_radians": 4.9218284906240095,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-northeast/000-body.png",
+          "normal": "turn-to-northeast/000-normal.png",
+          "hand": "turn-to-northeast/000-hand.png",
+          "lenses": "turn-to-northeast/000-lenses.png",
+          "lens_normals": "turn-to-northeast/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            553.9555116164113,
+            369.2743450321305
+          ],
+          "source_frame": 23,
+          "angle_radians": 5.1312680008633285,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-northeast/001-body.png",
+          "normal": "turn-to-northeast/001-normal.png",
+          "hand": "turn-to-northeast/001-hand.png",
+          "lenses": "turn-to-northeast/001-lenses.png",
+          "lens_normals": "turn-to-northeast/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            554.6330740615489,
+            376.5975650997633
+          ],
+          "source_frame": 26,
+          "angle_radians": 5.340707511102648,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-northeast/002-body.png",
+          "normal": "turn-to-northeast/002-normal.png",
+          "hand": "turn-to-northeast/002-hand.png",
+          "lenses": "turn-to-northeast/002-lenses.png",
+          "lens_normals": "turn-to-northeast/002-lens_normals.png"
+        }
+      ],
+      "from_view": "north",
+      "to_view": "northeast",
+      "folder": "north",
+      "from_pose_sha256": "c3e52d9be7ff91c810e4754ba292c7a1544195c4e0d20a258c616bae0d184416",
+      "to_pose_sha256": "5bcb2ab147c0e4a4235af01174f1f898670b620d0b0eb66c9c4be0d3e349b292"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "16934c6eba31b02d073b935da142f2bb608276382987246cee3721687b36d1e9",
+      "pose_sha256": "fe27d2708a07f2723dfea01cb3962a29cdc1b95037f4e91851dcc50de82781e7",
+      "frames": [
+        {
+          "grip": [
+            275.67007299270074,
+            378.3007299270073
+          ],
+          "source_frame": 18,
+          "angle_radians": 3.351032163829113,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-northwest/000-body.png",
+          "normal": "turn-to-northwest/000-normal.png",
+          "hand": "turn-to-northwest/000-hand.png",
+          "lenses": "turn-to-northwest/000-lenses.png",
+          "lens_normals": "turn-to-northwest/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            275.8085106382979,
+            370.63829787234044
+          ],
+          "source_frame": 22,
+          "angle_radians": 3.5604716740684323,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-northwest/001-body.png",
+          "normal": "turn-to-northwest/001-normal.png",
+          "hand": "turn-to-northwest/001-hand.png",
+          "lenses": "turn-to-northwest/001-lenses.png",
+          "lens_normals": "turn-to-northwest/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            297.75,
+            363.50625
+          ],
+          "source_frame": 26,
+          "angle_radians": 3.7699111843077517,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-northwest/002-body.png",
+          "normal": "turn-to-northwest/002-normal.png",
+          "hand": "turn-to-northwest/002-hand.png",
+          "lenses": "turn-to-northwest/002-lenses.png",
+          "lens_normals": "turn-to-northwest/002-lens_normals.png"
+        }
+      ],
+      "from_view": "west",
+      "to_view": "northwest",
+      "folder": "west",
+      "from_pose_sha256": "fe27d2708a07f2723dfea01cb3962a29cdc1b95037f4e91851dcc50de82781e7",
+      "to_pose_sha256": "3ee23f58a2dd99bf895faf0a42f7581512787e506c130ff467fdb20743f6557c"
+    },
+    {
+      "fps": 15,
+      "source_sha256": "c4fd202d8027268ad61f60d2259af4bf83023c84bf06818a5cad6be29a33029b",
+      "pose_sha256": "3ee23f58a2dd99bf895faf0a42f7581512787e506c130ff467fdb20743f6557c",
+      "frames": [
+        {
+          "grip": [
+            414,
+            395
+          ],
+          "source_frame": 22,
+          "angle_radians": 4.136430327226561,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-north/000-body.png",
+          "normal": "turn-to-north/000-normal.png",
+          "hand": "turn-to-north/000-hand.png",
+          "lenses": "turn-to-north/000-lenses.png",
+          "lens_normals": "turn-to-north/000-lens_normals.png"
+        },
+        {
+          "grip": [
+            447,
+            375
+          ],
+          "source_frame": 25,
+          "angle_radians": 4.34586983746588,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-north/001-body.png",
+          "normal": "turn-to-north/001-normal.png",
+          "hand": "turn-to-north/001-hand.png",
+          "lenses": "turn-to-north/001-lenses.png",
+          "lens_normals": "turn-to-north/001-lens_normals.png"
+        },
+        {
+          "grip": [
+            478,
+            355
+          ],
+          "source_frame": 28,
+          "angle_radians": 4.5553093477052,
+          "socket_offset": [
+            0,
+            0
+          ],
+          "body": "turn-to-north/002-body.png",
+          "normal": "turn-to-north/002-normal.png",
+          "hand": "turn-to-north/002-hand.png",
+          "lenses": "turn-to-north/002-lenses.png",
+          "lens_normals": "turn-to-north/002-lens_normals.png"
+        }
+      ],
+      "from_view": "northwest",
+      "to_view": "north",
+      "folder": "northwest",
+      "from_pose_sha256": "3ee23f58a2dd99bf895faf0a42f7581512787e506c130ff467fdb20743f6557c",
+      "to_pose_sha256": "c3e52d9be7ff91c810e4754ba292c7a1544195c4e0d20a258c616bae0d184416"
+    }
+  ]
+}

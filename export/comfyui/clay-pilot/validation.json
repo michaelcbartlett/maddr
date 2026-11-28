@@ -1,0 +1,107 @@
+{
+  "references": {
+    "cop": {
+      "height": 500,
+      "ground": 690,
+      "size": [
+        272,
+        500
+      ]
+    },
+    "det": {
+      "height": 500,
+      "ground": 690,
+      "size": [
+        317,
+        500
+      ]
+    },
+    "doctor": {
+      "height": 620,
+      "ground": 691,
+      "size": [
+        346,
+        620
+      ]
+    },
+    "cop_small": {
+      "height": 330,
+      "ground": 640,
+      "size": [
+        179,
+        330
+      ]
+    },
+    "det_small": {
+      "height": 330,
+      "ground": 640,
+      "size": [
+        209,
+        330
+      ]
+    }
+  },
+  "doctor_guides": [
+    {
+      "side": "near",
+      "frames": 120,
+      "pivot": [
+        300,
+        355
+      ],
+      "arm_length": 120
+    },
+    {
+      "side": "far",
+      "frames": 120,
+      "pivot": [
+        495,
+        350
+      ],
+      "arm_length": 120
+    }
+  ],
+  "jobs": [
+    "701-clay-cop-idle",
+    "702-clay-cop-walk",
+    "703-clay-cop-strike",
+    "704-clay-cop-death-squish",
+    "705-clay-cop-death-pop",
+    "706-clay-cop-death-melt",
+    "707-clay-cop-death-pancake",
+    "708-clay-cop-death-baked",
+    "710-clay-cop-death-radiation",
+    "709-clay-cop-death-headpop",
+    "711-clay-det-idle",
+    "712-clay-det-aim-walk",
+    "714-clay-det-aim-sweep",
+    "713-clay-det-shoot",
+    "731-clay-cop-run",
+    "732-clay-cop-stagger",
+    "733-clay-cop-hurt",
+    "734-clay-cop-stunned",
+    "735-clay-cop-frozen",
+    "736-clay-cop-sick",
+    "737-clay-cop-hypnotized",
+    "738-clay-cop-burning",
+    "741-clay-det-flee",
+    "742-clay-det-backpedal",
+    "743-clay-det-cornered",
+    "744-clay-det-hurt",
+    "745-clay-det-stunned",
+    "746-clay-det-frozen",
+    "747-clay-det-sick",
+    "748-clay-det-hypnotized",
+    "749-clay-det-burning",
+    "751-clay-det-death-squish",
+    "752-clay-det-death-melt",
+    "753-clay-det-death-baked",
+    "754-clay-det-death-radiation",
+    "721-clay-doctor-idle",
+    "722-clay-doctor-walk",
+    "725-clay-doctor-light-orbit",
+    "723-clay-doctor-near-sweep",
+    "724-clay-doctor-far-sweep"
+  ],
+  "steps": 16
+}

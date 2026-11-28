@@ -10,6 +10,30 @@ signal died
 var character_studio := false
 ## Playtest of the opening waves: the real wave, loot, health and shop rules on the rainy street, cops only.
 var studio_waves := false
+## Current-style arena progression; roster expands as replacement sprites are approved.
+var arena_run := false
+var ironclad_title_t:=0.0
+var surge_title_t:=0.0
+var _arena_detective_spawned := false
+var _arena_dog_spawned := false
+var _arena_swat_spawned := false
+var roster_spawned: Dictionary={}
+const Roster=preload("res://game/arena_roster.gd")
+const ARENA_DETECTIVE_WAVE := 4
+const ARENA_DOG_WAVE := 2
+const ARENA_SWAT_WAVE := 3
+## Enable only after the new dog art, animations and normals have passed review/import.
+var arena_dog_ready := bool(ProjectSettings.get_setting("art/attack_dog_ready",false))
+var arena_female_cop_ready := bool(ProjectSettings.get_setting("art/female_cop_ready",false))
+## Claymation rollout switch (art/clay_ready, or --clay for a playtest): enemies with a clay set spawn in clay.
+## Same type, stats and AI; only the sprite changes. CLAY_VARIANTS lists the finished sets.
+const CLAY_VARIANTS := {"cop":"cop_clay","det":"det_clay"}
+var arena_clay_ready := bool(ProjectSettings.get_setting("art/clay_ready",false)) or OS.get_cmdline_user_args().has("--clay")
+var arena_swat_ready := bool(ProjectSettings.get_setting("art/swat_shield_ready",false))
+var _cop_variant_rng:=RandomNumberGenerator.new()
+const OpeningMission = preload("res://levels/opening_mission.gd")
+var opening_mission: OpeningMission
+var campaign_entry := false
 const WORLD_WAVES := 5
 func sandbox() -> bool: return character_studio and not studio_waves
 var studio_outdoors := true
@@ -33,6 +57,7 @@ const WallIndex = preload("res://levels/wall_index.gd")
 const BeamView = preload("res://fx/laser_beam.gd")
 const Grapple = preload("res://game/grapple.gd")
 const PhaseDash = preload("res://game/phase_dash.gd")
+const EnergyStroke=preload("res://fx/energy_stroke.gd")
 const Shove = preload("res://game/shove.gd")
 const Consumables = preload("res://game/consumables.gd")
 const Viper = preload("res://game/viper_boss.gd")
@@ -63,6 +88,9 @@ class PlayerState:
 	var cackle_t := 0.0
 	var burn_t := 0.0         # set by ignite_player()
 	var burn_dps := 0.0
+	var poison_t:=0.0
+	var poison_dps:=0.0
+	var poison_tick:=0.0
 	var burn_tick := 0.0
 	var burn_age := 0.0
 	var slow_t := 0.0
@@ -91,6 +119,8 @@ var time := 0.0
 var wave_t := 0.0
 var wave_dur := 60.0
 var spawn_t := 0.8
+var fire_trails: Array = []
+var witch_effects: Array=[]
 var crate_t := 10.0
 var clear_t := 0.0
 var civ_t := 4.0
@@ -109,8 +139,14 @@ var _main_trigger_held := false
 const CAPACITOR_TIME := 1.5
 const CAPACITOR_BONUS := 1.5
 var laser_charge: Dictionary = {}   # independent charge for each gun; releasing its trigger charges it
+const RHYTHM_BEAT := 0.75
+const RHYTHM_WINDOW := 0.10
+var rhythm_clock: Dictionary = {}
+var _charge_held: Dictionary = {}
+var _capacitor_mode := ""
 var grapple = Grapple.new()   # Shock Grapple state (main gun with "hook" ammo)
 var consumables = Consumables.new()
+var disguise_view: Node2D
 var boss: Enemy = null
 var level := "street"       # current theme id (cosmetic only)
 var _wall_index = WallIndex.new()
@@ -147,6 +183,7 @@ var _secondary_swing_hits: Dictionary = {}
 # nodes
 var bg: Sprite2D
 var ground: Node2D
+var mission_ground: Node2D
 var actors: Node2D
 var villain: VillainView
 var fx_layer: CanvasLayer
@@ -163,16 +200,21 @@ var cam: Camera2D
 var font: Font
 
 func _ready() -> void:
+	_cop_variant_rng.randomize()
 	if not character_studio: EnemyArt.build()
 	font = UiKit.mono()
 	ambient = CanvasModulate.new(); add_child(ambient)
 	bg = Sprite2D.new(); bg.centered = false; add_child(bg)
 	arena_level = ArenaLevel.new(); add_child(arena_level); nav = arena_level.navigation
+	# Mission floors must sit below gore, while pickups and ground effects stay above it.
+	mission_ground = Node2D.new(); mission_ground.name = "MissionFloor"
+	mission_ground.draw.connect(_draw_mission_ground.bind(mission_ground)); add_child(mission_ground)
 	gore = preload("res://fx/gore.gd").new(); gore.setup(self); add_child(gore)
 	ground = Node2D.new(); ground.draw.connect(_draw_ground.bind(ground)); add_child(ground)
 	actors = Node2D.new(); actors.y_sort_enabled = true; add_child(actors)
 	water_reflections=preload("res://fx/water_reflections.gd").new(); water_reflections.z_index=-5; add_child(water_reflections)
 	villain = VillainView.new(); actors.add_child(villain)
+	disguise_view=preload("res://game/disguise_view.gd").new();actors.add_child(disguise_view)
 	arena_level.prop_parent = actors
 	add_child(gore.air)
 	lights = LightPool.new(); add_child(lights)
@@ -193,6 +235,12 @@ func _apply_zoom() -> void:
 
 # =============== FLOW ===============
 func start_wave() -> void:
+	_arena_detective_spawned=false
+	_arena_dog_spawned=false
+	ironclad_title_t=0.0
+	surge_title_t=0.0
+	_arena_swat_spawned=false
+	roster_spawned.clear()
 	if teleport_arrival!=null:teleport_arrival.reset(self)
 	Run.recompute()
 	# Uncollected blueprints survive wave changes, but never carry into a different run.
@@ -200,6 +248,15 @@ func start_wave() -> void:
 	if character_studio: carried.clear()
 	if character_studio and not Run.is_test_process():
 		for kind in _studio_wait: EnemyArt.sheet(kind)   # load their art before the first one appears
+		if arena_female_cop_ready:EnemyArt.sheet("cop_female")
+		if arena_clay_ready:
+			for kind in CLAY_VARIANTS.values():EnemyArt.sheet(kind)
+		if not arena_run and arena_dog_ready:EnemyArt.sheet("dog")
+		if not arena_run and arena_swat_ready:EnemyArt.sheet("swat_shield")
+		if arena_run:
+			for row in Roster.available(self,Run.wave):EnemyArt.sheet(row[3])
+			var spec=boss_spec()
+			if spec!=null:EnemyArt.sheet("hero_"+spec.id)
 	_pickup_run_serial = Run.run_serial
 	var D := Run.D; var S := Run.S
 	P = PlayerState.new(); P.x = Levels.SPAWN.x; P.y = Levels.SPAWN.y; P.hp = D.maxHp
@@ -211,22 +268,29 @@ func start_wave() -> void:
 	for p in carried:
 		p.x = P.x + 90 + pickups.size() * 30; p.y = P.y + 40; pickups.append(p)
 	markers.clear(); crates.clear(); strikes.clear(); booms.clear(); mines.clear(); novas.clear(); utility_fields.clear(); beam_tick = []
+	fire_trails.clear()
+	witch_effects.clear();P.poison_t=0.0;P.poison_dps=0.0;P.poison_tick=0.0
 	blaster_fx.clear(); gun_cd = []; gun_flashes = []; _main_trigger_held = false; grapple.reset()
 	laser_charge.clear()
+	rhythm_clock.clear();_charge_held.clear();_capacitor_mode=""
 	_primary_blade_previous = {}; _primary_hit_cooldowns.clear()
 	_primary_swing_sound_cd = 0.0
 	_secondary_blade_previous = {}; _secondary_swing_hits.clear()
 	for i in (S.guns as Array).size(): gun_cd.append(0.3 + i * 0.13); beam_tick.append(0.0); gun_flashes.append(0.0)
 	boss = null; wave_dur = Run.wave_len(Run.wave); wave_t = wave_dur; spawn_t = 0.8; crate_t = randf_range(8, 14); moon_t = 3.0; mine_t = 0.0
+	if arena_run and boss_spec()!=null:
+		wave_dur*=float(boss_spec().get("time_multiplier",1.0));wave_t=wave_dur
 	civ_t = randf_range(3, 6); heal_budget = 0.0
 	_setup_level()
 	P.x = arena_level.spawn.x; P.y = arena_level.spawn.y
 	heist.reset(self)
 	bank_vault.reset(self)
-	if sandbox():
+	if opening_mission:
+		wave_dur = 0; wave_t = 0; banner_txt = "MERCANTILE DISTRICT"; banner_t = 2; siren_t = 1
+	elif sandbox():
 		wave_dur = 0.0; wave_t = 0.0; banner_txt = ""; banner_t = 0.0; siren_t = 0.0
 	else:
-		var B = Run.boss_for(Run.wave) if not studio_waves else null
+		var B = boss_spec() if not studio_waves or arena_run else null
 		banner_txt = "WAVE %d · %s" % [Run.wave, arena_level.theme.name]
 		if B != null: banner_txt += " · %s INCOMING" % B.name
 		banner_t = 2.4; siren_t = 1.2; Sfx.play("siren")
@@ -245,24 +309,52 @@ func begin_arrival() -> void:
 
 func _setup_level() -> void:
 	level = ("rainy_street" if studio_outdoors else "blank") if character_studio else Run.theme_for_wave(Run.wave)
-	if character_studio and studio_outdoors: arena_level.build_rainy_street()
+	cam.limit_left = 0
+	cam.limit_top = 0
+	opening_mission = OpeningMission.new() if campaign_entry and studio_waves and studio_outdoors and Run.wave == 1 else null
+	var bank_chapter: bool=character_studio and studio_outdoors and arena_run and arena_level.BankHall.active(Run.wave)
+	if bank_chapter:level="bank_hall";arena_level.build_bank_hall()
+	elif character_studio and studio_outdoors: arena_level.build_rainy_street(opening_mission != null,Run.wave)
 	elif character_studio: arena_level.build_blank()
-	else: arena_level.build(level)
+	else: arena_level.build(level,Run.wave)
 	bg.visible = false
-	ambient.color = arena_level.STUDIO_TIMES[studio_time] if character_studio else arena_level.theme.ambient
+	ambient.color = arena_level.STUDIO_TIMES[studio_time] if character_studio and not bank_chapter else arena_level.theme.ambient
 	ambient_fx.visible = not character_studio or studio_outdoors
 	if ambient_fx.visible: ambient_fx.reset(self, arena_level)
 	decals.clear(); gore.reset()
 	walls = arena_level.walls
 	AW = int(arena_level.size.x); AH = int(arena_level.size.y)
 	cam.limit_right = AW; cam.limit_bottom = AH
+	if opening_mission:
+		cam.limit_top = 795; cam.limit_bottom = 1335
 	ground.queue_redraw()
+
+## Kit abilities run in consumables.gd; boss blueprint moves (zigzag, leap, teleport pads) in BossAbilities.
+func use_ability_slot(slot: String) -> bool:
+	var id := Run.ability_slot(slot)
+	if id == "": return false
+	if Run.ABILITY_COOLDOWNS.has(id): return consumables.use_ability(self, id)
+	return BossAbilities.start_action(self, id)
+
+func ability_cooldown(id: String) -> float:
+	return consumables.cooldown(id) if Run.ABILITY_COOLDOWNS.has(id) else action_cooldown
 
 func make_enemy(type: String, x: float, y: float) -> Enemy:
 	if sandbox() and not _studio_allow: return null
 	var e := Enemy.new(); e.setup(self, type, x, y)
+	# Appearance only: both officers keep the base cop's class, stats and AI.
+	if type=="cop" and character_studio and arena_female_cop_ready and _cop_variant_rng.randf()<0.5:e.spr="cop_female"
+	if type=="brute" and EnemyArt.Sheets.EditedArt.has("brute_female","idle") and _cop_variant_rng.randf()<0.5:e.spr="brute_female"
+	if type=="medic" and EnemyArt.Sheets.EditedArt.has("medic_female","idle") and _cop_variant_rng.randf()<0.5:e.spr="medic_female"
+	if arena_clay_ready and CLAY_VARIANTS.has(e.spr) and EnemyArt.Sheets.EditedArt.has(CLAY_VARIANTS[e.spr],"idle"):e.spr=CLAY_VARIANTS[e.spr]
 	enemies.append(e); actors.add_child(e)
+	if e.boss and e.hero=="ironclad" and not Run.is_test_process():preload("res://game/ironclad_arrival.gd").begin(e)
+	if e.boss and e.hero=="surge" and not Run.is_test_process():preload("res://game/surge_arrival.gd").begin(e)
+	if e.boss and e.hero=="witch":poof(e.x,e.y,Color("#bd64df"),40,160,7);e.arrival_t=0.6
 	return e
+
+func boss_spec() -> Variant:
+	return Roster.boss_for(Run.wave,int(Run.difficulty)) if arena_run else Run.boss_for(Run.wave)
 
 func end_wave() -> void:
 	if sandbox(): return
@@ -403,6 +495,7 @@ func hurt_player(a: float) -> bool:
 			return true
 		return false
 	var d := maxi(1, roundi(a * 15.0 / (15.0 + maxf(0.0, Run.S.armor))))
+	consumables.break_disguise(self)
 	P.hp -= d; P.inv = Run.hit_protection_duration(d); P.flinch_t = FLINCH; P.cackle_t = 0.0; shake = maxf(shake, 6); Controls.rumble(0.3, 0.7, 160)
 	gore.player_hurt(d, P.hp <= 0)
 	add_num(P.x, P.y - 24, "-" + str(d), Color("#ff4a4a"), true); snd("hurt")
@@ -419,6 +512,13 @@ func nearest_foe(x: float, y: float, max_d := 1e9) -> Enemy:
 		var d := (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y)
 		if d < bd: bd = d; best = e
 	return best
+
+func safe_landing(at: Vector2,radius: float,fallback: Vector2) -> Vector2:
+	for ring in 13:
+		for angle in (1 if ring==0 else 16):
+			var point: Vector2=(at+Vector2.from_angle(angle*TAU/16.0)*ring*16.0).clamp(Vector2.ONE*(20.0+radius),Vector2(AW,AH)-Vector2.ONE*(20.0+radius))
+			if not in_wall(point.x,point.y,radius+1.0):return point
+	return fallback
 
 func in_wall(x: float, y: float, pad := 0.0) -> bool:
 	for w in _wall_index.query(Rect2(Vector2(x-pad,y-pad),Vector2.ONE*(pad*2+1))):
@@ -459,13 +559,14 @@ func ray_len(x: float, y: float, cx: float, sy: float, length: float) -> float:
 	var fraction = 1.0
 	for wall in _wall_index.query(Rect2(start,Vector2.ZERO).expand(finish)):
 		if wall.open: continue
-		var contact = ShotGeometry.rect_entry(start,finish,wall.rect)
+		var contact = ShotGeometry.rect_entry(start,finish,wall.get("shot_rect",wall.rect))
 		if not contact.is_empty(): fraction = minf(fraction,contact.fraction)
 	return length*fraction
 
 # =============== COMBAT ===============
 func hit(e: Enemy, amt: float, o := {}) -> void:
-	if e.dead or e.ally: return
+	if e.arrival_t>0.0:return
+	if e.dead or e.ally or e.hp<=0.0: return
 	amt *= e.damage_taken(o.get("element", "physical"))
 	amt *= Enemy.Tactics.shield_multiplier(e, o)
 	if amt <= 0.0: return
@@ -475,7 +576,10 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 	if o.get("element", "") == "lightning": amt *= S.lightningMul
 	var proc: bool = o.get("proc", false)
 	var crit := false
-	if proc and randf() < S.crit: amt *= 2.0; crit = true
+	if o.get("laser",false):
+		if Run.CNT.get("strong_capacitor",0)>0 and e.hp>=e.max_hp:amt*=2.0
+		elif Run.CNT.get("weak_capacitor",0)>0:amt*=1.0+clampf(1.0-e.hp/maxf(1.0,e.max_hp),0.0,1.0)
+	if proc and (o.get("crit",false) or randf() < S.crit): amt *= 2.0; crit = true
 	e.hp -= amt; e.flash = 0.07
 	gore.wound(e, amt, o, crit)
 	if not o.get("silent", false): add_num(e.x, EnemyView.head_y(e) - 10, roundi(amt), Color("#ffe14a") if crit else o.get("col", Color.WHITE), crit)
@@ -491,7 +595,7 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 		if S.rad and e.damage_taken("radiation") > 0.0: irradiate(e, 1)
 		if S.sick and randf() < S.sick * pf * 2.0: e.sick_t = 6.0
 		if S.ebola: infect_ebola(e,4.0*S.ebola)
-		if S.freeze:
+		if S.freeze and e.hp>0.0:
 			e.chill += S.freeze * pf * (0.3 if e.boss else 1.0); e.slow_t = 2.0
 			if e.chill >= 1.0:
 				e.chill = 0.0; e.frozen_t = 0.5 if e.boss else 1.6; poof(e.x, e.y, Color("#bff4ff"), 8, 90); snd("frz")
@@ -503,7 +607,10 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 		if S.execute and not e.boss and e.hp > 0 and e.hp < e.max_hp * S.execute: e.hp = 0; e.disint = true
 		if S.mind and not e.boss and not e.civ and e.hp > 0 and randf() < S.mind * pf: make_minion(e); return
 		if S.chain and o.get("chainable", true): chain_from(e, D.dmg * 0.6 * S.chainMul * o.get("mul", 1.0))
-	if e.hp <= 0: kill(e, o)
+	if e.hp <= 0:
+		var fatal_options: Dictionary = o.duplicate()
+		fatal_options["fatal_damage"] = amt
+		kill(e, fatal_options)
 
 ## Ebola Ammo is a weapon coating. Robots, vehicles, civilians and allies cannot catch it.
 func infect_ebola(e: Enemy, damage: float) -> void:
@@ -512,14 +619,15 @@ func infect_ebola(e: Enemy, damage: float) -> void:
 
 const RAD_MAX := 12
 ## Uranium Slugs: each hit adds radiation dose. A full dose melts down: a burst on the cop, and its neighbours catch a third of the dose.
-func irradiate(e: Enemy, dose: int) -> void:
-	if e.dead or e.ally: return
+func irradiate(e: Enemy, dose: int, ability_dps := 0.0) -> void:
+	if e.dead or e.ally or e.hp<=0.0 or e.damage_taken("radiation") <= 0.0: return
+	e.ability_radiation_dps=maxf(e.ability_radiation_dps,ability_dps)
 	e.rad_s = mini(RAD_MAX, e.rad_s + dose); e.rad_t = 6.0
 	if e.rad_s < RAD_MAX: return
 	e.rad_s = 0; e.rad_t = 0.0
 	poof(e.x, e.y, Color("#b6ff3a"), 14, 110); snd("melt")
 	for o in live_foes():
-		if o != e and not o.civ and Vector2(o.x - e.x, o.y - e.y).length_squared() < 70.0 * 70.0: irradiate(o, RAD_MAX / 3)
+		if o != e and not o.civ and Vector2(o.x - e.x, o.y - e.y).length_squared() < 70.0 * 70.0: irradiate(o, RAD_MAX / 3,ability_dps)
 	hit(e, (20.0 + Run.D.dmg * 2.0) * Run.S.radMul, {"col": Color("#b6ff3a"), "element": "radiation"})
 
 ## Arm-slot ray turrets: auto-fire an effect-only bolt (no damage) at the nearest cop in range.
@@ -546,7 +654,17 @@ func _fire_ray_turret(kind: String) -> bool:
 ## Shrink Ray: three hits shrink a cop for 4 s; bosses build up slowly and shrink briefly; vehicles can't shrink.
 const SHRINK_PER_HIT := 0.34
 const SHRINK_TIME := 4.0
+const SHRINK_RADIUS := 120.0
 const STOMP_COOLDOWN := 0.5
+func _shrink_burst(center: Vector2) -> void:
+	booms.append({"x":center.x,"y":center.y,"r":SHRINK_RADIUS,"t":0.3,"col":Color("#c08bff")})
+	for e in enemies:
+		if e.dead or e.ally or e.civ or e.vehicle:continue
+		var target:=body_middle(e);var delta:=target-center
+		if delta.length()>SHRINK_RADIUS+e.r:continue
+		if delta.length()>0.01 and ray_len(center.x,center.y,delta.normalized().x,delta.normalized().y,delta.length())<delta.length()-0.01:continue
+		_shrink_hit(e)
+
 func _shrink_hit(e: Enemy) -> void:
 	if e.vehicle or e.dead: return
 	e.shrink_meter += SHRINK_PER_HIT * (0.25 if e.boss else 1.0)
@@ -652,12 +770,21 @@ func detonate() -> void:
 
 func make_minion(e: Enemy) -> void:
 	e.ally = true; e.ally_t = Run.S.mindDur; e.frozen_t = 0; e.burn_t = 0; e.chill = 0; e.poison_s = 0; e.bleed_s = 0; e.sick_t = 0; e.acid_t = 0; e.bomb_t = 0; e.rad_s = 0; e.rad_t = 0.0; e.unshrink(); e.shrink_meter = 0.0
-	e.ebola_t = 0.0; e.ebola_dps = 0.0
+	e.ebola_t = 0.0; e.ebola_dps = 0.0; e.ability_poison_dps=0.0; e.ability_radiation_dps=0.0
 	e.hp = maxf(e.hp, e.max_hp * 0.6); e.atk_cd = 0
 	add_num(e.x, e.y - 26, "MINION!", Color("#d07bff"), true); poof(e.x, e.y, Color("#d07bff"), 10, 80); snd("mind")
 
 func kill(e: Enemy, hit_options := {}) -> void:
 	if e.dead: return
+	e.death_cause=String(hit_options.get("death_cause",hit_options.get("element","physical")))
+	if hit_options.get("beam",false) and e.death_cause=="physical" and (e.heavy or e.size_class in ["medium","large"]) and not e.vehicle and e.frozen_t<=0.0 and not e.disint:
+		e.gfx["beam_hole"]=true
+	if hit_options.get("laser",false) and float(hit_options.get("fatal_damage",0.0))>=16.0 and e.death_cause=="physical" and not e.vehicle and e.frozen_t<=0.0 and not e.disint:
+		var direction := Vector2(float(hit_options.get("kx",0.0)),float(hit_options.get("ky",0.0)))
+		if direction.length_squared()<0.0001: direction=Vector2(e.x-P.x,e.y-P.y)
+		if direction.length_squared()<0.0001: direction=Vector2.RIGHT
+		var force := clampf(float(hit_options.fatal_damage)/16.0,1.0,2.5)
+		e.gfx["death_launch"]=direction.normalized()*(360.0+120.0*(force-1.0))*(0.55 if e.heavy else 1.0)
 	e.dead = true; Run.kills += 1
 	var S := Run.S
 	if e.bomb_t > 0: explode(e.x, e.y, e.bomb_dmg, 65.0 * sqrt(S.boomMul), Color("#ff5030"))
@@ -683,14 +810,24 @@ func kill(e: Enemy, hit_options := {}) -> void:
 	if not e.civ and not e.ally and not character_studio:
 		for i in Run.intel_drops(e.boss, randf()): drop_intel(Vector2(e.x, e.y))
 	if e.boss:
+		var optional_iron: bool=arena_run and e.hero=="ironclad" and boss_spec()!=null and bool(boss_spec().get("optional",false))
+		var earned: bool=not optional_iron or wave_t>0.0
+		var achievement_unlocks: Array=[]
+		if optional_iron and earned:
+			Run.save_slots.note_achievement("ironclad_overdrive_defeated" if e.boss_stage==2 else "ironclad_defeated")
+			for id in ["boots","iron_slam"]:
+				if Run.unlocks.collect_blueprint(id):achievement_unlocks.append("item:"+id)
+		if arena_run:wave_t=0.0
 		if e.hero == "vex": preload("res://game/rival_scientist.gd").cleanup(e)
-		BossAbilities.drop_rewards(self, e.hero, Vector2(e.x,e.y), randf())
+		if earned:BossAbilities.drop_rewards(self, e.hero, Vector2(e.x,e.y), randf())
 		if e.hero == "viper":
 			for b in ebul:
 				if b.get("seeker", false): Viper.destroy(self,b)
 		boss = null; shake = 14; explode(e.x, e.y, 0, 120, Color("#ffd23c")); banner_txt = e.hero_name + " DEFEATED!"; banner_t = 1.8
+		if optional_iron and earned:banner_txt="ACHIEVEMENT · "+e.hero_name+" DEFEATED!"
 		Controls.rumble(0.8, 1.0, 500)
-		var got: Array = Run.note_boss_defeated(Run.wave)   # meta unlocks (game/unlocks.gd)
+		var got: Array = Run.note_boss_defeated(Run.wave) if earned else []
+		got.append_array(achievement_unlocks)
 		if not got.is_empty(): banner_txt += "  ·  🔓 UNLOCKED: " + ", ".join(got.map(Run.part_name))
 	snd("bosskill" if e.boss else "kill")
 
@@ -734,24 +871,27 @@ func _damage_prop_ray(start: Vector2, finish: Vector2, amount: float, kind: Stri
 	var closest := 2.0; var target: Dictionary = {}; var point := finish
 	for wall in _wall_index.query(Rect2(start, Vector2.ZERO).expand(finish).grow(1)):
 		if wall.open: continue
-		var contact := ShotGeometry.rect_entry(start, finish, wall.rect)
+		var contact := ShotGeometry.rect_entry(start, finish, wall.get("shot_rect",wall.rect))
 		if not contact.is_empty() and contact.fraction < closest:
 			closest = contact.fraction; target = wall; point = start.lerp(finish, closest)
 	SceneryDamage.weapon_hit(self, target, amount, kind, point, pfm, player_shot)
 
 # =============== FIRING ===============
 ## (bx, by) = shoulder end: hits are measured from there so point-blank enemies can't hide inside the barrel.
-func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, bx: float, by: float, source: int = UNBOUND_SHOT) -> void:
+func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, bx: float, by: float, source: int = UNBOUND_SHOT, timed_crit := false) -> void:
 	var S := Run.S; var D := Run.D
 	var n: int = D.shots
 	var spr := minf(1.2, (S.spread if S.spread else 0.14) * (n - 1) / 2.0 + 0.1 * (n - 1)) if n > 1 else 0.0
-	var dmg: float = D.dmg * mul
+	var dmg: float = D.dmg * mul * Run.blaster_power_mult(P.hp,D.maxHp,P.moving)
 	var charge := 0.0
-	if type == "laser" and Run.CNT.get("capacitor",0)>0 and (sus == null or sus.tick):
+	var wide: bool = type=="laser" and Run.CNT.get("charge_capacitor",0)>0
+	var width_mult := 1.0
+	if type == "laser" and (Run.CNT.get("capacitor",0)>0 or wide) and (sus == null or sus.tick):
 		charge = laser_charge_ratio(source)
 		if charge >= 0.5: snd("capshot")
 		laser_charge[source] = 0.0   # spend once per volley, so all split nozzles get the same bonus
-		dmg *= 1.0 + CAPACITOR_BONUS * charge
+		dmg *= 1.0 + (2.0 if wide else CAPACITOR_BONUS) * charge
+		if wide:width_mult=1.0+2.0*charge
 	if sus != null: dmg *= (0.1 / D.cd) * (1.15 + 0.15 * (S.sustain - 1))   # per 0.1 s tick
 	for i in n:
 		if source!=UNBOUND_SHOT:
@@ -760,6 +900,8 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 		var cx := cos(a); var sy := sin(a)
 		var color = Color("#ff4a4a") if type=="laser" else (Color("#ffd76a") if type=="bullet" else Color("#dfe6ec"))
 		if charge>0.0: color = color.lerp(Color("#fff0b0"), charge * 0.8)
+		if wide:color=Color("#63dcff")
+		if timed_crit:color=Color("#aaff63")
 		# A long barrel may visually extend beyond a vault wall. It must not spawn
 		# a shot on the far side of that wall or sweep point-blank damage through it.
 		var barrel = Vector2(ox-bx,oy-by)
@@ -775,7 +917,7 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 		# Sustained beams only exist with the lens (the shop requires it).
 		if type == "laser" and (S.beam or sus != null):
 			var length := ray_len(ox, oy, cx, sy, D.range); var x2 := ox + cx * length; var y2 := oy + sy * length
-			var w: float = D.width * ((0.85 + 0.15 * sin(time * 40)) if sus != null else 1.0)
+			var w: float = D.width * width_mult * ((0.85 + 0.15 * sin(time * 40)) if sus != null else 1.0)
 			var lifetime = 0.05 if sus!=null else 0.12
 			var beam = {"x1":ox,"y1":oy,"x2":x2,"y2":y2,"w":w,"t":lifetime,"m":lifetime,"col":color,"sus":sus!=null,"source":source,"shot":i,"angle_offset":a-ang,"range":float(D.range),"fresh":true}
 			var existing = -1
@@ -798,8 +940,8 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 				var along := Vector2(cx, sy) * (back + length)
 				if touching or (ShotGeometry.body_fraction(Vector2(bx, by), Vector2(bx, by) + along, EnemyView.hurt_shape(e), w / 2.0) >= 0.0 if tall else perp <= w / 2.0 + e.r):
 					impact_distance = minf(impact_distance,maxf(0.0,Vector2(e.x-ox,e.y-oy).dot(Vector2(cx,sy))-e.r))
-					if sus != null: hit(e, dmg, {"proc": true, "mul": mul, "pfm": 0.1 / D.cd, "silent": randf() < 0.6, "col": Color("#ff9a9a")})
-					else: hit(e, dmg, {"proc": true, "kx": cx * 0.3, "ky": sy * 0.3, "mul": mul})
+					if sus != null: hit(e, dmg, {"proc": true, "laser":true,"beam":true,"crit":timed_crit,"mul": mul, "pfm": 0.1 / D.cd, "silent": randf() < 0.6, "col": Color("#ff9a9a")})
+					else: hit(e, dmg, {"proc": true,"laser":true,"beam":true,"crit":timed_crit, "kx": cx * 0.3, "ky": sy * 0.3, "mul": mul})
 			if is_finite(impact_distance): blaster_fx.impact(Vector2(ox,oy)+Vector2(cx,sy)*impact_distance,-Vector2(cx,sy),color,sus!=null)
 			if sus != null and randf() < 0.5:
 				var k := randf() * length
@@ -807,10 +949,11 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 		else:
 			var ptype := "bolt" if type == "laser" else type   # laser bolt: fastest projectile, red, no ricochet
 			var sp := 620.0 if type == "bullet" else (900.0 if ptype == "bolt" else 380.0)
-			var r := Run.shot_radius(type)
+			var r := Run.shot_radius(type)*width_mult
 			var pr := {"type": ptype, "x": ox, "y": oy, "vx": cx * sp, "vy": sy * sp, "r": r, "dmg": dmg, "mul": mul, "pierce": int(S.pierce),
 				"life": D.range / sp * (1.6 if type == "razor" else 1.0), "hit": {}, "spin": 0.0, "bounces": 2 if type == "razor" else 0,
 				"trail":PackedVector2Array([Vector2(ox,oy)]),"color":color,"source":source,"shot":i}
+			pr["crit"]=timed_crit
 			# point-blank sweep: shoulder -> muzzle
 			var back := Vector2(ox - bx, oy - by).length()
 			var near := enemies.filter(func(e):
@@ -820,7 +963,7 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 				return touching_body(e, cx, sy) or (proj > -e.r and proj < back + e.r and absf(px * sy - py * cx) <= r + e.r))
 			near.sort_custom(func(p, q): return (p.x - bx) * cx + (p.y - by) * sy < (q.x - bx) * cx + (q.y - by) * sy)
 			for e in near:
-				pr.hit[e] = true; hit(e, dmg, {"proc": true, "kx": cx * 0.4, "ky": sy * 0.4, "mul": mul})
+				pr.hit[e] = true; hit(e, dmg, {"proc": true,"laser":type=="laser","crit":timed_crit, "kx": cx * 0.4, "ky": sy * 0.4, "mul": mul})
 				blaster_fx.impact(body_middle(e),-Vector2(cx,sy),color)
 				if type == "bullet": Sfx.play_group("bullet_hit")
 				if type == "razor": poof(e.x, e.y, Color("#c01828"), 3, 60, 2)
@@ -880,8 +1023,18 @@ func _sync_beam_views() -> void:
 		_beam_views[i].configure(Vector2(beam.x1,beam.y1),Vector2(beam.x2,beam.y2),beam.w,beam.col,beam.t/beam.m,time,Run.S)
 
 func laser_charge_ratio(source: int = 0) -> float:
-	if Run.CNT.get("capacitor",0)==0: return 0.0
+	if Run.CNT.get("rhythm_capacitor",0)>0:
+		return 1.0 if rhythm_ready(source) and float(rhythm_clock.get(source,0.0))>=rhythm_beat(source) else 0.0
+	if Run.CNT.get("capacitor",0)==0 and Run.CNT.get("charge_capacitor",0)==0: return 0.0
 	return clampf(float(laser_charge.get(source,0.0)) / CAPACITOR_TIME,0.0,1.0)
+
+func rhythm_ready(source: int) -> bool:
+	return rhythm_clock.has(source) and absf(float(rhythm_clock[source])-rhythm_beat(source))<=RHYTHM_WINDOW+0.000001
+
+func rhythm_beat(source: int) -> float:
+	# Slow frames must be ready to fire before the timing window opens.
+	var recovery: float=Run.D.cd*(1.15 if source==OFF_HAND else (1.08 if source>0 else 1.0))
+	return maxf(RHYTHM_BEAT,recovery+RHYTHM_WINDOW)
 
 func laser_charge_display(off := false) -> float:
 	if off: return laser_charge_ratio(OFF_HAND)
@@ -890,20 +1043,38 @@ func laser_charge_display(off := false) -> float:
 		if Run.S.guns[i]=="laser": charge = maxf(charge,laser_charge_ratio(i))
 	return charge
 
-func _fire_weapons(dt: float, firing: bool, firing_off: bool) -> void:
+func _fire_weapons(dt: float, firing: bool, firing_off: bool, blocked := false) -> void:
 	var events: Array = []
 	var guns: Array = Run.S.guns
+	var mode:=Run.capacitor_id()
+	if mode!=_capacitor_mode:
+		laser_charge.clear();rhythm_clock.clear();_charge_held.clear();_capacitor_mode=mode
+	if blocked:laser_charge.clear();_charge_held.clear()
+	var charging:=mode=="charge_capacitor"
+	var rhythm:=mode=="rhythm_capacitor"
+	for source in rhythm_clock:
+		var before:=float(rhythm_clock[source]);rhythm_clock[source]=before+dt
+		var beat:=rhythm_beat(source)
+		if before<beat and rhythm_clock[source]>=beat:snd("capclick")
 	if Run.CNT.get("capacitor",0)>0:
 		for i in guns.size():
 			if guns[i]=="laser" and not firing: laser_charge[i] = minf(CAPACITOR_TIME,float(laser_charge.get(i,0.0))+dt)
 		if Run.build.off!=null and Run.build.off.get("kind","gun")=="gun" and Run.ammo_id(Run.build.off.ammo)=="laser" and not firing_off:
 			laser_charge[OFF_HAND] = minf(CAPACITOR_TIME,float(laser_charge.get(OFF_HAND,0.0))+dt)
-	else: laser_charge.clear()
+	elif not charging: laser_charge.clear()
 	for i in guns.size():
 		if i == 0 and Run.has_primary_melee(): continue
 		gun_cd[i] -= dt; gun_flashes[i] = maxf(0.0,gun_flashes[i]-dt)
 		if guns[i]=="hook": continue   # the grapple is driven by game/grapple.gd below
-		if Run.S.sustain and guns[i]=="laser":
+		if charging and guns[i]=="laser":
+			if firing and not blocked:laser_charge[i]=minf(CAPACITOR_TIME,float(laser_charge.get(i,0.0))+dt)
+			elif not blocked and _charge_held.get(i,false) and gun_cd[i]<=0.0:
+				gun_cd[i]=Run.D.cd;gun_flashes[i]=0.06
+				events.append({"source":i,"type":"laser","mul":1.0 if i==0 else 0.7,"sustain":null})
+				if i==0:P.recoil=1.0;P.flash_t=0.06
+			elif not firing:laser_charge[i]=0.0
+			_charge_held[i]=firing and not blocked
+		elif Run.S.sustain and guns[i]=="laser":
 			if firing:
 				var tick = not _main_trigger_held
 				if tick: beam_tick[i] = 0.1
@@ -922,7 +1093,14 @@ func _fire_weapons(dt: float, firing: bool, firing_off: bool) -> void:
 			Controls.rumble(0.0,0.18,40)
 	if Run.build.off!=null and Run.build.off.get("kind","gun")=="gun":
 		P.off_cd -= dt
-		if firing_off and P.off_cd<=0.0:
+		if charging and Run.ammo_id(Run.build.off.ammo)=="laser":
+			if firing_off and not blocked:laser_charge[OFF_HAND]=minf(CAPACITOR_TIME,float(laser_charge.get(OFF_HAND,0.0))+dt)
+			elif not blocked and _charge_held.get(OFF_HAND,false) and P.off_cd<=0.0:
+				P.off_cd=Run.D.cd*1.15;P.recoil2=1.0;P.flash_t2=0.06
+				events.append({"source":OFF_HAND,"type":"laser","mul":0.7,"sustain":null})
+			elif not firing_off:laser_charge[OFF_HAND]=0.0
+			_charge_held[OFF_HAND]=firing_off and not blocked
+		elif firing_off and P.off_cd<=0.0:
 			P.off_cd = Run.D.cd*1.15; P.recoil2 = 1.0; P.flash_t2 = 0.06
 			events.append({"source":OFF_HAND,"type":Run.ammo_id(Run.build.off.ammo),"mul":0.7,"sustain":null})
 			Controls.rumble(0.12,0.0,40)
@@ -934,9 +1112,13 @@ func _fire_weapons(dt: float, firing: bool, firing_off: bool) -> void:
 		elif hook_event=="bite": Controls.rumble(0.25,0.35,90)
 	elif grapple.is_out(): grapple.reset()
 	for event in events:
+		var fresh: bool=not _charge_held.get("rear_trigger",false) if event.source==OFF_HAND else not _main_trigger_held
+		var timed_crit: bool=rhythm and event.type=="laser" and fresh and rhythm_ready(event.source)
 		var origin = _shot_muzzle(event.source)
 		var back = villain.off_shoulder_global() if event.source==OFF_HAND else villain.gun_back_global(event.source)
-		fire_gun(event.type,P.aim+PI if event.source==OFF_HAND else P.aim,event.mul,origin.x,origin.y,event.sustain,back.x,back.y,event.source)
+		fire_gun(event.type,P.aim+PI if event.source==OFF_HAND else P.aim,event.mul,origin.x,origin.y,event.sustain,back.x,back.y,event.source,timed_crit)
+		if rhythm and event.type=="laser" and (event.sustain==null or event.sustain.tick):rhythm_clock[event.source]=0.0
+	_charge_held["rear_trigger"]=firing_off
 	_main_trigger_held = firing
 
 func _melee_progress() -> float:
@@ -1178,32 +1360,58 @@ func _street_spawn() -> Vector2:
 		return point
 	return _outside_spawn()
 
+const ENEMY_SPAWN_SPACING := 220.0
+
+func _enemy_spawn_clearance(point: Vector2) -> float:
+	var clearance := INF
+	for marker in markers:
+		clearance = minf(clearance, point.distance_to(Vector2(marker.x,marker.y)))
+	for enemy in enemies:
+		if not enemy.dead and not enemy.civ and not enemy.ally: clearance = minf(clearance, point.distance_to(Vector2(enemy.x,enemy.y)))
+	return clearance
+
+func _spread_enemy_spawn(radius: float) -> Vector2:
+	var best := Vector2.INF
+	var best_clearance := -1.0
+	for attempt in 80:
+		var candidate := _street_spawn() if studio_waves else _outside_spawn()
+		candidate = candidate.clamp(Vector2.ONE*(radius+5.0),Vector2(AW-radius-5.0,AH-radius-5.0))
+		if in_wall(candidate.x,candidate.y,radius+3.0) or candidate.distance_to(Vector2(P.x,P.y)) <= 230.0: continue
+		var clearance := _enemy_spawn_clearance(candidate)
+		if clearance > best_clearance: best = candidate; best_clearance = clearance
+		if clearance >= ENEMY_SPAWN_SPACING: return candidate
+	# In a crowded arena, retain the spawn count at the widest valid gap found.
+	return best
+
 func spawn_group() -> void:
 	if sandbox(): return
 	var cap := 30 + Run.wave * 5
 	if enemies.filter(func(enemy): return not enemy.dead).size() >= cap: return
-	var point := _outside_spawn() if not studio_waves else _street_spawn()
 	var count := randi_range(1, 3) + floori(Run.wave / 4.0)
 	var type := pick_type() if not studio_waves else "cop"
+	if arena_run:
+		type=Roster.pick(self,Run.wave)
 	count = mini(count, int(Run.ET[type].get("group_size", 99)))
 	count = mini(count, cap - enemies.filter(func(e): return not e.dead).size() - markers.size())
 	for i in count:
 		var unit_type := type
-		if type == "swat_shield" and i > 0: unit_type = "swat"
+		if type == "swat_shield" and i > 0 and not arena_run: unit_type = "swat"
 		var radius := float(Run.ET[unit_type].r)
-		var pos := point
-		var valid := false
-		for tr in 40:
-			pos = (point + Vector2(randf_range(-65, 65), randf_range(-65, 65))).clamp(Vector2.ONE * (radius + 5), Vector2(AW - radius - 5, AH - radius - 5))
-			if not in_wall(pos.x, pos.y, radius + 3) and pos.distance_to(Vector2(P.x, P.y)) > 230:
-				valid = true; break
-		if valid: markers.append({"x": pos.x, "y": pos.y, "t": 1.3 if radius > 25 else 0.9, "type": unit_type})
+		var pos := _spread_enemy_spawn(radius)
+		if pos.is_finite():
+			roster_spawned[unit_type]=true
+			markers.append({"x": pos.x, "y": pos.y, "t": 1.3 if radius > 25 else 0.9, "type": unit_type})
+			if unit_type=="det":_arena_detective_spawned=true
+			if unit_type=="k9":_arena_dog_spawned=true
+			if unit_type=="swat_shield":_arena_swat_spawned=true
 
 # =============== UPDATE ===============
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
 	if state == "over": return
 	time += dt
+	ironclad_title_t=maxf(0.0,ironclad_title_t-dt)
+	surge_title_t=maxf(0.0,surge_title_t-dt)
 	if banner_t > 0: banner_t -= dt
 	lights.begin()
 	if state == "clear":
@@ -1233,13 +1441,16 @@ func _process(dt: float) -> void:
 	_sync(dt)
 
 func _update_play(dt: float) -> void:
+	preload("res://game/witch_boss.gd").update(self,dt)
 	if teleport_arrival!=null and teleport_arrival.active:
 		teleport_arrival.tick(self,dt);return
 	var S := Run.S; var D := Run.D
 	if sandbox(): _update_sparring(dt)
-	if not sandbox(): wave_t -= dt
+	if not sandbox() and not opening_mission: wave_t = maxf(0.0,wave_t-dt)
 	if siren_t > 0: siren_t -= dt
-	if not sandbox() and wave_t <= 0: wave_t = 0; end_wave(); heist.timeout(self); return
+	var required_boss: bool=boss_spec()!=null and not bool(boss_spec().get("optional",false))
+	var boss_gate: bool=arena_run and required_boss and P.boss_spawned and (enemies.any(func(e):return e.boss and not e.dead) or markers.any(func(m):return m.type=="boss"))
+	if not sandbox() and not opening_mission and wave_t <= 0 and not boss_gate: wave_t = 0; end_wave(); heist.timeout(self); return
 	if heist.update(self, dt): return
 	bank_vault.update(self, dt)
 	SceneryDamage.tick(self, dt)
@@ -1262,8 +1473,13 @@ func _update_play(dt: float) -> void:
 	var mv := Controls.move_vec()
 	var move_from := Vector2(P.x,P.y)
 	var ml := minf(1.0, mv.length()); P.moving = ml > 0.0
-	var action := Run.equipped_action()
-	if action != "" and Input.is_action_just_pressed("boss_action"): BossAbilities.start_action(self,action)
+	# Any deliberate action ends the disguise before that action is evaluated.
+	if P.disguise_t>0.0 and (Controls.firing() or Controls.firing_off() or P.primary_swinging or Input.is_action_pressed("dash") or Input.is_action_pressed("shove") or Input.is_action_just_pressed("boss_action") or Input.is_action_just_pressed("consume") or Input.is_action_pressed("detonate")):
+		consumables.break_disguise(self)
+	# X and Y each fire their equipped ability; D-up / E swaps what sits on X.
+	if Input.is_action_just_pressed("consume_cycle"): Run.cycle_ability_x()
+	if Input.is_action_just_pressed("consume"): use_ability_slot("x")
+	if Input.is_action_just_pressed("boss_action"): use_ability_slot("y")
 	var acting := not boss_move.is_empty()
 	BossAbilities.update_action(self,dt)
 	if Input.is_action_just_pressed("dash"): dash.press()
@@ -1281,6 +1497,7 @@ func _update_play(dt: float) -> void:
 	if not walls.is_empty(): collide_walls(P, P.r)
 	P.move_velocity=(Vector2(P.x,P.y)-move_from)/maxf(dt,0.00001)
 	if P.inv > 0: P.inv -= dt
+	preload("res://game/surge_fire.gd").update(self,dt,move_from,dashing)
 	if P.slow_t > 0: P.slow_t -= dt
 	P.hp = minf(D.maxHp, P.hp + S.regen * dt)
 	consumables.tick(self, dt, firing or rear_firing or P.primary_swinging)
@@ -1297,7 +1514,7 @@ func _update_play(dt: float) -> void:
 	P.recoil2 = maxf(0.0,P.recoil2-dt*9.0); P.flash_t2 -= dt
 	var firing2 = Run.build.off!=null and Run.build.off.get("kind","gun")=="gun" and (Controls.firing_off() or firing) and not dashing and not shoving
 	P.firing2_t = 0.2 if firing2 else P.firing2_t-dt
-	_fire_weapons(dt,firing,firing2)
+	_fire_weapons(dt,firing,firing2,dashing or shoving or acting or P.disguise_t>0.0)
 	_update_primary_melee(dt)
 	if P.disguise_t <= 0.0: _update_melee(dt)
 	_update_stomps()
@@ -1332,13 +1549,16 @@ func _update_play(dt: float) -> void:
 	if mines.size() > 0: mine_t += dt
 	else: mine_t = 0.0
 	if Input.is_action_just_pressed("detonate") and mines.size() > 0: detonate()
-	if not sandbox():
+	if opening_mission:
+		opening_mission.update(self,dt)
+		if state != "play": return
+	elif not sandbox():
 		# ---- spawning ----
 		spawn_t -= dt
 		if spawn_t <= 0:
 			spawn_t = maxf(0.5, 1.7 - Run.wave * 0.06) * randf_range(0.7, 1.3) / Run.spawn_mult()
 			spawn_group()
-		if not studio_waves and Run.boss_for(Run.wave) != null and boss == null and wave_t < wave_dur - 3 and not enemies.any(func(e): return e.boss) and not P.boss_spawned:
+		if (not studio_waves or arena_run) and boss_spec() != null and boss == null and wave_t < wave_dur - 3 and not enemies.any(func(e): return e.boss) and not P.boss_spawned:
 			P.boss_spawned = true
 			markers.append({"x": AW - 150.0 if P.x < AW / 2.0 else 150.0, "y": AH / 2.0, "t": 1.4, "type": "boss"})
 		# ---- civilians wander in, panic, drop cash when hit and escape at the edges ----
@@ -1366,7 +1586,7 @@ func _update_play(dt: float) -> void:
 				poof(m.x, m.y, Color("#4a6ad8"), 6, 60)
 		markers = markers.filter(func(m): return m.t > 0)
 	# ---- plutonium crates ----
-	if not sandbox():
+	if not sandbox() and not opening_mission:
 		crate_t -= dt
 		if crate_t <= 0:
 			crate_t = randf_range(10, 16); var x := 0.0; var y := 0.0; var tr := 0
@@ -1403,6 +1623,7 @@ func _update_play(dt: float) -> void:
 			if not b.has("blast"): hurt_player(b.dmg)
 			if b.get("slow", false): P.slow_t = 1.5
 			if b.get("zap", false): P.zap_t = 0.6
+			if b.has("poison"):P.poison_t=maxf(P.poison_t,3.0);P.poison_dps=maxf(P.poison_dps,float(b.poison))
 		if b.t <= 0.0 and b.has("blast"):
 			SceneryDamage.blast(self, Vector2(b.x, b.y), b.dmg, b.blast)
 			booms.append({"x":b.x, "y":b.y, "r":b.blast, "t":0.3, "col":Color("#ffbd68")})
@@ -1429,6 +1650,7 @@ func _update_play(dt: float) -> void:
 func _update_enemies(dt: float) -> void:
 	for e in enemies.duplicate():
 		if e.dead: continue
+		e.gfx.airborne_move=false
 		e.px = e.x; e.py = e.y
 		if not e.boss and not e.ally and Vector2(e.x-P.x,e.y-P.y).length_squared()>1800.0*1800.0:
 			e.dead = true; continue
@@ -1438,10 +1660,10 @@ func _update_enemies(dt: float) -> void:
 	var list := enemies
 	for i in list.size():
 		var a := list[i]
-		if a.dead: continue
+		if a.dead or a.air>0.0: continue
 		for j in range(i + 1, list.size()):
 			var b := list[j]
-			if b.dead: continue
+			if b.dead or b.air>0.0: continue
 			var dx := b.x - a.x; var dy := b.y - a.y; var rr := a.r + b.r
 			if absf(dx) > rr or absf(dy) > rr: continue
 			var d2 := dx * dx + dy * dy
@@ -1451,7 +1673,7 @@ func _update_enemies(dt: float) -> void:
 			a.x -= nx * push * wa; a.y -= ny * push * wa; b.x += nx * push * wb; b.y += ny * push * wb
 	for e in list:
 		e.x = clampf(e.x, 20, AW - 20); e.y = clampf(e.y, 20, AH - 20)
-		if not walls.is_empty() and not e.fly: collide_walls(e, e.r, Vector2(e.px, e.py))
+		if not walls.is_empty() and not e.fly and not e.gfx.get("airborne_move",false):collide_walls(e,e.r,Vector2(e.px,e.py))
 
 const WALL_SHOT_R := 6.0     # wide shots still slip past cars and lamps
 func _update_projs(dt: float) -> void:
@@ -1491,9 +1713,9 @@ func _update_projs(dt: float) -> void:
 				projectile.hit[enemy] = true
 				var direction = velocity.normalized()
 				# Shrink / Freeze Ray turret bolts do no damage: they only shrink or freeze (see _fire_ray_turret)
-				if projectile.type == "shrink": _shrink_hit(enemy)
+				if projectile.type == "shrink": _shrink_burst(point)
 				elif projectile.type == "freeze": _freeze_hit(enemy)
-				else: hit(enemy,projectile.dmg,{"proc":true,"kx":direction.x*0.4,"ky":direction.y*0.4,"mul":projectile.mul})
+				else: hit(enemy,projectile.dmg,{"proc":true,"laser":projectile.type=="bolt","crit":projectile.get("crit",false),"kx":direction.x*0.4,"ky":direction.y*0.4,"mul":projectile.mul})
 				blaster_fx.impact(point,-direction,projectile.color)
 				projectile.pierce -= 1
 				if projectile.pierce<0:
@@ -1501,6 +1723,7 @@ func _update_projs(dt: float) -> void:
 			projectile.x = finish.x; projectile.y = finish.y; projectile.trail.append(finish)
 			if projectile.life<=0.0 or wall.is_empty(): break
 			SceneryDamage.weapon_hit(self, wall.get("wall", {}), projectile.dmg, projectile.type, finish)
+			if projectile.type=="shrink":_shrink_burst(finish-velocity.normalized())
 			blaster_fx.impact(finish,wall.normal,projectile.color)
 			if projectile.type!="razor" or projectile.bounces<=0:
 				projectile.life = 0.0; break
@@ -1527,7 +1750,7 @@ func _projectile_wall_hit(start: Vector2, finish: Vector2, radius: float) -> Dic
 			if closest.is_empty() or fraction<closest.fraction: closest = {"fraction":fraction,"normal":normal}
 	for wall in _wall_index.query(Rect2(start,Vector2.ZERO).expand(finish).grow(radius)):
 		if wall.open: continue
-		var contact = ShotGeometry.rect_entry(start,finish,(wall.rect as Rect2).grow(radius))
+		var contact = ShotGeometry.rect_entry(start,finish,(wall.get("shot_rect",wall.rect) as Rect2).grow(radius))
 		if not contact.is_empty(): contact.wall = wall
 		if not contact.is_empty() and (closest.is_empty() or contact.fraction<closest.fraction): closest = contact
 	return closest
@@ -1575,15 +1798,18 @@ func _sync(dt: float) -> void:
 		if prop.has_method("wet_emissions") and prop.global_position.distance_squared_to(Vector2(P.x,P.y))<800.0*800.0:
 			wet_emitters.append_array(prop.wet_emissions())
 	arena_level.update_wet_reflections(beams,projs,time,wet_emitters)
-	water_reflections.enabled=level=="rainy_street"
+	water_reflections.enabled=level in ["rainy_street","bank_hall"]
+	water_reflections.polished=level=="bank_hall"
 	water_reflections.water_texture=arena_level.water_texture
 	water_reflections.sync(actors,Rect2(cam.get_screen_center_position()-get_viewport_rect().size/cam.zoom/2.0,get_viewport_rect().size/cam.zoom),time)
 	# camera
-	cam.position = Vector2(P.x, P.y)
+	if not opening_mission or opening_mission.bank.room.is_empty():
+		cam.position=Vector2(P.x,P.y)
+		if arena_run and Run.wave==5:cam.position.y-=clampf((1100.0-P.y)*0.5,0.0,150.0)
 	cam.offset = Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 	_add_lights()
 	if ambient_fx.visible: ambient_fx.update(dt, cam.get_screen_center_position(), get_viewport_rect().size / cam.zoom / 2.0)
-	ground.queue_redraw(); fx_add.queue_redraw(); fx_top.queue_redraw()
+	mission_ground.queue_redraw(); ground.queue_redraw(); fx_add.queue_redraw(); fx_top.queue_redraw()
 
 func _sync_villain() -> void:
 	var lift := sin(clampf(float(boss_move.get("time",0.0)) / 0.65,0.0,1.0) * PI) * 65.0 if boss_move.get("kind","") == "iron_slam" else 0.0
@@ -1593,12 +1819,14 @@ func _sync_villain() -> void:
 	villain.position = Vector2(roundf(P.x), roundf(P.y))
 	villain.set_ground_lift(lift)
 	villain.visible = P.disguise_t <= 0.0
+	disguise_view.sync(self)
 	var react := _reaction()
 	villain.set_state({"reaction":react[0],"reaction_time":react[1],"aim": P.aim, "off_aim": P.aim+PI, "moving": P.moving, "move_velocity":P.move_velocity,"move_speed":float(Run.D.speed), "walk_phase": fposmod(P.walk / 8.0, 1.0), "recoil": P.recoil, "flash": P.flash_t,
 		"recoil2": P.recoil2, "flash2": P.flash_t2, "firing": P.firing_t > 0, "firing2": P.firing2_t > 0,
 		"white": P.flinch_t > FLINCH-0.1, "zap": P.zap_t > 0,"gun_flashes":gun_flashes,"time":time,"melee_extension":_melee_extension(),"melee_aim":_melee_pose_aim(),"melee_active":P.melee_t>0.0,"hook_out":grapple.is_out(),
 		"shove":shove.progress() if shove.active() and not dash.active() else -1.0,"shove_aim":shove.aim,"dash_dir":dash.dir if dash.active() else Vector2.ZERO,"dash_progress":dash.progress(),"sprinting":dash.sprinting and P.moving,"sprint_dir":-1 if Controls.move_vec().x<0.0 else 1,
 		"capacitor_charge":laser_charge_display(),"capacitor_charge_off":laser_charge_display(true)})
+	villain.modulate=Color("#c0ffb0") if P.poison_t>0.0 else Color.WHITE
 	villain.modulate.a = 0.5 if P.inv > 0 and P.flinch_t <= FLINCH-0.1 and sin(time * 50) > 0 else 1.0
 	if teleport_arrival!=null:teleport_arrival.apply(self)
 
@@ -1616,15 +1844,16 @@ func _add_lights() -> void:
 	# theme lamps (only the ones near the camera)
 	for lamp in arena_level.lamps:
 		if lamp.distance_squared_to(Vector2(P.x,P.y)) < 900.0 * 900.0:
+			if level=="bank_hall":continue   # even overhead lighting comes from the brighter ambient, not pooled lamps
 			if character_studio:
 				if studio_outdoors:
 					lights.add_downlight(lamp+arena_level.STUDIO_LAMP_BULB,arena_level.theme.lamp,2.4,300,24)
 					continue
 				# The glow hangs at the bulb; the key light sits lower so it rakes across his body as he circles.
-				lights.add(lamp+Vector2(20,-58),arena_level.theme.lamp,2.1,300,24)
+				lights.add(lamp+arena_level.STUDIO_LAMP_BULB+Vector2(0,18),arena_level.theme.lamp,2.1,300,24)
 				lights.add(lamp+arena_level.STUDIO_LAMP_BULB,arena_level.theme.lamp,0.9,46,16)
 				continue
-			if arena_level.theme.floor in ["street", "planks"]: lights.add(lamp + Vector2(18, 4), arena_level.theme.lamp, 1.15, 240, 60)
+			if arena_level.theme.floor in ["street", "planks"]: lights.add_downlight(lamp+arena_level.StreetlightArt.BULB_OFFSET,arena_level.theme.lamp,1.15,240,24)
 			else: lights.add(lamp, arena_level.theme.lamp, 0.75, 230, 50)
 	# prop emissives: police light bar, headlights, monitors, server racks, museum gems
 	for n in arena_level.prop_nodes:
@@ -1683,8 +1912,14 @@ func _add_lights() -> void:
 	if core == "isotope": lights.add(villain.anchor("backpack"), Color("#7dff3a"), 0.8 + sin(time * 3) * 0.2, 46, 20)
 	if Run.CNT.has("reactor"): lights.add(villain.anchor("chest"), Color("#7dff3a"), 0.9 + sin(time * 5) * 0.25, 40, 20)
 # =============== DRAW ===============
+func _draw_mission_ground(g: Node2D) -> void:
+	if opening_mission:
+		if opening_mission.bank.room.is_empty(): opening_mission.draw_street(self, g)
+		else: opening_mission.bank.draw(g, font)
+
 func _draw_ground(g: Node2D) -> void:
 	var t := time
+	preload("res://game/surge_fire.gd").draw(self,g)
 	consumables.draw_ground(self, g)
 	bank_vault.draw_door(self, g)
 	for d in decals:   # scorch marks
@@ -1728,7 +1963,9 @@ func _draw_ground(g: Node2D) -> void:
 	for s in strikes:
 		if not s.done: g.draw_arc(Vector2(s.x, s.y), 55 * (s.t / 0.55) + 4, 0, TAU, 40, Color("#fff6a0"), 2)
 	# player shadow + pickup radius
-	g.draw_rect(Rect2(P.x - 15, P.y + 15 - 18, 30, 5), Color(0, 0, 0, 0.35))
+	g.draw_set_transform(Vector2(P.x,P.y+1),0,Vector2(1,0.2))
+	g.draw_circle(Vector2.ZERO,15,Color(0,0,0,0.35),true,-1,true)
+	g.draw_set_transform(Vector2.ZERO)
 	if Run.S.pickupPct > 0.3: g.draw_arc(Vector2(P.x, P.y), Run.D.pickup, 0, TAU, 64, Color(1, 0.82, 0.24, 0.07), 1)
 
 ## Little hop when a pickup is dropped (world px above the floor).
@@ -1768,13 +2005,15 @@ func _gear_icon(g: Node2D, x: float, y: float, v: float, p := {}) -> void:
 	g.draw_circle(Vector2(x, y + s * 0.6), s * 0.9, Color(0, 0, 0, 0.28 - hop * 0.01))
 	var c := Vector2(x, y - hop - 1.0 - sin(time * 3.0 + x) * 1.0)
 	var rot := time * 1.6 + x * 0.05
+	g.draw_set_transform(c, rot)
 	var pts := PackedVector2Array(); var outline := PackedVector2Array()
 	for i in 32:
 		var r := s * (1.32 if (i / 2) % 2 == 0 else 1.0)
-		var dir := Vector2.from_angle(rot + i * TAU / 32.0)
-		pts.append(c + dir * r); outline.append(c + dir * (r + 1.2))
+		var dir := Vector2.from_angle(i * TAU / 32.0)
+		pts.append(dir * r); outline.append(dir * (r + 1.2))
 	g.draw_colored_polygon(outline, Color("#5a4808"))
 	g.draw_colored_polygon(pts, Color("#ffd23c"))
+	g.draw_set_transform(Vector2.ZERO)
 	g.draw_circle(c + Vector2(-s * 0.15, -s * 0.15), s * 0.7, Color("#ffe680"))
 	g.draw_circle(c, s * 0.55, Color("#d8a820"))
 	g.draw_circle(c, s * 0.32, Color("#3a2c06"))
@@ -1810,6 +2049,7 @@ func _crate_icon(g: Node2D, c: Dictionary) -> void:
 
 func _draw_fx_add(g: Node2D) -> void:
 	var S := Run.S
+	preload("res://game/witch_boss.gd").draw(self,g)
 	blaster_fx.draw_glow(g)
 	grapple.draw_glow(g,villain.muzzle_global(0),time)
 	dash.draw(g,self)
@@ -1872,6 +2112,7 @@ func aim_marker_position() -> Vector2:
 	return villain.shoulder_global() + Vector2.from_angle(P.aim)*minf(float(Run.D.range),170.0)
 
 func _draw_fx_top(g: Node2D) -> void:
+	preload("res://game/surge_arrival.gd").draw(self,g)
 	consumables.draw_fx(self, g)
 	bank_vault.draw_top(self, g)
 	var S := Run.S
@@ -1913,8 +2154,8 @@ func _draw_fx_top(g: Node2D) -> void:
 		elif p.type == "bolt":
 			# short red dash: glow streak behind a white-hot core
 			var dir := Vector2(p.vx, p.vy).normalized(); var head := Vector2(p.x, p.y)
-			g.draw_line(head - dir * 26.0, head, Color(1, 0.29, 0.29, 0.55), p.r * 2.0)
-			g.draw_line(head - dir * 16.0, head, Color("#ffb0b0"), maxf(1.5, p.r * 0.7))
+			EnergyStroke.capsule(g,head-dir*26.0,head,p.r,Color(1,0.29,0.29,0.55))
+			EnergyStroke.capsule(g,head-dir*16.0,head,maxf(0.75,p.r*0.35),Color("#ffb0b0"))
 			g.draw_circle(head, p.r * 0.6, Color("#fff0f0"))
 		else:
 			var r: float = p.r

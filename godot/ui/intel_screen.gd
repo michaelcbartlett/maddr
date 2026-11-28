@@ -59,6 +59,7 @@ func close() -> void:
 func rig_ids() -> Array:
 	var ids: Array = []
 	for it in Run.ITEMS:
+		if not Run.item_enabled(it):continue
 		if Run.unlocks.is_unlocked("item", it.id): ids.append(it.id)
 	ids.sort_custom(func(a, b):
 		var ta := int(Run.ITEM[a].t); var tb := int(Run.ITEM[b].t)

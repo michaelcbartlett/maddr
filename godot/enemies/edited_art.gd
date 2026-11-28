@@ -65,15 +65,25 @@ static func fps(kind: String, state: String, fallback: float) -> float:
 	var source := clip(kind, state)
 	return float(source.metadata.fps) if not source.is_empty() else fallback
 
+## Fingerprints every edited clip by file hash rather than decoding its pixels, so startup does not
+## load every enemy's art just to check whether the baked sheet cache is still current.
 static func cache_signature() -> String:
 	if _signature != "": return _signature
 	var data := JSON.stringify(manifest())
 	for kind in manifest():
 		for state in manifest()[kind]:
 			data += FileAccess.get_file_as_string(_path(kind, state, ".json"))
-			var source := clip(kind, state)
-			if not source.is_empty():
-				data += source.art.get_data().hex_encode().sha256_text()
-				data += source.normal.get_data().hex_encode().sha256_text()
+			data += _file_hash(_path(kind, state, ".png")) + _file_hash(_path(kind, state, "_n.png"))
 	_signature = data.sha256_text()
 	return _signature
+
+## The imported texture is what _image() loads when an import exists (and the only copy in an export);
+## otherwise the raw PNG is.
+static func _file_hash(path: String) -> String:
+	var import_path := path + ".import"
+	if FileAccess.file_exists(import_path):
+		for line in FileAccess.get_file_as_string(import_path).split("\n"):
+			if line.begins_with("path="):
+				var hash := FileAccess.get_md5(line.substr(5).strip_edges().trim_prefix("\"").trim_suffix("\""))
+				if hash != "": return hash
+	return FileAccess.get_md5(path)

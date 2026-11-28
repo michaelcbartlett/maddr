@@ -19,7 +19,7 @@ func _run() -> void:
 	await _capture("title")
 	_inside(scene.title_s.get_meta("focus"),"title button is on screen")
 	_check(not scene.hud.visible and not scene.arena.fx_layer.visible,"title hides gameplay HUD and effects")
-	scene._enter_lab()
+	scene._enter_lab();scene.lab_s.weapon_bench.emit()
 	await _capture("design")
 	_inside(scene.design_s.begin_btn,"begin button is on screen")
 	_check(scene.design_s.size==scene.fit.size,"design screen fills the viewport")
@@ -125,12 +125,15 @@ func _test_stats() -> void:
 		# ...plus melee and damage-type amplifier stats, compared at their neutral defaults.
 		var native := {"beam":0.0,"dropPct":0.0,"burnSpread":0.0,"poisonSpread":0.0,"meleeSpd":0.0,"meleeReach":0.0,"meleeDmg":0.0,
 			"burnMul":1.0,"poisonMul":1.0,"lightningMul":1.0,"rad":0.0,"radMul":1.0,"ebola":0.0,"hitProtection":0.0}
+		for key in ["dashCooldownPct","dashDistancePct","shoveDamage","shovePushPct","shoveAreaPct"]:native[key]=0.0
+		for prefix in ["shove","dash"]:
+			for effect in ["Burn","Poison","Frost","Shock","Radiation"]:native[prefix+effect]=0.0
 		for key in native:
 			if not config.stats.S.has(key) and float(stats[key])==native[key]: stats.erase(key)
 		_check(_same(stats,config.stats.S),config.name+": base stats match browser")
 		var expected = config.stats.D.duplicate(); expected.maxHp = maxi(10,roundi(config.stats.S.maxHp-30.0)); expected.speed *= speed_k
 		# Hit Protection is native-only and has its own modifier/timing integration tests.
-		expected.hitProtection=1.0
+		expected.hitProtection=1.0;expected.dashCooldown=0.75;expected.dashDistance=170.0
 		_check(_same(run.D,expected),config.name+": derived stats match browser")
 		_check(_same(run.CNT,config.stats.CNT),config.name+": stack counts match browser")
 	tuned.reverse(); _swap_values(tuned)

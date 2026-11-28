@@ -199,6 +199,8 @@ func _test_primary() -> void:
 	_check(not a.projs.is_empty() and a.projs.all(func(p): return p.source == -1), "a manual knife can coexist with a working rear gun")
 
 func _run() -> void:
+	# Archived mechanics still have coverage; normal gameplay keeps these disabled.
+	ProjectSettings.set_setting("game/melee_enabled",true)
 	run = root.get_node("Run")
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)

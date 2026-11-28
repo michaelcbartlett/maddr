@@ -1,0 +1,26 @@
+{
+  "source_fps": 24,
+  "delivery_fps": 12,
+  "steps": 16,
+  "mirrors": {
+    "west": "east",
+    "southwest": "southeast",
+    "northwest": "northeast"
+  },
+  "gaits": [
+    "walk",
+    "backpedal",
+    "strafe-left",
+    "strafe-right"
+  ],
+  "normal_filter": "connected-ink-region",
+  "review_required": true,
+  "installed": false,
+  "procedural": [
+    "wrist micro-rotation",
+    "recoil",
+    "off-arm force push",
+    "weapon components",
+    "body additions"
+  ]
+}

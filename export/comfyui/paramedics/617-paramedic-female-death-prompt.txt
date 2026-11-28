@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the one original paramedic in <Picture 1>.
+<Picture 2> is calibration only.
+
+summary:
+[reference generation] Solo paramedic joint-pose study: death.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.
+<Picture 2>: not_preserved.
+
+detailed_description:
+Bend both knees, lower to a kneel by 1.2 seconds, then lower onto the near side by 2.6 seconds. Keep the complete body and original equipment visible, hold motionless after 3.0 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

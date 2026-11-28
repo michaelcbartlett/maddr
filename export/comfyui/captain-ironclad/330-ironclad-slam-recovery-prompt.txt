@@ -1,0 +1,24 @@
+subject_definitions:
+<Subject 1> is the ONE Captain Ironclad in <Picture 1>, exactly as drawn.
+<Picture 2> is a calibration swatch only. Never render its object.
+
+summary:
+[reference generation] A punishable recovery after the landing.
+
+retention_analysis:
+<Picture 1>: fully_preserved - original face, swept dark hair with silver temples, stern eyebrows and eyes, broad human proportions, steel-gray armor with gold trim and star chest emblem, shoulder clasps, navy undersuit, brown utility pouches, gold belt buckle, gray armored fists and boots, flowing red cape with gold border, thick black outlines, chunky pixel clusters and palette.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+One full-body armored superhero in the same original three-quarter SCREEN-RIGHT view. Exactly two natural arms and two legs. Hands remain armored fists, no weapon or shield. Keep the cape attached to both original shoulder clasps and preserve its red/gold pattern. Body scale stays fixed. The game supplies world movement, target selection, damage and effects.
+
+Begin low with one fist on the floor, shoulders forward, boots planted. Remain vulnerable until 1.5s, then slowly straighten knees and torso, recover a ready stance by 3.4s and hold.
+
+No other character, target, weapon, projectile, dust, smoke, sparks, debris, flames, energy trails, shockwave, blood, wounds, gore or floating symbols. No floor shadow or scenery. Preserve facial identity, armor plate shapes, gold trim and cape attachments throughout. Do not add a helmet, mask, jetpack, new chest lettering or mechanical wings.
+Locked orthographic-style camera: no zoom, pan, orbit, cuts or reframing. Entire hair, cape, hands, boots and fallen body remain inside the canvas with generous margin. Uniform flat dark blue-gray background. Crisp separate pixel-art frames, no blur, ghosting, crossfades, texture crawling or smoothing.
+
+overall_soundscape:
+Silent. No speech, music or sound effects.
+
+non_diegetic_music:
+N/A

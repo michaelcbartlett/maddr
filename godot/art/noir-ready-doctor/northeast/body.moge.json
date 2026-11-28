@@ -1,0 +1,15 @@
+{
+  "normal_mode": "moge-2",
+  "cache_key": "b97ea86d0aea9deb0e1ecf95",
+  "conditioning_sha256": "e5a7ba497a68b23428573e222a6353400501af84c32cb4a9dc64cb43041916ef",
+  "size": [
+    768,
+    768
+  ],
+  "animated": false,
+  "normal_filter": {
+    "type": "connected-ink-region",
+    "sigma": 14.0,
+    "flatten": 0.18
+  }
+}

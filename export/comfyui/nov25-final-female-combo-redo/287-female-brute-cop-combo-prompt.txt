@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One controlled full-body joint-pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the same broad armored woman, auburn ponytail and curls, cheek beauty mark, gold earrings, navy helmet and gold badge, curved transparent closed visor covering the face, broad navy armor, gold star patches, blank solid chest plate, gray straps and guards, gloves, belt pouches, knee pads, boots, original baton in its original hand. Preserve the original shapes, proportions, palette, outline and attached accessories. Follow an explicitly described final silhouette transformation when present.
+<Picture 2>: not_preserved.
+
+detailed_description:
+One upright original female armored officer, exactly one short rigid baton continuously gripped in its original hand. Keep both elbows bent and close to ribs. At 0.8 seconds bring the baton hand only to chest level, rotate the wrist in one compact downward diagonal strike beside the torso, then return to guard by 1.5 seconds. At 2.0 seconds repeat that SAME compact motion, return by 2.7 seconds and hold neutral. The baton never extends beyond the width of the original shoulders plus one forearm. Boots planted, torso upright, equipment intact. Entire figure and baton stay in central half of the canvas with wide empty margins on all sides. Fixed camera, root, scale and three-quarter direction. Empty flat dark blue-gray backdrop, crisp pixel-art edges. No generated contact effect, no external object, no extra baton, no straight-arm extension.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

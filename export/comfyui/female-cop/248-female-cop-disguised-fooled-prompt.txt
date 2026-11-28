@@ -1,0 +1,27 @@
+subject_definitions:
+<Subject 1> is the cartoon female police officer in <Picture 1>, exactly as drawn there.
+<Picture 2> is a color swatch only. Its object must NOT appear.
+
+summary:
+[reference generation] Looking around confused after losing sight of the villain.
+
+retention_analysis:
+<Picture 1> (character appearance): fully_preserved - original female proportions and oversized head, navy peaked cap with gold badge, auburn curled ponytail and face-framing locks, dark eyebrows and eyes, cheek beauty mark, gold earrings, navy short-sleeved uniform, existing shoulder patch and badges, shoulder radio, fingerless gloves, brown utility belt and pouches with silver buckle, brown lace-up boots, one brown baton, original palette, thick black outlines and chunky pixel-art style.
+<Picture 2> (swatch): not_preserved - never show it.
+
+detailed_description:
+One police officer, full body, three-quarter SCREEN-RIGHT-facing view in every frame. She holds the one brown baton in the near hand, originating on SCREEN-LEFT of her torso, exactly as in Picture 1. The far hand on SCREEN-RIGHT stays empty. Keep the baton in that same physical hand; never mirror her or swap hands.
+
+She stays exactly in place horizontally; the game moves her. She lowers the baton, scratches the back of her cap with the far hand, looks to screen-left with just her head, looks back to screen-right, shrugs, and returns to neutral by 4.0. Hold.
+
+No sparks, stars, smoke, dust, speed lines, glow, flashes, impact marks or particles of any kind; the game adds effects.
+
+Keep the same face, expression style, costume details, baton length, limb lengths, head size and body scale in every frame. One baton only. Keep her existing shoulder radio attached and unchanged. No gun, handheld radio or extra objects. No extra limbs or fingers. No turning to face the camera.
+
+Locked orthographic-style camera, identical position, zoom and framing. Full body, cap and baton always inside the frame with margin. No pan, orbit, cuts, crossfades or reframing. Flat uniform dark blue-gray background. Sharp individual frames with crisp chunky pixel edges and stable colors. No motion blur, ghost trails, frame blending, added texture, text or logos.
+
+overall_soundscape:
+Silent. No speech, sound effects or music.
+
+non_diegetic_music:
+N/A

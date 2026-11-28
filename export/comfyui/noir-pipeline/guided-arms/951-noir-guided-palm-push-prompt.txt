@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the scientist in <Picture 1>. <Picture 2> is an empty calibration swatch, never an object. <Video 1> is the colored stick-figure joint-motion reference, not final artwork.
+
+summary:
+[reference generation] Illustrated modular scientist off-arm palm push, following the exact guide.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact scientist identity, proportions, clean grayscale ink artwork and fixed three-quarter view. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Where goggles are present, keep them opaque black without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.
+<Picture 2>: not_preserved - empty calibration only.
+<Video 1>: partially_preserved - transfer shoulder, elbow, wrist and finger movement and timing only. Do not render mannequin shapes or colors.
+
+detailed_description:
+Only the far empty off arm makes the guided short open-palm force-push gesture and recovers. Keep all five fingers attached, one palm, one forearm, natural elbow bending. The near arm stays at rest and empty.
+Draw the character sleeves, skin, hands and fingers in the SAME illustrated style as Picture 1. Never substitute 3D cylinders, geometric hands, mannequin pieces or mechanical arms. Maintain clean sleeve-to-arm joins and visible grip contact. Hand, wrist and proxy move together without sliding or detached parts.
+Body, head, hips, legs, feet and nonacting arm stay still. Fixed source camera, zoom, scale and framing. Full hair, boots, fingers and prop remain inside generous canvas margins. Flat dark blue-gray backdrop. Only the proxy may be green; no colored skin or clothing. No firing effects, rays, flashes, particles, lighting reflections, text, blur or ghosting. The game supplies the modular weapon separately after calibration-prop removal and exact MoGe processing.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

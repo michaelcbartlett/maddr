@@ -102,7 +102,7 @@ func _run() -> void:
 	_check(run.intel.unspent == int(rules.boss_drop) + 1, "dossiers left at wave end are vacuumed up, never seized")
 
 	# ---- RIG THE DEPOT from the Lab ----
-	scene._enter_lab(); await process_frame
+	scene._enter_lab(); scene.lab_s.weapon_bench.emit(); await process_frame
 	scene.design_s.intel_btn.grab_focus(); await process_frame
 	await _tap(JOY_BUTTON_A)
 	var ov = scene.design_s.intel_s

@@ -1,0 +1,37 @@
+{
+  "runtime_state": "death_melt",
+  "ready": false,
+  "clips": [
+    {
+      "id": "421-female-cop-death-melt",
+      "pack": "female-cop",
+      "steps": 8
+    },
+    {
+      "id": "422-k9-death-melt",
+      "pack": "attack-dog",
+      "steps": 8
+    },
+    {
+      "id": "423-brute-cop-death-melt",
+      "pack": "brute-cop",
+      "steps": 8
+    },
+    {
+      "id": "424-female-brute-death-melt",
+      "pack": "female-brute-cop",
+      "steps": 8
+    },
+    {
+      "id": "425-undercover-death-melt",
+      "pack": "undercover-cop",
+      "steps": 8
+    },
+    {
+      "id": "427-ironclad-death-melt",
+      "pack": "captain-ironclad",
+      "steps": 16
+    }
+  ],
+  "next": "Review full transformation and held puddle, remake defects, MoGe exact accepted frames, then import. Existing fallbacks remain until approved."
+}

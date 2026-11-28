@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "modules": [
+    {"id":"long_barrel","name":"Extended Barrel","description":"+25% blaster damage per level","price":8,"max_level":2,"rig_property":"barrel_variant","effect":"damage","per_level":0.25},
+    {"id":"fast_capacitor","name":"Rapid Capacitor","description":"+20% fire rate per level","price":8,"max_level":2,"rig_property":"capacitor_variant","effect":"fire_rate","per_level":0.20},
+    {"id":"impact_rail","name":"Impact Rail","description":"+50% shot knockback","price":6,"max_level":1,"rig_property":"addon_variant","effect":"strength","per_level":0.50}
+  ],
+  "repair": {"name":"Field Repair","description":"Restore 10 HP","price":4,"health":10}
+}

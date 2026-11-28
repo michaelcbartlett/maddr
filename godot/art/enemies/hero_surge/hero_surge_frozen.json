@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "hero_surge",
+  "animation": "frozen",
+  "frame_width": 66,
+  "frame_height": 123,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    32,
+    112
+  ],
+  "anchors": [
+    {
+      "head": [
+        16.64,
+        -83.2
+      ],
+      "eye": [
+        22.88,
+        -74.88
+      ],
+      "eye_far": [
+        12.48,
+        -74.88
+      ],
+      "chest": [
+        0,
+        -43.68
+      ],
+      "hand_n": [
+        26.0,
+        -41.6
+      ],
+      "hand_f": [
+        -20.8,
+        -36.4
+      ],
+      "muzzle": [
+        43.68,
+        -57.2
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "431-surge-idle",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\431-surge-idle\\014105_00001_audio.mp4",
+  "source_sha256": "2b607d421a529afbf938b74f440b70d8e5d09a280274a36e9d8b7209967303b9",
+  "source_frames": [
+    50
+  ],
+  "normal_frame_keys": [
+    "e8ed622784e6ba987b3d8b5f"
+  ]
+}

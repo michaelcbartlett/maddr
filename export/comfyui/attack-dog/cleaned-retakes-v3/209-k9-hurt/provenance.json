@@ -1,0 +1,9 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\209-k9-hurt\\162101_00001_audio.mp4",
+  "source_sha256": "a97044fece45f48ca0f67a476cd187835bd1be8463a321ebb67f5a460d0f2c39",
+  "frames": 124,
+  "fps": 24,
+  "audio_preserved": true,
+  "method": "AI-cleaned blank badge composited with per-frame template tracking, scale, rotation and local shading; original videos retained",
+  "unpatched_frames": []
+}

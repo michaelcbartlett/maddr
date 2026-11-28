@@ -1,0 +1,24 @@
+{
+  "first_wave": 15,
+  "reference_slot": "Fin Alien (normal/default first-wave schedule)",
+  "role": "fast mobile marksman with close-range roundhouse",
+  "relative_to_detective": {
+    "run_speed_multiplier": 1.25,
+    "projectile_speed_multiplier": 1.35
+  },
+  "burst": {
+    "shots": 3,
+    "interval_seconds": 0.14,
+    "weapon": "semi-automatic pistol; three trigger pulls, not a continuous automatic spray"
+  },
+  "roundhouse": {
+    "trigger": "player closes to melee range; cancel ranged burst",
+    "windup_seconds": 0.35,
+    "active_seconds": 0.12,
+    "recovery_seconds": 0.55,
+    "one_hit_per_kick": true,
+    "direction": "locked after wind-up; dodgeable"
+  },
+  "ready": false,
+  "note": "Ratios/timing are initial tuning targets, not active gameplay. Queue creation never enables the old undercover enemy or legacy art. Needs reviewed clips, normals and import. Source revolver/smoke preserved separately; cleaned semi-auto reference used for generation."
+}

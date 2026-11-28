@@ -1,0 +1,11 @@
+[
+  {
+    "id": "954-noir-isolated-lower-walk",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "lower-body.png",
+    "item_reference": "calibration.png",
+    "motion_reference": "lower-body-walk.mp4",
+    "prompt": "subject_definitions:\n<Subject 1> is ONLY the isolated pelvis, trousers, two legs and boots in <Picture 1>. <Video 1> is the colored joint motion reference. <Picture 2> is a neutral swatch.\n\nsummary:\n[reference generation] Paired lower-body walk loop, southeast view, fixed waist socket.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact graphic grayscale trousers and boots, fixed proportions and outline.\n<Video 1>: partially_preserved - leg joint motion, foot placement and timing only; ignore diagram colors.\n\ndetailed_description:\nAnimate ONLY the illustrated lower-body costume layer. Waist stays pinned at the same screen position. Two alternating steps walking in place, both boots lift and plant naturally, knees bend, leg lengths constant. Preserve the starting southeast camera view and same scale. Clean repeatable walk loop. Both complete boots remain inside frame. No sliding, floating, duplicated limbs or texture shimmer. Broad charcoal planes and hard black ink shadows, few large angular folds. No head, torso, coat, arms, hands, weapon or full person appears. Empty uniform dark blue-gray background. No camera movement, effects, light changes or text.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A"
+  }
+]

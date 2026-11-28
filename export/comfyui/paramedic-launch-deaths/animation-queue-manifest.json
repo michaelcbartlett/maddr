@@ -1,0 +1,24 @@
+[
+  {
+    "id": "621-paramedic-male-death-launch",
+    "seconds": 5,
+    "fps": 24,
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the original subject in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Quiet reclining pose study.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nBend both knees and lift both boots slightly, lean the torso back 35 degrees and tilt the head back by 0.8 seconds. The arms stay loosely bent close to the torso, original held objects still gripped. Hold this complete reclining silhouette at one coordinate until 2.8 seconds. Slowly rotate the attached torso and legs together onto the near side and lower by 3.8 seconds, then hold still to the end. The complete image contains exclusively this one original subject with attached original clothing and equipment, and a completely flat solid dark blue-gray background. Every pixel outside the original subject remains the same flat background color throughout. Joint movement only. Fixed central root coordinate, camera and scale, original three-quarter screen-right view. Generous empty margin around the whole subject in every pose. Sharp opaque pixel-art contours.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "source_pack": "paramedics",
+    "review_steps": 16,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png"
+  },
+  {
+    "id": "622-paramedic-female-death-launch",
+    "seconds": 5,
+    "fps": 24,
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the original subject in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Quiet reclining pose study.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nBend both knees and lift both boots slightly, lean the torso back 35 degrees and tilt the head back by 0.8 seconds. The arms stay loosely bent close to the torso, original held objects still gripped. Hold this complete reclining silhouette at one coordinate until 2.8 seconds. Slowly rotate the attached torso and legs together onto the near side and lower by 3.8 seconds, then hold still to the end. The complete image contains exclusively this one original subject with attached original clothing and equipment, and a completely flat solid dark blue-gray background. Every pixel outside the original subject remains the same flat background color throughout. Joint movement only. Fixed central root coordinate, camera and scale, original three-quarter screen-right view. Generous empty margin around the whole subject in every pose. Sharp opaque pixel-art contours.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "source_pack": "paramedics",
+    "review_steps": 16,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png"
+  }
+]

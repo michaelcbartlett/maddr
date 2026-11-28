@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "undercover",
+  "animation": "attack",
+  "frame_width": 74,
+  "frame_height": 108,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    25,
+    96
+  ],
+  "anchors": [
+    {
+      "head": [
+        14.08,
+        -70.4
+      ],
+      "eye": [
+        19.36,
+        -63.36
+      ],
+      "eye_far": [
+        10.559999999999999,
+        -63.36
+      ],
+      "chest": [
+        0,
+        -36.96
+      ],
+      "hand_n": [
+        22.0,
+        -35.2
+      ],
+      "hand_f": [
+        -17.6,
+        -30.799999999999997
+      ],
+      "muzzle": [
+        38,
+        -54.0
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "385-undercover-aim",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\385-undercover-aim\\015515_00001_audio.mp4",
+  "source_sha256": "5fb88c1f933049fcecc2dd2f6f5f8c33ec3f8c9c2b49091202b4dc0141f3c056",
+  "source_frames": [
+    50
+  ],
+  "normal_frame_keys": [
+    "86bf1bb3a14213b4b9c1ab97"
+  ]
+}

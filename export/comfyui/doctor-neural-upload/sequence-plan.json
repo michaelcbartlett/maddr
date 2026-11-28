@@ -1,0 +1,7 @@
+{
+  "status": "Awaiting render review, MoGe and body import.",
+  "body": "head thrown back, kneeling upload hold, final collapse",
+  "effects": "Live neural_beam.gdshader supplies upload energy; none baked into body clip.",
+  "retiming": "Import kneel/head throw into 0.0–0.55s, hold exposed head during shader upload 0.55–1.25s, collapse into 1.25–1.65s before orbit cut.",
+  "head_tracking": "Record crown anchors per retained frame so upload follows the head instead of the old standing location."
+}

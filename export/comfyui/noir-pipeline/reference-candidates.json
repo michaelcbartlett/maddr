@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "references": [
+    {
+      "id": "scientist",
+      "path": "references/scientist-gray-v1.png",
+      "sha256": "7b1b8019fc3011126c2c69f059df28239bc19188d9fe886de2cfce89f8e53db3",
+      "size": [
+        1254,
+        1254
+      ],
+      "status": "reference_candidate",
+      "installed": false
+    },
+    {
+      "id": "female-cop",
+      "path": "references/female-cop-gray-v1.png",
+      "sha256": "740cb4c99af8bc6a93b31254780d7f9b1402dacbcaf49db41647d44c2ccd564a",
+      "size": [
+        1254,
+        1254
+      ],
+      "status": "reference_candidate",
+      "installed": false
+    },
+    {
+      "id": "attack-dog",
+      "path": "references/attack-dog-gray-v1.png",
+      "sha256": "d11896e364ccf8ed14273491a5e2675c594a446fe9936fb327d8dcac7e6c4d43",
+      "size": [
+        1254,
+        1254
+      ],
+      "status": "reference_candidate",
+      "installed": false
+    }
+  ]
+}

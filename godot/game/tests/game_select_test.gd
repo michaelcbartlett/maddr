@@ -52,16 +52,23 @@ func _run() -> void:
 	var scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
 	scene.set_process(false);scene.arena.set_process(false);scene._return_to_title()
 	_check(scene.state=="title" and not scene.arena.visible,"the title keeps gameplay hidden")
-	await _tap(JOY_BUTTON_A);await process_frame
+	await _tap(JOY_BUTTON_A)
+	for i in 5:await process_frame
 	_check(scene.state=="game_select" and scene.game_select_s.buttons.size()==4,"controller A opens exactly four slots")
-	_check(scene.game_select_s.buttons[2].disabled and scene.game_select_s.buttons[3].disabled,"unreadable saves cannot be accidentally replaced through the menu")
+	_check(not scene.game_select_s.buttons[2].disabled and not scene.game_select_s.buttons[3].disabled,"unreadable slots stay focusable so the player can explicitly delete them")
+	scene.game_select_s._choose(3)
+	_check(scene.state=="game_select" and scene.game_select_s.message.text.contains("unavailable"),"unreadable slots cannot start a game or overwrite their data")
 	await _tap(JOY_BUTTON_B)
 	_check(scene.state=="title","controller Back returns to the title")
-	scene._open_game_select();await process_frame;scene.game_select_s.buttons[0].grab_focus()
+	scene._open_game_select()
+	_check(scene.state=="loading" and scene.loading_s.visible and not scene.arena.visible,"New Game immediately shows a loading screen before reading saves")
+	for i in 4:await process_frame
+	scene.game_select_s.buttons[0].grab_focus()
 	await _tap(JOY_BUTTON_DPAD_RIGHT)
 	_check(root.gui_get_focus_owner()==scene.game_select_s.buttons[1],"the D-pad moves between game slots")
-	await _tap(JOY_BUTTON_A);await process_frame
-	_check(scene.state=="play" and run.save_slots.active_slot==2,"the focused slot starts its mission")
+	await _tap(JOY_BUTTON_A)
+	for i in 5:await process_frame
+	_check(scene.state=="play" and run.save_slots.active_slot==2,"the focused slot teleports directly into world one")
 	_check(scene.arena.teleport_arrival.active,"selecting a game starts the teleport arrival")
 	_check(run.ammo_id()=="laser" and run.FRAMES[run.build.frame].id=="pistol","mission-first entry uses the existing starter loadout")
 	_check(run.unlocks.best_wave==4 and run.intel.unspent==5,"starting a mission preserves that slot's meta progression")

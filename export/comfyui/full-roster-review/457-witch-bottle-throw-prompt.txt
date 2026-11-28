@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One controlled full-body joint-pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the same woman, white hair, purple hat, black glasses, white coat, purple clothes, gold trim, belt accessories, gloves and boots. One sealed round glass container remains in its original hand, its lid firmly closed and all liquid enclosed inside the glass. Preserve the original shapes, proportions, palette, outline and attached accessories. Follow an explicitly described final silhouette transformation when present.
+<Picture 2>: not_preserved.
+
+detailed_description:
+Draw the container hand behind the shoulder, then swing that arm screen-right. At 1.0s open the fingers and remove the held container from view, leaving the hand empty. The surrounding space stays completely empty. Follow through, lower the empty hand by 2.0s and hold.
+Face the original three-quarter direction. Fixed camera, root position and scale except the explicitly described body lowering or final silhouette transformation. Keep the complete subject and all attached accessories within generous empty canvas margins. Crisp chunky pixel-art frames.
+The complete image contains exclusively the original one subject, its attached original clothing/equipment, and a flat solid dark blue-gray backdrop. Every other part of the image stays empty. The ground is invisible.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

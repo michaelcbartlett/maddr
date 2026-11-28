@@ -3,19 +3,132 @@
 Open `project.godot` in **Godot 4.7** and press **F5**. The main scene is `game/main.tscn`.
 The game runs entirely in Godot: no browser, JavaScript runtime, sprite exporter, or local server is needed.
 
+Waves **6–10** take place in Northstar Bank: polished ivory marble with brass
+inlays, live character/furniture and weapon-light reflections, carved oak teller
+counters and wall panels, leather couches, coffee tables, water coolers and marble
+pilasters. Furniture has shared collision/navigation footprints and destructible
+materials. Indoor lighting replaces the street weather. Wave 5 adds the bank facade
+along the north frontage, with a little northward camera look-ahead on approach.
+Wave 10 retains Static Surge; wave 11 returns outdoors. [Bank art and prompts](art/bank/README.md)
+record the generated source art and import process.
+
+Player melee weapons are currently disabled: no melee starts, shop weapons,
+dedicated upgrades or automatic bionic fist. The arm still mounts ranged and utility
+equipment. Restoring an old melee build equips the Laser, removes retired melee
+modules, reimburses their current wave-scaled cost once and returns their assigned
+Intel. Data indices and archived art remain for save compatibility. The archived
+melee regression opts into its old mechanics explicitly; the normal game disables
+them. **Overkill Charge remains available at 16 base scrap** (previously 30), with
+its +4 base damage and −15% loot-drop tradeoff preserved.
+
+The older top-down game is the default (`play.bat`). Its full-color finish preserves
+the authored palettes, lifts dark uniforms, and pairs cool nights with warm lamps.
+`--original-art` bypasses the finish for comparison. The illustrated 3D experiment
+remains available through `Open Illustrated Game.bat`.
+
+`Review Top Down Art.bat` opens the separate animated art review. It starts on the
+isolated style outliers, with the Doctor at actual game scale beside them. Press
+1 for reference characters, 2 for outliers, 3 for legacy art, Space for idle/walk,
+and Left/Right for another page. [Style review notes](art/TOPDOWN_STYLE_REVIEW.md)
+explain the decisions; the gallery preserves the live roster and original assets.
+
+The lab window has soft layered rain, drifting clouds and brief lightning strikes
+with delayed recorded thunder. The painted strike is removed from the sky between
+flashes; window structure, castle, moon and foreground machinery remain in place.
+Weather audio stops when leaving the lab. Buy a consumable kit once per run:
+every completed wave replenishes all owned supplies to three charges for free.
+The shop displays the automatic refill rather than charging for replacements.
+Pill packs and Rejuvenation Pills cost one-third of their former base prices,
+with normal wave scaling and whole-scrap rounding. Shop ammo offers exclude
+types already carried by the primary, extra barrels or the off-hand gun.
+
 [Game progression plan](PROGRESSION_PLAN.md) records the mission-first opening, hybrid mission
 formats, clone wake-ups, walkable lab, successive endings and the one-time perception break. Normal startup now shows a
-basic title and four game slots. Each slot keeps its own unlocks, Intel and mission summary in
+title with Continue, Select Game and Settings. Continue loads directly; Select Game opens
+the four game slots. Occupied slots load their saved progress; empty slots start fresh.
+Y on a controller, Y/Delete on a keyboard, or the Delete button opens a Yes/No confirmation
+for the highlighted save, with No selected by default. Settings is a disabled placeholder for later release work. Each slot keeps its own unlocks, Intel and mission summary in
 `user://games/slot_1` through `slot_4`; Game 1 copies existing flat saves when first selected and
-leaves the originals intact. Selecting a slot begins a new mission with its saved progression;
-mid-mission resume is not implemented. The first wave opens with a short green teleport arrival.
+leaves the originals intact. Deleting Game 1 prevents those originals from being reimported.
+Selecting an occupied slot resumes its saved run;
+returning to the title preserves the exact live session. After reopening the app, Continue
+restores the latest wave-start checkpoint (build, money and supplies), between-wave shop
+(including purchases and offers), or a living clone in the lab. It does not restore a mid-wave battlefield after quitting.
+Death clears the old combat checkpoint; the restored clone receives a new lab checkpoint. The first wave opens with a short green teleport arrival.
 Keyboard/controller focus and Back work throughout. Pause → Title Screen allows switching games.
+Disguise consumables choose randomly among police, bowler/cane, potted plant and crossing guard, with a comic smoke puff covering the swap. Walking and aiming preserve the four-second disguise; combat actions, another consumable or taking damage reveal the normal scientist. The four cutouts are temporary still poses until the single walk loop per costume is generated and imported. Use `Queue Disguise Walks.bat` for those four clips and `Queue Disguise Trigger.bat` for the normal scientist's activation gesture, all at 8 steps. The game draws smoke separately.
 `--practice` and explicit test/wave hooks retain their direct-entry workflows.
 
-Current playable mission: a **rainy street with parked vehicles** for rebuilding the art.
-The 3200×2200 map doubles the old width and height (four times the area), with asphalt, pavement,
-crosswalks, puddles, rain and 20 streetlights scaled for the 128px scientist. Selecting a game starts
-the current five-wave cops-only street prototype. `--practice` opens the enemy-free art studio;
+Loading uses an animated energy relay. Sprite preparation runs on a worker so the
+animation remains responsive during the initial atlas load.
+
+Arena progression introduces dogs on wave 2, shield chargers on 3, detectives on 4,
+brutes on 8, pursuer drones on 11, FBI agents on 14, undercover officers on 15 and
+buffing captains on 16. Male and female paramedics heal enemies starting on wave 7,
+using their complete reviewed MoGe sets. Every 1.8 seconds, treatment heals one
+patient and cleanses teammates within 85 units and line of sight. Full-health
+teammates with ailments also trigger treatment. The cleanse removes damage over
+time, freeze/chill, slows, stun, time lock, shrink and hypnosis; it also clears
+pending status damage. It preserves captain buffs and attached bombs. Medics cannot
+treat themselves, civilians, vehicles or corpses, and crowd control interrupts
+their treatment.
+
+Different enemy status effects coexist: burn, acid, poison, bleed, radiation and
+sickness each retain their own timers and damage. Poison builds up to eight stacks
+and bleed to ten; burn refreshes its timer and retains the stronger damage rate.
+Ordinary freeze and stun do not stop those damage ticks, while time lock pauses
+the target's status clocks. Enemy resistances and immunities still apply.
+Ironclad guards wave 5, Surge wave 10, and Overdrive Ironclad wave 20; the witch is
+reserved for later difficulties. Ironclad's encounters last twice as long and advance
+on timeout. Defeating him in time records an achievement and unlocks his rewards;
+Surge and the witch retain their required-defeat gates.
+Shop upgrades can independently coat shove or a lingering dash trail with fire,
+poison, frost, electricity or radiation. Immunities and the actual fatal damage
+type determine damage and death effects.
+
+Dash/shove upgrades and all dash-cooldown modifiers now cost half their previous base
+price, including Viper Zigzag and the ten status coatings. Saved shop offers adopt
+updated base prices on Continue; normal wave price scaling still applies.
+
+Capacitors share one slot: buying a different type replaces the installed one at
+the listed price, with no extra refund. The shop names the capacitor being replaced.
+All five affect lasers; other blaster ammunition can use the power items below.
+
+| Capacitor | Prototype behavior | Trade-off |
+|---|---|---|
+| Patience | Release fire to charge for 1.5s; next laser reaches 2.5× damage with normal width | Continuous fire gets no charge bonus |
+| Charge | Hold fire, release to shoot; 1.5s reaches 3× damage and 3× width | Laser autofire pauses while charging; dash/shove cancels the charge |
+| Rhythm | One click and gun-mounted LED blink after a shot; fresh press within ±0.10s guarantees the normal 2× critical | Holding fire earns no timing critical; slow frames delay the cue until the gun is ready |
+| Strong | 2× laser damage to a full-health target | Chip damage removes the opening bonus |
+| Weak | Laser damage grows with the target's missing-health fraction, up to +100% | No bonus on an untouched target |
+
+Blood Power gives +30% blaster damage at **90% player health or above**;
+Adrenaline Power gives +30% at **50% or below**. Kinetic Power gives +30% while
+moving; Isolated Power gives +30% while standing still. These are separate,
+single-purchase powers that can coexist with a capacitor. Eligible bonuses add:
+one health condition plus one movement condition gives +60%, not +69%.
+Health/movement bonuses are captured when the blaster fires; Strong/Weak inspect
+each enemy's health when the laser hits. Values are starting points for playtesting.
+
+Current default: **20 arena waves using male/female base cops, dogs and detectives**.
+Dogs join from wave 2 and detectives from wave 4; existing scaling and shops remain active.
+Female cops share the base cop's class/stats and randomly mix with male cops. Both replacement
+sets use reviewed RGB footage and exact cached MoGe normals, imported by
+`tools/pixelstudio/import_ready_roster.py`. Dogs currently use the approved bite and a short
+clean stagger for hurt while the optional pounce normals and dedicated hurt retry finish.
+The female start/stop replacement normals are also pending; the approved 16-step walk is imported.
+Shield/baton SWAT is active as the wave-3 Charger: readable brace, locked rush, recovery and cooldown, with reviewed core clips and matched MoGe maps. Bad grenade/tazed clips remain excluded. Brutes (stronger Bruiser, planned wave 8) and new boss art await readiness. Captain Ironclad's launchers and individual retakes now default to 16 steps for all 15 clips.
+Keep the current male cop for now; a later style pass will match him to the newer roster.
+The 20-wave balance and boss milestone is still in progress. Further level design is deferred.
+
+The preserved `--mission` prototype is a **scrolling rainy street leading into the bank**.
+Selecting a game teleports the doctor onto the west end of the street. Advance east through
+police-car roadblocks, with parallax city scenery above and below. Patrols deploy once as you
+pass through each area; waiting or defeating every enemy never gates street movement. Cars and
+streetlights retain physical collision. The bank entrance works even if patrols remain behind.
+Blood, pools, gibs and footprints remain in world space across street blocks and bank rooms;
+bank floors draw below the blood, while pickups and actors draw above it.
+`--practice` opens the enemy-free art studio;
 movement, independent aiming, equipped weapons, recoil and effects remain live there, while
 testing cannot kill the character or advance the run. **Esc / Start → Weapon Lab** changes
 the loadout and returns to the current mode without a difficulty screen.
@@ -84,7 +197,7 @@ than multiply. Expiry restores the original size, hitbox and ground contact.
 The Tesla Coil stays planted for 15 seconds. Its random 0.25–0.65-second pulses damage enemies
 between it and the player only while the player is within **240 world units** and the connection
 is clear of walls. Leaving range stops the link; re-entering reconnects while its lifetime remains.
-All three supplies also have normal depot kits and paid refills in combat mode.
+All three supplies also have normal depot kits and free wave-end refills in combat mode.
 
 The player uses the new scientist art from `character/art/scientist_h3`: native 128px layers,
 32 idle frames and a 34-frame walk at 24fps. Completed studies 37/38 supply the straight-arm aim
@@ -151,7 +264,11 @@ kit pays for two pads: press Y once to place each, leave the pad, then enter eit
 vanish after that trip. An unused deployed kit is returned at wave end. Carried supplies survive waves;
 a fresh run clears them. Interaction checks and optional captures: `game/tests/reinforcements_test.gd`.
 
-**Flow:** title, then the Lab (name the weapon; pick a starting ammo/frame once unlocked), then difficulty, then wave 1, then the shop, then the next wave, and so on.
+**Flow:** An empty Select Game slot teleports directly into world one, skipping the lab. Waves lead to shops as before. On death, brainwaves upload to the satellite and return to a clone in the gothic lab. The 6.4-second return sequence transfers memories, drains a back vat, slides its two glass doors apart, and lets the clone tumble onto the tiles. A full black cut conceals dressing; the scientist returns in his lab coat, ready to walk to the weapon bench or teleport chamber. Continue can restore a living lab checkpoint without replaying the sequence.
+
+**Lab presentation:** The supplied gothic reference is a layered 2D stage with the large storm window, machinery, wet tiles, and foreground furniture. Every occupied vat contains the same male scientist. The photograph, preserved rose, portrait studies, and unfinished cell research foreshadow his lover's restoration without explaining it. Three edited raster assets in `art/lab` have exact-source MoGe-2 normals; `ui/lab_room.gdshader` animates the window rain, storm flashes and machine lighting. The doctor's floor reflection renders the same live rig and animation in a transparent SubViewport, then mirrors, compresses, fades and ripples it on the tiles. The separate clone sprite follows a scripted fall and matching reflection. Walkable floor bounds keep him out of the painted worktables; the existing weapon-design and teleport signals remain connected. Original imagegen prompts are retained in `export/props/lab/generation-prompts.json` at the repository root. No new H3 animation batch is required by this sequence.
+
+**Visual polish:** Menu and shop character previews reuse a subdued crop of the gothic lab. The weapon-design stats scroll inside a bounded panel so the Begin button stays visible as a build grows. Test-consumable pause buttons appear only in `--practice`. Wide laser bolts and dash trails use rounded capsule polygons; the player's contact shadow is elliptical. The witch's channel uses two shader beams originating at reviewed, mirrored hand anchors, with the same origins for damage and visuals. Maximum-health changes and new player bodies do not trigger a false red hit flash. `game/tests/visual_pass_preview.gd` captures menus, three lighting conditions, staged rosters/bosses, live combat, the lab and relay, and checks design bounds and damage feedback.
 
 The scientist moves 10% faster while neither the main gun nor an equipped off-hand gun is firing.
 Releasing the triggers restores the boost immediately; speed upgrades and slows still apply.

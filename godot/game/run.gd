@@ -33,14 +33,87 @@ var arm_cooldowns := {"time_freeze":0.0,"proximity_bomb":0.0,"seeker_rack":0.0,"
 ## Teleport Pads used to be a supply; they are now a B action (item "teleport", consumables.gd place_pad).
 const CONSUMABLE_IDS := ["disguise", "grenade", "shrink_pill", "enlarge_pill", "tesla_coil"]
 const CONSUMABLE_NAMES := {"disguise":"Disguise", "grenade":"Grenade", "shrink_pill":"Shrinking Pill", "enlarge_pill":"Enlargement Pill", "tesla_coil":"Tesla Coil"}
-const CONSUMABLE_PRICES := {"disguise":14, "grenade":10, "shrink_pill":14, "enlarge_pill":18, "tesla_coil":20}
+const CONSUMABLE_PRICES := {"disguise":14, "grenade":10, "shrink_pill":14.0/3.0, "enlarge_pill":6, "tesla_coil":20}
 var consumable_charges := {"disguise":0, "grenade":0, "shrink_pill":0, "enlarge_pill":0, "tesla_coil":0}
 var selected_consumable := "disguise"
-## Supplies are unlocked by buying their kit from the depot offers (3 charges); refills are bought after that.
+## Buy a supply kit once per run; every completed wave restores its three charges.
 var consumables_owned := {}
 const KIT_CHARGES := 3
+## Abilities: bought once, equipped on X and Y, each on its own cooldown (seconds). Kits are the former
+## supplies; boss blueprint moves (items with "action") use BossAbilities and keep their own cooldowns there.
+const ABILITY_COOLDOWNS := {"disguise":16.0, "grenade":6.0, "tesla_coil":20.0, "shrink_pill":20.0, "enlarge_pill":20.0}
+## {"x": id, "y": id, "x_t": n, "y_t": n}. The player assigns abilities to X or Y in the shop; stamps are kept for saves.
+var ability_slots := {"x":"", "y":"", "x_t":0, "y_t":0}
+const OPTIONAL_FIELDS := ["ability_slots"]   # absent from saves made before abilities; rebuilt on load
 
 func owns_consumable(id: String) -> bool: return consumables_owned.has(id)
+
+func melee_enabled() -> bool:return bool(ProjectSettings.get_setting("game/melee_enabled",false))
+func item_enabled(it: Dictionary) -> bool:
+	if it.get("hidden",false):return false   # parked for now (size pills), kept in data and code
+	return melee_enabled() or (not it.has("melee") and not it.has("needs_arm"))
+
+func owned_abilities() -> Array:
+	var result: Array=CONSUMABLE_IDS.filter(func(id):return owns_consumable(id))
+	for id in build.items:
+		if ITEM[id].has("action") and not result.has(ITEM[id].action):result.append(ITEM[id].action)
+	return result
+
+func ability_slot(slot: String) -> String:return String(ability_slots.get(slot,""))
+
+func ability_name(id: String) -> String:
+	if CONSUMABLE_NAMES.has(id):return CONSUMABLE_NAMES[id]
+	for it in ITEMS:
+		if it.get("action","")==id:return it.name
+	return id
+
+## A newly gained ability drops into an empty slot; with both full the player assigns it in the shop.
+func equip_ability(id: String) -> void:
+	if id=="" or ability_slot("x")==id or ability_slot("y")==id:return
+	if ability_slot("x")=="":assign_ability(id,"x")
+	elif ability_slot("y")=="":assign_ability(id,"y")
+
+## Puts an owned ability on X or Y. If it already sits on the other button, the two swap.
+func assign_ability(id: String, slot: String) -> void:
+	if slot not in ["x","y"] or not owned_abilities().has(id):return
+	var other:="y" if slot=="x" else "x"
+	if ability_slot(other)==id:ability_slots[other]=ability_slot(slot)
+	ability_slots[slot]=id
+	ability_slots[slot+"_t"]=int(max(ability_slots.get("x_t",0),ability_slots.get("y_t",0)))+1
+
+## D-up / E: the X slot steps through owned abilities that are not already on Y.
+func cycle_ability_x() -> void:
+	var choices: Array=owned_abilities().filter(func(id):return id!=ability_slot("y"))
+	if choices.is_empty():return
+	ability_slots.x=choices[(choices.find(ability_slot("x"))+1)%choices.size()]
+
+func _sync_ability_slots() -> void:
+	var owned:=owned_abilities()
+	for slot in ["x","y"]:
+		if not owned.has(ability_slot(slot)):ability_slots[slot]=""
+	for id in owned:
+		if ability_slot("x")=="" or ability_slot("y")=="":equip_ability(id)
+
+func _retire_melee_loadout() -> void:
+	if melee_enabled():return
+	if intel!=null:
+		for id in intel.alloc.keys():
+			if ITEM.has(id) and not item_enabled(ITEM[id]):intel.clear(id)
+	for id in build.items.duplicate():
+		if not item_enabled(ITEM[id]):
+			build.items.erase(id);scrap+=wave_price(ITEM[id].c)
+	if AMMO[int(build.ammo)].has("melee"):
+		var previous:=part_def("ammo",int(build.ammo))
+		if _swapped("ammo") and not previous.is_empty():scrap+=wave_price(previous.c)
+		build.ammo=0;build.swapped.ammo=false
+	if AMMO[int(build.start.ammo)].has("melee"):build.start.ammo=0
+	if build.off!=null and build.off.get("kind","gun") in ["knife","katana","whip"]:build.off=null;_rebuild_off()
+	build.hands_swapped=false
+
+func replenish_consumables() -> void:
+	for id in CONSUMABLE_IDS:
+		if owns_consumable(id):consumable_charges[id]=KIT_CHARGES
+	if int(consumable_charges.get(selected_consumable,0))<=0:cycle_consumable()
 
 func buy_consumable(id: String) -> bool:
 	if not CONSUMABLE_IDS.has(id) or not owns_consumable(id) or int(consumable_charges[id]) >= 3: return false
@@ -70,6 +143,81 @@ var total_scrap := 0
 var wave := 1
 var offers: Array = []
 var reroll_cost := 0
+const CAPACITORS = ["capacitor","charge_capacitor","rhythm_capacitor","strong_capacitor","weak_capacitor"]
+const POWER_ITEMS = ["blood_power","adrenaline_power","kinetic_power","isolated_power"]
+
+func blaster_power_mult(hp: float,max_hp: float,moving: bool) -> float:
+	var bonus:=0.0
+	var ratio:=hp/maxf(1.0,max_hp)
+	if ratio>=0.9:bonus+=0.3*CNT.get("blood_power",0)
+	if ratio<=0.5:bonus+=0.3*CNT.get("adrenaline_power",0)
+	bonus+=0.3*CNT.get("kinetic_power" if moving else "isolated_power",0)
+	return 1.0+bonus
+
+func capacitor_id() -> String:
+	for i in range(build.items.size()-1,-1,-1):
+		if build.items[i] in CAPACITORS:return build.items[i]
+	return ""
+
+const RESUME_FIELDS = ["build", "custom_name", "arm_cooldowns", "consumable_charges", "selected_consumable", "consumables_owned", "ability_slots", "scrap", "scrap_f", "kills", "total_scrap", "wave", "offers", "reroll_cost", "heat", "difficulty", "theme_order", "heist_wave", "bank_cracked"]
+
+func run_snapshot() -> Dictionary:
+	var snapshot: Dictionary={}
+	for field in RESUME_FIELDS:
+		var value: Variant=get(field)
+		snapshot[field]=value.duplicate(true) if value is Dictionary or value is Array else value
+	return snapshot
+
+func valid_snapshot(snapshot: Dictionary) -> bool:
+	for field in RESUME_FIELDS:
+		if not snapshot.has(field):
+			if field in OPTIONAL_FIELDS:continue
+			return false
+		var expected: int=typeof(get(field));var actual: int=typeof(snapshot[field])
+		if expected in [TYPE_INT,TYPE_FLOAT]:
+			if actual not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(snapshot[field])):return false
+		elif expected!=actual:return false
+	if snapshot.wave<1 or snapshot.wave>int(RULES.waves.last) or snapshot.difficulty<1 or snapshot.difficulty>5:return false
+	var b: Dictionary=snapshot.build
+	for part in ["ammo","frame"]:
+		var table: Array=AMMO if part=="ammo" else FRAMES
+		if typeof(b.get(part)) not in [TYPE_INT,TYPE_FLOAT]:return false
+		if int(b[part])<0 or int(b[part])>=table.size():return false
+	if not b.get("items") is Array or not b.get("start") is Dictionary or not b.get("swapped") is Dictionary:return false
+	if not b.has("off") or (b.off!=null and not b.off is Dictionary):return false
+	if b.off is Dictionary:
+		if not b.off.get("kind","gun") is String:return false
+		if b.off.get("kind","gun")=="gun":
+			for part in ["ammo","frame"]:
+				var table: Array=AMMO if part=="ammo" else FRAMES
+				if typeof(b.off.get(part)) not in [TYPE_INT,TYPE_FLOAT]:return false
+				if int(b.off[part])<0 or int(b.off[part])>=table.size():return false
+		elif not ITEM.has(b.off.kind):return false
+	for id in b.items:
+		if not id is String or not ITEM.has(id):return false
+	if not CONSUMABLE_IDS.has(snapshot.selected_consumable):return false
+	for id in CONSUMABLE_IDS:
+		if typeof(snapshot.consumable_charges.get(id)) not in [TYPE_INT,TYPE_FLOAT]:return false
+	for offer in snapshot.offers:
+		if not offer is Dictionary or not offer.get("it") is Dictionary:return false
+		if typeof(offer.get("price")) not in [TYPE_INT,TYPE_FLOAT] or not offer.get("sold") is bool:return false
+	return true
+
+func restore_snapshot(snapshot: Dictionary) -> bool:
+	if not valid_snapshot(snapshot):return false
+	new_run()
+	for field in RESUME_FIELDS:
+		if not snapshot.has(field):continue
+		var value: Variant=snapshot[field]
+		set(field,value.duplicate(true) if value is Dictionary or value is Array else value)
+	# Refresh saved item descriptions/stats; only reprice when the base cost changed.
+	for offer in offers:
+		var id: String=offer.it.get("id","")
+		if not offer.sold and ITEM.has(id):
+			if offer.it.get("c",ITEM[id].c)!=ITEM[id].c:offer.price=wave_price(ITEM[id].c)
+			offer.it=ITEM[id]
+	recompute()
+	return true
 
 # ---- derived ----
 var S: Dictionary = {}
@@ -112,6 +260,15 @@ func select_save_slot(slot: int) -> bool:
 	return true
 
 ## Headless test scripts and the --autoplay/--wave hooks must not write the player's unlock save.
+func delete_save_slot(slot: int) -> bool:
+	var was_active: bool=save_slots.active_slot==slot
+	if not save_slots.delete_slot(slot):return false
+	_slot_memory.erase(slot)
+	if was_active:
+		unlocks=UnlocksT.new(RULES.get("unlocks",[]),true);unlocks.difficulty_names=DIFFICULTY
+		intel=IntelT.new(RULES.get("intel",{}),true)
+	return true
+
 static func is_test_process() -> bool:
 	var u := OS.get_cmdline_user_args()
 	return OS.get_cmdline_args().has("--script") or u.has("--autoplay") or u.has("--wave")
@@ -126,9 +283,11 @@ func _load(f: String) -> Variant:
 static func base_stats() -> Dictionary:
 	return {"dmg": 0.0, "dmgMul": 1.0, "dmgPct": 0.0, "cd": 1.0, "atkSpd": 0.0, "range": 300.0, "rangeAdd": 0.0, "width": 10.0, "widthPct": 0.0,
 		"shots": 1, "spread": 0.0, "pierce": 0, "drill": 0,
+		"shoveBurn":0.0,"shovePoison":0.0,"shoveFrost":0.0,"shoveShock":0.0,"dashBurn":0.0,"dashPoison":0.0,"dashFrost":0.0,"dashShock":0.0,
+		"shoveRadiation":0.0,"dashRadiation":0.0,
 		"burn": 0.0, "acid": 0.0, "poison": 0.0, "bleed": 0.0, "sick": 0.0, "freeze": 0.0, "mind": 0.0, "mindDur": 6.0, "minionMul": 1.0,
 		"chain": 0, "chainMul": 1.0, "execute": 0.0, "explode": 0.0, "bomb": 0.0, "remote": 0.0, "boomMul": 1.0, "lifesuck": 0.0, "frozenMul": 1.0,
-		"sustain": 0, "maxHp": 30.0, "regen": 0.0, "armor": 0.0, "hitProtection": 0.0, "speed": 210.0, "speedPct": 0.0, "pickup": 70.0, "pickupPct": 0.0,
+		"sustain": 0, "maxHp": 30.0, "regen": 0.0, "armor": 0.0, "hitProtection": 0.0, "speed": 210.0, "speedPct": 0.0, "dashCooldownPct": 0.0, "dashDistancePct": 0.0, "shoveDamage":0.0,"shovePushPct":0.0,"shoveAreaPct":0.0,"pickup": 70.0, "pickupPct": 0.0,
 		"scrapPct": 0.0, "dropPct": 0.0, "burnSpread": 0.0, "poisonSpread": 0.0, "orbs": 0, "moon": 0, "crit": 0.05, "meleeSpd": 0.0, "meleeReach": 0.0, "meleeDmg": 0.0, "burnMul": 1.0, "poisonMul": 1.0, "lightningMul": 1.0, "rad": 0.0, "radMul": 1.0, "ebola":0.0, "aimGuide": 0, "beam": 0, "guns": []}
 
 static func apply_def(s: Dictionary, def: Dictionary) -> void:
@@ -216,6 +375,12 @@ func off_ammo() -> int:
 	return 0
 
 func recompute(emit := true) -> void:
+	_retire_melee_loadout()
+	_sync_ability_slots()
+	var installed:=capacitor_id()
+	if installed!="":
+		build.items=build.items.filter(func(id):return id not in CAPACITORS)
+		build.items.append(installed)
 	S = base_stats(); CNT = {}
 	apply_def(S, AMMO[build.ammo])
 	if not has_primary_melee(): apply_def(S, FRAMES[build.frame])
@@ -230,7 +395,9 @@ func recompute(emit := true) -> void:
 		"range": S.range + S.rangeAdd,
 		"width": S.width * (1.0 + S.widthPct),
 		"shots": mini(9, S.shots),
-		"speed": S.speed * (1.0 + S.speedPct),
+		"speed": maxf(42.0,S.speed * (1.0 + S.speedPct)),
+		"dashCooldown": clampf(0.75*(1.0+float(S.dashCooldownPct)),0.3,3.0),
+		"dashDistance": clampf(170.0*(1.0+float(S.dashDistancePct)),68.0,425.0),
 		"pickup": S.pickup * (1.0 + S.pickupPct),
 		"maxHp": maxi(10, roundi(S.maxHp)),
 		"hitProtection": maxf(0.0,1.0+float(S.hitProtection)),
@@ -295,6 +462,7 @@ func new_run() -> void:
 	custom_name = false; scrap = 0; scrap_f = 0.0; kills = 0; total_scrap = 0; wave = 1
 	arm_cooldowns = {"time_freeze":0.0,"proximity_bomb":0.0,"seeker_rack":0.0,"shrink_ray":0.0,"freeze_ray":0.0}
 	consumable_charges = {"disguise":0, "grenade":0, "shrink_pill":0, "enlarge_pill":0, "tesla_coil":0}; selected_consumable = "disguise"; consumables_owned = {}
+	ability_slots = {"x":"", "y":"", "x_t":0, "y_t":0}
 	set_difficulty(1); theme_order = []
 	heist_wave = pick_heist_wave(); bank_cracked = false
 	recompute()
@@ -305,6 +473,7 @@ func set_start(part: String, i: int) -> bool:
 	var table: Array = AMMO if part == "ammo" else FRAMES
 	if i < 0 or i >= table.size() or not unlocks.is_unlocked(part, table[i].id): return false
 	if table[i].get("no_start", false): return false   # shop-only (the Shock Whip is a rare shop find, never a starting weapon)
+	if part=="ammo" and table[i].has("melee") and not melee_enabled():return false
 	build[part] = i; build.start[part] = i; build.swapped[part] = false
 	recompute()
 	return true
@@ -386,8 +555,22 @@ func _start_part(part: String) -> int: return int(build.get("start", {}).get(par
 ## A part is offered only if it isn't already on the gun and isn't the run's starting part
 ## (selling a bought part puts the starting part back, so buying it would be pointless).
 func part_available(it: Dictionary) -> bool:
+	if it.swap=="ammo" and AMMO[int(it.idx)].has("melee") and not melee_enabled():return false
 	if it.swap == "frame" and has_primary_melee(): return false
+	if it.swap == "ammo" and owns_ammo(String(AMMO[int(it.idx)].id)): return false
 	return int(build[it.swap]) != int(it.idx) and _start_part(it.swap) != int(it.idx)
+
+## Ammo carried by the primary, an installed extra barrel, or the off-hand gun.
+## Meta unlocks are choices for future builds, rather than ammo carried by this build.
+func owns_ammo(id: String) -> bool:
+	if ammo_id()==id:return true
+	for item in build.items:
+		if ITEM[item].get("gun","")==id:return true
+	return build.off!=null and build.off.get("kind","gun")=="gun" and AMMO[int(build.off.get("ammo",0))].id==id
+
+func owned_ammo_offer(it: Dictionary) -> bool:
+	if it.get("swap","")=="ammo":return owns_ammo(String(AMMO[int(it.idx)].id)) or _start_part("ammo")==int(it.idx)
+	return it.has("gun") and owns_ammo(String(it.gun))
 
 func wave_price(c: float, w: int = -1) -> int:
 	return roundi(c * (1.0 + RULES.shop.price_growth * ((wave if w < 0 else w) - 1)))
@@ -399,7 +582,9 @@ func part_trade_in(part: String) -> int:
 	return 0 if d.is_empty() else maxi(1, roundi(wave_price(d.c) * SELL_RATE))
 
 func item_available(it: Dictionary) -> bool:
-	if it.id == "capacitor" and (CNT.get("capacitor",0)>0 or not has_laser()): return false
+	if not item_enabled(it):return false
+	if it.id in CAPACITORS and (capacitor_id()==it.id or not has_laser()): return false
+	if it.id in POWER_ITEMS and CNT.get(it.id,0)>0:return false
 	if it.id == "telescope" and aim_guide_level() >= 2: return false
 	if it.has("swap"): return part_available(it)
 	if it.has("consumable"): return not owns_consumable(it.consumable)
@@ -415,17 +600,18 @@ func item_available(it: Dictionary) -> bool:
 	if it.has("arm") and build.off!=null and build.off.get("kind","gun")==it.arm: return false
 	if it.id == "sustain" and (not (S.guns as Array).has("laser") or S.sustain >= 2 or not S.beam): return false
 	# spread modules only make sense once the effect is on the gun
-	if it.id == "napalm" and not S.burn: return false
-	if it.id == "spores" and not S.poison: return false
+	if it.id == "napalm" and not (S.burn or S.shoveBurn or S.dashBurn): return false
+	if it.id == "spores" and not (S.poison or S.shovePoison or S.dashPoison): return false
 	# damage amplifiers only appear once their effect is in the build
-	if it.id == "bellows" and not S.burn: return false
-	if it.id == "venom" and not S.poison: return false
-	if it.id == "geiger" and not S.rad: return false
+	if it.id == "bellows" and not (S.burn or S.shoveBurn or S.dashBurn): return false
+	if it.id == "venom" and not (S.poison or S.shovePoison or S.dashPoison): return false
+	if it.id == "geiger" and not (S.rad or S.shoveRadiation or S.dashRadiation): return false
 	if it.id == "payraise" and not S.mind: return false
-	if it.id == "windings" and not (S.chain or CNT.get("tesla_helmet",0) > 0 or has_hook()): return false
+	if it.id == "windings" and not (S.chain or S.shoveShock or S.dashShock or CNT.get("tesla_helmet",0) > 0 or has_hook()): return false
 	# Focusing Lens: laser bolts -> piercing beam. Meta-unlocked (reach wave 5), one copy, only with a laser equipped.
 	if it.id == "lens" and (not unlocks.is_unlocked("item", "lens") or S.beam or not has_laser()): return false
 	if it.id == "split" and (D.shots >= 9 or has_hook() or has_primary_melee()): return false
+	if it.has("gun") and owns_ammo(String(it.gun)): return false
 	if it.id in ["gLaser", "gBullet", "gRazor"] and has_primary_melee(): return false
 	if it.id in ["gLaser", "gBullet", "gRazor"] and (S.guns as Array).size() >= 4: return false
 	return true
@@ -492,11 +678,12 @@ func buy(i: int) -> bool:
 	if o.it.has("swap"): return _buy_part(o)
 	if o.sold or scrap < o.price or not item_available(o.it): return false
 	scrap -= o.price; o.sold = true
-	if o.it.has("consumable"):   # a supply kit, not a module: fills that supply and unlocks its refills
+	if o.it.has("consumable"):   # an ability kit: owned for the run, equipped on X or Y, used on a cooldown
 		var id: String = o.it.consumable
-		consumables_owned[id] = true; consumable_charges[id] = KIT_CHARGES
-		if int(consumable_charges.get(selected_consumable, 0)) == 0: selected_consumable = id
+		consumables_owned[id] = true; equip_ability(id); recompute()
 		return true
+	if o.it.has("action"): equip_ability(o.it.action)
+	if o.it.id in CAPACITORS:build.items=build.items.filter(func(id):return id not in CAPACITORS)
 	build.items.append(o.it.id)
 	if o.it.id == "offhand":
 		build.off = {"kind":"gun","ammo": off_ammo(), "frame": 0, "items": []}
@@ -608,6 +795,7 @@ const FIST_MELEE := {"reach":58.0,"arc":0.4,"swing":0.26,"cd":0.72,"dmg":10.0,"s
 
 ## Manual main-hand melee is independent of the automatic bionic arm.
 func primary_melee_spec() -> Dictionary:
+	if not melee_enabled():return {}
 	if not has_primary_melee(): return {}
 	var kind: String = primary_kind()
 	var spec: Dictionary = ITEM[kind].melee.duplicate()
@@ -617,6 +805,7 @@ func primary_melee_spec() -> Dictionary:
 
 ## Auto-swing stats for the arm slot: the mounted melee weapon, the bare fist, or {} when the arm is busy or absent.
 func melee_spec() -> Dictionary:
+	if not melee_enabled():return {}
 	if CNT.get("bionic_arm",0) == 0: return {}
 	if build.off == null: return _scaled_melee(FIST_MELEE.duplicate())
 	var kind: String = arm_off().get("kind","gun")
@@ -650,6 +839,7 @@ func stats_rows() -> Array:
 	if S.guns.size() > 1: r.append(["Guns", " + ".join(S.guns), false])
 	if has_laser(): r.append(["Laser", "beam" if S.beam else "bolt", false])
 	if CNT.get("capacitor",0)>0: r.append(["Capacitor", "2.5× laser · 1.5s charge", false])
+	elif capacitor_id()!="": r.append(["Capacitor", ITEM[capacitor_id()].name, false])
 	r.append(["Pierce", "∞" if ammo_id() == "laser" and S.beam else str(S.pierce), false])
 	r.append(["Loot drop", pct.call(drop_chance()), false])
 	if build.off != null:
@@ -658,7 +848,7 @@ func stats_rows() -> Array:
 		var spec := melee_spec()
 		if not spec.is_empty(): label += " · auto melee %.2fs" % float(spec.cd)
 		r.append(["Arm slot",label,false])
-	elif CNT.get("bionic_arm",0)>0: r.append(["Arm slot","Bionic fist · auto melee",false])
+	elif CNT.get("bionic_arm",0)>0: r.append(["Arm slot","Ready for a ranged or utility module",false])
 	if equipped_action() != "": r.append(["B action", ITEM[equipped_action()].name, false])
 	if S.burn: r.append(["🔥 Burn", "%.1f/s" % S.burn, true])
 	if S.acid: r.append(["🧫 Chem burn", "%.1f/s" % S.acid, true])
@@ -669,6 +859,12 @@ func stats_rows() -> Array:
 	if S.sick: r.append(["🦠 Sickness", pct.call(S.sick), true])
 	if S.ebola: r.append(["🦠 Ebola Ammo", "%.0f/s · infectious bodies" % (4.0*S.ebola), true])
 	if S.freeze: r.append(["🧊 Chill", pct.call(S.freeze), true])
+	for prefix in ["shove","dash"]:
+		for effect in ["Burn","Poison","Frost","Shock","Radiation"]:
+			var value:=float(S[prefix+effect])
+			if value<=0.0:continue
+			var amount: String=pct.call(value)+" chill" if effect=="Frost" else (str(value)+" dose" if effect=="Radiation" else str(value)+(" dmg" if effect=="Shock" else "/s"))
+			r.append([("Shove " if prefix=="shove" else "Dash trail ")+effect.to_lower(),amount,true])
 	if S.mind: r.append(["🌀 Mind control", pct.call(S.mind), true])
 	if S.chain: r.append(["⚡ Chain jumps", str(S.chain), true])
 	if CNT.get("tesla_helmet", 0): r.append(["⚡ Helmet", "3 dmg · 110 radius · 3 foes", true])
@@ -686,6 +882,9 @@ func stats_rows() -> Array:
 	var protection_pct := roundi((float(D.hitProtection)-1.0)*100.0)
 	r.append(["Hit protection", "%s%d%% · %.2f–%.2fs" % ["+" if protection_pct>0 else "",protection_pct,0.2*float(D.hitProtection),0.4*float(D.hitProtection)], false])
 	r.append(["Speed", str(roundi(D.speed)), false])
+	r.append(["Dash cooldown", "%.2fs" % float(D.dashCooldown), false])
+	var dash_pct := roundi(float(S.dashDistancePct)*100.0)
+	r.append(["Dash distance", "%s%d%% · %d" % ["+" if dash_pct>0 else "",dash_pct,roundi(D.dashDistance)], false])
 	if S.scrapPct: r.append(["Scrap bonus", "+" + pct.call(S.scrapPct), false])
 	return r
 

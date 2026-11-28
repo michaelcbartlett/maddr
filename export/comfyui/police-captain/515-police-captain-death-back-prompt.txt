@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the single character in <Picture 1>.
+<Picture 2> is a calibration swatch only.
+
+summary:
+[reference generation] Solo character joint-motion study: death-back.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact face, proportions, palette, clothing, accessories, thick black outlines and chunky pixel-art style. Peaked cap with gold laurels, gray-streaked hair and beard, cheek scar, cream rolled-sleeve shirt, maroon tie, hanging sunglasses, navy coat draped over shoulders with gold trim and maroon lining, badges, radio, charcoal cargo trousers, brown boots, one red-and-cream megaphone.
+<Picture 2>: not_preserved - calibration only.
+
+detailed_description:
+One complete character in the supplied three-quarter screen-right view, centered on a uniform flat dark blue-gray background. The megaphone stays attached to its original hand and is carried lowered except during the explicitly requested command movement. Other hand stays empty. Coat hangs from the shoulders and follows body movement.
+Neutral until 0.4 seconds. Knees buckle, lower into a seated position, then roll onto the back by 2.5 seconds. Hold the fallen body completely still from 3 to 5 seconds.
+The complete scene consists solely of this character and attached clothing and accessories. Empty surrounding canvas. All visible motion belongs to the body, clothing and held accessory. Generous clear margins around the entire standing and fallen figure. Root stays centered and camera remains fixed at a constant scale and angle. Sharp individual pixel-art frames. Gameplay adds external effects separately.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

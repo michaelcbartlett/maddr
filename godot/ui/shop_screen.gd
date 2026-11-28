@@ -34,7 +34,7 @@ func _ready() -> void:
 	left.add_child(VillainPreview.new(2.5, Vector2(260, 180)))
 	name_l = UiKit.label("", 13, UiKit.NEON); left.add_child(name_l)
 	secondary_l = UiKit.label("", 10, UiKit.DIM); left.add_child(secondary_l)
-	secondary_l.tooltip_text = "Choose a primary knife, sword or whip in the Lab: sweep the right stick or mouse to attack. Bionic Arm opens a separate automatic secondary melee slot for dual wielding, or a rear gun and utilities. Melee upgrades apply to both hands. Triple Seeker Rack also needs Viper's blueprint."
+	secondary_l.tooltip_text = "Equip a Bionic Arm to mount a rear gun or a utility module. Triple Seeker Rack also needs Viper's blueprint."
 	var loadout := HBoxContainer.new(); loadout.add_theme_constant_override("separation", 6); left.add_child(loadout)
 	swap_btn = UiKit.button("⇄ Swap hands", _on_swap_hands, true); swap_btn.add_theme_font_size_override("font_size", 11); loadout.add_child(swap_btn)
 	swap_btn.tooltip_text = "Trade weapons between your main hand (manual sweep) and the Bionic Arm (automatic swing)."
@@ -54,9 +54,9 @@ func _ready() -> void:
 	intel_btn.tooltip_text = "Rig the depot (Select/Back): assign banked Intel to modules so they appear more often. Takes effect on the next reroll or shop."
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; btns.add_child(sp)
 	next_btn = UiKit.button("Next Wave ▶", func(): next_wave.emit()); btns.add_child(next_btn)
-	right.add_child(UiKit.label("CONSUMABLES · carry 3 of each", 11, UiKit.NEON))
+	right.add_child(UiKit.label("ABILITIES · put each on X or Y", 11, UiKit.NEON))
 	consumables_box = HFlowContainer.new(); consumables_box.add_theme_constant_override("h_separation", 6); right.add_child(consumables_box)
-	consumable_l = UiKit.label("X / Q use · D-UP / E switch consumable",10,UiKit.DIM); right.add_child(consumable_l)
+	consumable_l = UiKit.label("Abilities: X / Q and Y / F · D-UP / E swaps X",10,UiKit.DIM); right.add_child(consumable_l)
 	var owned_head := HBoxContainer.new(); owned_head.add_theme_constant_override("separation", 12); right.add_child(owned_head)
 	var owned_title := UiKit.label("INSTALLED MODULES", 14, UiKit.NEON); owned_title.autowrap_mode = TextServer.AUTOWRAP_OFF; owned_head.add_child(owned_title)
 	# sell hint shares the heading row so hovering a module never shifts the layout
@@ -85,41 +85,75 @@ func refresh(focus_idx := -1) -> void:
 	if arm_btn.visible:
 		var nxt: String = arms[(arms.find(Run.mounted_arm_id()) + 1) % arms.size()]
 		arm_btn.text = "🦾 Mount %s" % Run.ITEM[nxt].name
-	consumable_l.text = "X / Q use · D-UP / E switch consumable"
+	consumable_l.text = "Abilities: X / Q and Y / F, each on its own cooldown · D-UP / E swaps X"
 	for c in stats_box.get_children(): stats_box.remove_child(c); c.queue_free()
 	stats_box.add_child(UiKit.stats_grid(Run.stats_rows()))
 	for c in offers_box.get_children(): offers_box.remove_child(c); c.queue_free()   # detach now: focus_default() must never pick a card that is about to be freed
 	var focus_me: Control = null
 	for i in Run.offers.size():
+		if not Run.item_enabled(Run.offers[i].it):continue
+		if Run.offers[i].it.get("swap","")=="ammo" and Run.AMMO[int(Run.offers[i].it.idx)].has("melee") and not Run.melee_enabled():continue
+		# Saved offers and a just-bought barrel may predate the current loadout.
+		if not Run.offers[i].sold and Run.owned_ammo_offer(Run.offers[i].it):continue
 		var card := _offer(i); offers_box.add_child(card[0])
 		if i == focus_idx: focus_me = card[1]
 	intel_btn.text = "🗂 Intel %d" % Run.intel.unspent
 	reroll_btn.text = "Reroll ⚙ %d" % Run.reroll_cost; reroll_btn.disabled = Run.scrap < Run.reroll_cost
+	_focusable(reroll_btn)
 	for c in consumables_box.get_children(): consumables_box.remove_child(c); c.queue_free()
-	if Run.consumables_owned.is_empty():
-		var hint := UiKit.label("Supply kits show up in the offers above · buy one to unlock refills", 10, UiKit.DIM)
+	if Run.owned_abilities().is_empty():
+		var hint := UiKit.label("Buy an ability once · it recharges on a cooldown", 10, UiKit.DIM)
 		hint.autowrap_mode = TextServer.AUTOWRAP_OFF; consumables_box.add_child(hint)
-	for id in Run.CONSUMABLE_IDS:
-		if not Run.owns_consumable(id): continue
-		var price: int = Run.wave_price(Run.CONSUMABLE_PRICES[id])
-		var count: int = Run.consumable_charges[id]
-		var text := "%s %d/3 · ⚙%d" % [Run.CONSUMABLE_NAMES[id],count,price]
-		var button := UiKit.button(text, func():
-			if Run.buy_consumable(id): refresh(); next_btn.call_deferred("grab_focus")
-		, true)
-		button.add_theme_font_size_override("font_size",10)
-		button.tooltip_text = SUPPLY_DESCS[id]
-		button.disabled = count >= 3 or Run.scrap < price
-		button.focus_entered.connect(func(): consumable_l.text = SUPPLY_DESCS[id])
-		button.mouse_entered.connect(func(): consumable_l.text = SUPPLY_DESCS[id])
-		consumables_box.add_child(button)
+	# Each owned ability: its name, then X and Y buttons to assign it (the current button is highlighted).
+	for id in Run.owned_abilities():
+		var seconds: float = Run.ABILITY_COOLDOWNS.get(id, 0.0)
+		var desc: String = SUPPLY_DESCS.get(id, Run.ability_name(id))
+		var name_l := UiKit.label("%s%s" % [Run.ability_name(id), (" · %ds" % seconds) if seconds > 0.0 else ""], 10, UiKit.DIM)
+		name_l.tooltip_text = desc; name_l.mouse_filter = Control.MOUSE_FILTER_STOP
+		name_l.mouse_entered.connect(func(): consumable_l.text = desc)
+		consumables_box.add_child(name_l)
+		for slot in ["x","y"]:
+			var on: bool = Run.ability_slot(slot) == id
+			var button := UiKit.button(slot.to_upper(), _on_assign.bind(id, slot), not on)
+			button.set_meta("ability", id + ":" + slot)
+			button.add_theme_font_size_override("font_size",10)
+			button.tooltip_text = "Put %s on %s" % [Run.ability_name(id), "X / Q" if slot=="x" else "Y / F"]
+			button.focus_entered.connect(func(): consumable_l.text = desc)
+			consumables_box.add_child(button)
 	for c in owned_box.get_children(): owned_box.remove_child(c); c.queue_free()   # detach now so a stale button can never be pressed
 	for id in ["part:ammo", "part:frame"] + Run.CNT.keys():
 		var b := _sell_chip(id)
 		if focus_idx < 0 and id == _confirm_id: focus_me = b
 	if not _owned(_confirm_id): _confirm_id = ""
 	if focus_me and not focus_me.disabled: _focus_later(focus_me)
-	elif focus_idx >= 0: next_btn.call_deferred("grab_focus")
+	elif focus_idx >= 0: _focus_later(_after_buy_target(focus_idx))
+
+## Disabled buttons (unaffordable, SOLD, reroll without scrap) are skipped by the D-pad instead of being dead stops.
+func _focusable(b: Button) -> void:
+	b.focus_mode = Control.FOCUS_NONE if b.disabled else Control.FOCUS_ALL
+
+## After a purchase the bought card is SOLD. Stay among the offers (next affordable card, nearest first),
+## then Reroll, and only fall back to Next Wave when nothing else can be pressed: a second A press must
+## never start the wave by accident.
+func _after_buy_target(bought: int) -> Control:
+	var buttons: Array = []
+	for c in offers_box.get_children():
+		var vb: Control = c.get_child(0); buttons.append(vb.get_child(vb.get_child_count() - 1))
+	var order: Array = range(buttons.size())
+	order.sort_custom(func(x, y): return absi(x - bought) < absi(y - bought) or (absi(x - bought) == absi(y - bought) and x > y))
+	for k in order:
+		if not buttons[k].disabled: return buttons[k]
+	if not reroll_btn.disabled: return reroll_btn
+	for c in consumables_box.get_children():
+		if c is Button and not c.disabled: return c
+	return next_btn
+
+func _on_assign(id: String, slot: String) -> void:
+	Run.assign_ability(id, slot); Sfx.play("ui"); refresh()
+	# Rebuilt buttons lose focus: return to this ability's row (its other button, now the actionable one).
+	for c in consumables_box.get_children():
+		if c is Button and c.get_meta("ability", "") == id + (":y" if slot == "x" else ":x"): _focus_later(c); return
+	call_deferred("focus_default")
 
 ## Deferred focus that skips a button a later refresh() already removed (two presses in one frame).
 func _focus_later(c: Control) -> void:
@@ -218,6 +252,8 @@ func _offer(i: int) -> Array:
 	vb.add_child(UiKit.label(it.ic, 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
 	var name_text: String = it.name
 	var description: String = it.desc
+	if it.id in Run.CAPACITORS and Run.capacitor_id()!="":
+		description += "\nReplaces " + Run.ITEM[Run.capacitor_id()].name
 	if it.id == "telescope" and Run.aim_guide_level() >= 1:
 		name_text += " II"
 		description = "Crosshair at max range. Mouse aim: follows the cursor."
@@ -238,7 +274,7 @@ func _offer(i: int) -> Array:
 	if not o.sold and short > 0:
 		var need := UiKit.label("Need ⚙ %d more" % short, 10, UiKit.BAD, HORIZONTAL_ALIGNMENT_CENTER); need.name = "NeedScrap"; vb.add_child(need)
 	var b := UiKit.button("SOLD" if o.sold else ("⚙ %d" % (o.price - back)), _on_buy.bind(i))
-	b.disabled = o.sold or short > 0
+	b.disabled = o.sold or short > 0; _focusable(b)
 	vb.add_child(b)
 	return [p, b]
 
@@ -285,5 +321,11 @@ func open_intel() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not visible or (intel_s != null and intel_s.visible): return
 	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_BACK: open_intel(); get_viewport().set_input_as_handled(); return
+	if e.is_action_pressed("menu_back") and _confirm_id != "":
+		# B backs out of a pending sale and keeps the controller on that module
+		var id := _confirm_id; _confirm_id = ""; refresh(); sell_l.text = "Sale cancelled"
+		for c in owned_box.get_children():
+			if c is Button and c.text == _chip_text(id): _focus_later(c)
+		Sfx.play("ui"); get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("reroll") and not (get_viewport().gui_get_focus_owner() is LineEdit): _on_reroll(); get_viewport().set_input_as_handled()
 	elif e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START: next_wave.emit(); get_viewport().set_input_as_handled()

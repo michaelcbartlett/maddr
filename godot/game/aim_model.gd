@@ -1,9 +1,10 @@
 extends RefCounted
 ## How hard a target is to hit, by Fitts's law on the aim angle (Shannon form). A rough planning tool: the law was
-## made for still targets, and the seconds below are typical thumb-stick figures, not measurements of this player.
+## made for still targets. Angular aiming is a proxy; the timing coefficients below are assumed,
+## not calibrated mouse/controller measurements or predictions of this player's performance.
 const EnemyView := preload("res://enemies/enemy_view.gd")
-const SETTLE := 0.15          # seconds before the thumb moves
-const PER_BIT := 0.13         # seconds per bit of difficulty
+const SETTLE := 0.15          # assumed fixed acquisition overhead, seconds
+const PER_BIT := 0.13         # assumed seconds per bit of difficulty
 const FLICK := PI / 2.0       # a quarter turn: the next threat is off to one side
 
 ## Half the gap a shot of `shot_r` may miss the middle by, for a shot flying along `heading`.

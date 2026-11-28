@@ -1,6 +1,6 @@
 extends Control
 class_name VillainPreview
-## The villain on a lab grid, idling and firing a burst every few seconds (index.html drawPreview()).
+## The villain against the current gothic lab, idling and firing occasional bursts.
 ## Fits the current procedural build, including long and stacked weapons, into the preview.
 
 var view: VillainView
@@ -8,15 +8,22 @@ var holder: Node2D
 var t := 0.0
 var zoom := 3.0
 var aim_base := -0.06
+static var room_texture: Texture2D
 
 func _init(z := 3.0, sz := Vector2(330, 230)) -> void:
 	zoom = z; custom_minimum_size = sz; clip_contents = true
 
 func _ready() -> void:
+	visibility_changed.connect(_ensure_preview)
+	resized.connect(_place)
+	_ensure_preview()
+
+func _ensure_preview() -> void:
+	if not is_visible_in_tree() or holder!=null:return
 	holder = Node2D.new(); add_child(holder)
 	view = VillainView.new(); holder.add_child(view)
 	holder.scale = Vector2(zoom, zoom)
-	resized.connect(_place); _place()
+	_place()
 
 func _place() -> void:
 	if view == null or view.rig == null: return
@@ -28,10 +35,16 @@ func _place() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#0f1616"))
-	for x in range(0, int(size.x), 16): draw_rect(Rect2(x, 0, 1, size.y), Color("#1a2424"))
-	for y in range(0, int(size.y), 16): draw_rect(Rect2(0, y, size.x, 1), Color("#1a2424"))
-	draw_rect(Rect2(0, size.y - 30, size.x, 30), Color("#2a3838"))
-	draw_rect(Rect2(holder.position.x - 16 * zoom, size.y - 32, 32 * zoom, 5), Color(0, 0, 0, 0.35))
+	if room_texture==null:room_texture=load("res://art/lab/gothic-lab-scientist-v1.png")
+	var source_size:=room_texture.get_size()
+	var cover:=maxf(size.x/source_size.x,size.y/source_size.y)
+	var crop:=size/maxf(cover,0.001)
+	var origin: Vector2=(source_size*Vector2(0.5,0.59)-crop*0.5).clamp(Vector2.ZERO,source_size-crop)
+	draw_texture_rect_region(room_texture,Rect2(Vector2.ZERO,size),Rect2(origin,crop),Color(0.6,0.7,0.75))
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0.02,0.05,0.07,0.43))
+	draw_set_transform(Vector2(holder.position.x,size.y-29),0,Vector2(1,0.2))
+	draw_circle(Vector2.ZERO,22*holder.scale.x,Color(0,0,0,0.4),true,-1,true)
+	draw_set_transform(Vector2.ZERO)
 	draw_rect(Rect2(Vector2.ZERO, size), UiKit.LINE, false, 2)
 
 func _process(dt: float) -> void:

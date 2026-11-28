@@ -1,0 +1,92 @@
+[
+  {
+    "state": "idle",
+    "source": "231-female-cop-idle",
+    "frames": 16,
+    "note": ""
+  },
+  {
+    "state": "walk",
+    "source": "232-female-cop-walk",
+    "frames": 24,
+    "note": ""
+  },
+  {
+    "state": "run",
+    "source": "233-female-cop-run",
+    "frames": 24,
+    "note": ""
+  },
+  {
+    "state": "attack",
+    "source": "237-female-cop-combo",
+    "frames": 36,
+    "note": "Authored two-contact combo; same cop class and damage budget."
+  },
+  {
+    "state": "hurt",
+    "source": "238-female-cop-hurt",
+    "frames": 5,
+    "note": ""
+  },
+  {
+    "state": "stagger",
+    "source": "239-female-cop-knockback",
+    "frames": 18,
+    "note": ""
+  },
+  {
+    "state": "frozen",
+    "source": "243-female-cop-frozen",
+    "frames": 1,
+    "note": ""
+  },
+  {
+    "state": "stunned",
+    "source": "242-female-cop-stunned",
+    "frames": 16,
+    "note": ""
+  },
+  {
+    "state": "sick",
+    "source": "244-female-cop-sick",
+    "frames": 20,
+    "note": ""
+  },
+  {
+    "state": "hypnotized",
+    "source": "245-female-cop-hypnotized",
+    "frames": 24,
+    "note": ""
+  },
+  {
+    "state": "burning",
+    "source": "247-female-cop-burning",
+    "frames": 12,
+    "note": ""
+  },
+  {
+    "state": "death",
+    "source": "241-female-cop-death-front",
+    "frames": 42,
+    "note": ""
+  },
+  {
+    "state": "death_poison",
+    "source": "240-female-cop-death-back",
+    "frames": 42,
+    "note": "Reviewed female collapse with runtime status tint; no dedicated poison/melt/ash source supplied."
+  },
+  {
+    "state": "death_melt",
+    "source": "241-female-cop-death-front",
+    "frames": 42,
+    "note": "Reviewed female collapse, reused for this status."
+  },
+  {
+    "state": "death_burnt",
+    "source": "240-female-cop-death-back",
+    "frames": 42,
+    "note": "Reviewed female collapse, reused for this status."
+  }
+]

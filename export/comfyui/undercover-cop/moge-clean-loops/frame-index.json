@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "pack": "E:\\repos\\mad villain\\export\\comfyui\\undercover-cop",
+  "stride": 1,
+  "clips": [
+    {
+      "id": "381-undercover-idle",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\381-undercover-idle\\204512_00001_audio.mp4",
+      "source_sha256": "7b111cf0dfd818e3943722555234885eaec1a13c021c82ccacb044fe2a07a36d",
+      "fps": 24,
+      "decoded_frames": 124,
+      "frames": [
+        {
+          "frame": 112,
+          "seconds": 4.666666666666667,
+          "key": "07dfb680993b0b18ed92b813",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\07dfb680993b0b18ed92b813.png"
+        },
+        {
+          "frame": 113,
+          "seconds": 4.708333333333333,
+          "key": "b1c487d634b77596a594eadb",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\b1c487d634b77596a594eadb.png"
+        },
+        {
+          "frame": 114,
+          "seconds": 4.75,
+          "key": "88a6db1426de20e327eb437a",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\88a6db1426de20e327eb437a.png"
+        },
+        {
+          "frame": 115,
+          "seconds": 4.791666666666667,
+          "key": "118fd3e8f9f51107dd0a9b46",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\118fd3e8f9f51107dd0a9b46.png"
+        },
+        {
+          "frame": 116,
+          "seconds": 4.833333333333333,
+          "key": "2d74573dda5cace4678b69d4",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\2d74573dda5cace4678b69d4.png"
+        },
+        {
+          "frame": 117,
+          "seconds": 4.875,
+          "key": "32fcc1336e0394568b954643",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\32fcc1336e0394568b954643.png"
+        },
+        {
+          "frame": 118,
+          "seconds": 4.916666666666667,
+          "key": "938dd7cf795dd22e6f6a8589",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\938dd7cf795dd22e6f6a8589.png"
+        },
+        {
+          "frame": 119,
+          "seconds": 4.958333333333333,
+          "key": "dbb395df9814b394d74fc89d",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\dbb395df9814b394d74fc89d.png"
+        },
+        {
+          "frame": 120,
+          "seconds": 5.0,
+          "key": "e3bc292d292206dc71e087fd",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\e3bc292d292206dc71e087fd.png"
+        },
+        {
+          "frame": 121,
+          "seconds": 5.041666666666667,
+          "key": "b88a9d2f485d025b70e35b7c",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\b88a9d2f485d025b70e35b7c.png"
+        },
+        {
+          "frame": 122,
+          "seconds": 5.083333333333333,
+          "key": "877ce32ab2b2cb260f837a44",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\877ce32ab2b2cb260f837a44.png"
+        },
+        {
+          "frame": 123,
+          "seconds": 5.125,
+          "key": "6edac2ec5fe9fc14d650436f",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\6edac2ec5fe9fc14d650436f.png"
+        }
+      ],
+      "clipped_frames": [],
+      "playback_source_frames": [
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        122,
+        121,
+        120,
+        119,
+        118,
+        117,
+        116,
+        115,
+        114,
+        113
+      ],
+      "note": "Only reviewed clean loop frames, not the whole H3 output."
+    },
+    {
+      "id": "382-undercover-walk",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\382-undercover-walk\\204649_00001_audio.mp4",
+      "source_sha256": "a7592248aaf321b9ed5fc0940a32b068a0263378c69309d1e1fd439f38d3d8be",
+      "fps": 24,
+      "decoded_frames": 124,
+      "frames": [
+        {
+          "frame": 80,
+          "seconds": 3.3333333333333335,
+          "key": "77de8e68c6b89f6ff89faeb1",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\77de8e68c6b89f6ff89faeb1.png"
+        },
+        {
+          "frame": 81,
+          "seconds": 3.375,
+          "key": "6f4720d13cd74f17e8c2bd56",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\6f4720d13cd74f17e8c2bd56.png"
+        },
+        {
+          "frame": 82,
+          "seconds": 3.4166666666666665,
+          "key": "0b8e4a6bb0eb1f884ce2d214",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\0b8e4a6bb0eb1f884ce2d214.png"
+        },
+        {
+          "frame": 83,
+          "seconds": 3.4583333333333335,
+          "key": "7cce3b3ee756d2ed986116c6",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\7cce3b3ee756d2ed986116c6.png"
+        },
+        {
+          "frame": 84,
+          "seconds": 3.5,
+          "key": "243c9950469c6c446afed77b",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\243c9950469c6c446afed77b.png"
+        },
+        {
+          "frame": 85,
+          "seconds": 3.5416666666666665,
+          "key": "bbc56cc42fe1d0fdcac779c6",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\bbc56cc42fe1d0fdcac779c6.png"
+        },
+        {
+          "frame": 86,
+          "seconds": 3.5833333333333335,
+          "key": "2f1724fa8399da62310be43c",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\2f1724fa8399da62310be43c.png"
+        },
+        {
+          "frame": 87,
+          "seconds": 3.625,
+          "key": "99c361b136d819aa328a3e48",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\99c361b136d819aa328a3e48.png"
+        },
+        {
+          "frame": 88,
+          "seconds": 3.6666666666666665,
+          "key": "752442ad90f4d544be25f2b9",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\752442ad90f4d544be25f2b9.png"
+        },
+        {
+          "frame": 89,
+          "seconds": 3.7083333333333335,
+          "key": "b4cb2a0d5ae290ce56030c59",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\b4cb2a0d5ae290ce56030c59.png"
+        },
+        {
+          "frame": 90,
+          "seconds": 3.75,
+          "key": "f1af4a5bf9dc6cd6662080b2",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\f1af4a5bf9dc6cd6662080b2.png"
+        },
+        {
+          "frame": 91,
+          "seconds": 3.7916666666666665,
+          "key": "3688264528250e0dad08c3f4",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\3688264528250e0dad08c3f4.png"
+        },
+        {
+          "frame": 92,
+          "seconds": 3.8333333333333335,
+          "key": "423cc9d7ac1e2cb05c23d812",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\423cc9d7ac1e2cb05c23d812.png"
+        },
+        {
+          "frame": 93,
+          "seconds": 3.875,
+          "key": "91811da97d16394fa0225cb5",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\91811da97d16394fa0225cb5.png"
+        },
+        {
+          "frame": 94,
+          "seconds": 3.9166666666666665,
+          "key": "acfd034b87b6329c13cf4388",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\acfd034b87b6329c13cf4388.png"
+        },
+        {
+          "frame": 95,
+          "seconds": 3.9583333333333335,
+          "key": "14b5616d00c52b60f10913d4",
+          "size": [
+            768,
+            768
+          ],
+          "normal": "E:\\repos\\mad villain\\.local\\moge-cache\\14b5616d00c52b60f10913d4.png"
+        }
+      ],
+      "clipped_frames": [],
+      "playback_source_frames": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "note": "Only reviewed clean loop frames, not the whole H3 output."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the ONE disguised mad scientist in <Picture 1>.
+<Picture 2> is a calibration swatch only. Never render it.
+
+summary:
+[reference generation] A normal in-place walking loop in this exact disguise.
+
+retention_analysis:
+<Picture 1>: fully_preserved - original scientist face, white hair and eyebrows, black square glasses, toothy grin, proportions, full outfit, accessories, thick black outlines and chunky pixel-art palette.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+Exactly one full-body character in the original three-quarter SCREEN-RIGHT view. White lab coat, burgundy shirt, dark trousers and brown shoes. Both hands hold the same terracotta pot at chest height; preserve the leaf shapes and count. The pot stays rigid and upright, attached to the hands. Only a slight leaf sway; no arm swing or throwing.
+Only a relaxed standard walking loop: alternate left/right leg steps, gentle natural torso bob, attached hair and coat sway. Walk IN PLACE with fixed root; the game supplies world travel. Keep body scale and limb lengths constant. Match first and last walking phase. No running, hopping, attack, gesture, disguise change or transformation.
+Keep every hat, leaf, sign, cane, hair, hand and shoe inside the frame with generous margin. Locked camera, no pan, zoom, orbit or cuts. Uniform flat dark blue-gray background, no ground shadow or scenery. No other person, extra limb, weapon, smoke, particles, lettering changes, blur, ghosting or smoothing. The game supplies transformation smoke separately.
+
+overall_soundscape:
+Silent. No speech, sound effects or music.
+
+non_diegetic_music:
+N/A

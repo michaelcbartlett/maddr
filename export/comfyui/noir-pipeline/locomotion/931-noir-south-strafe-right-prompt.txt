@@ -1,0 +1,22 @@
+subject_definitions:
+<Subject 1> is the exact scientist shown in <Picture 1>. <Picture 2> is an empty calibration swatch, never an object. <Video 1> is the colored stick-figure motion guide only.
+
+summary:
+[reference generation] south facing scientist, strafe-right locomotion cycle. Body-only modular game sprite.
+
+retention_analysis:
+<Picture 1>: fully_preserved - identity, silhouette, proportions, exact camera and body-facing angle. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Where goggles are present, keep them opaque black without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.
+<Picture 2>: not_preserved - empty swatch only.
+<Video 1>: partially_preserved - transfer leg joint motion and timing, not mannequin colors or shapes.
+
+detailed_description:
+Alternate short lateral sidesteps toward the character anatomical right, in place. Retain the supplied body-facing angle and level shoulders.
+Follow <Video 1> for hip, knee and ankle motion while preserving the supplied character artwork.
+Animate the legs and a slight coat-tail follow-through only. Both upper arms, elbows, forearms and hands remain in their supplied relaxed positions relative to the torso, with both hands always visible. No arm swing, hands behind back, gestures, weapons or effects. The game replaces the forearms with independent equipment and action layers.
+Preserve the exact supplied facing: south. A back view remains a back view; never reveal a face or goggles on a rear-facing head. No turning or camera movement. Full figure centered, fixed 768-square framing, stable size, hair and boots wholly visible, boots grounded at 95 percent from top. Match first and final gait phase for a loop. Root does not translate. Flat uniform dark blue-gray backdrop, no shadows, scenery, particles, blur or text.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

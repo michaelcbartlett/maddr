@@ -1,0 +1,50 @@
+{
+  "name": "south",
+  "folder": "south",
+  "source_sha256": "748aef2c5873ed04b51daead54337c044afba4252fd7e734b60d0391709aa202",
+  "transform": {
+    "source_bounds": [
+      303,
+      61,
+      936,
+      1205
+    ],
+    "scale": 0.5944055944055944,
+    "origin": [
+      205,
+      50
+    ]
+  },
+  "grip_hand": [
+    281.0624145785877,
+    427.37630979498863
+  ],
+  "proxy_box": [
+    262,
+    331,
+    313,
+    468
+  ],
+  "weapon_socket_offset": [
+    0,
+    0
+  ],
+  "grip_depth": 0.1,
+  "gun_scale": 0.62,
+  "lenses": [
+    [
+      356,
+      228,
+      25,
+      22
+    ],
+    [
+      442,
+      222,
+      27,
+      23
+    ]
+  ],
+  "reviewed": true,
+  "lenses_reviewed": true
+}

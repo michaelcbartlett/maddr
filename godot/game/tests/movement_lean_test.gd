@@ -19,7 +19,7 @@ func _run() -> void:
 	scene.set_process(false);scene._show("play");var a=scene.arena;a.set_process(false);var view=a.villain
 	view.prepare_for_play()
 	for i in 31:_pose(view,i/60.,Vector2(210,0))
-	_check(view.movement_lean>deg_to_rad(3.8) and view.movement_lean<=view.WALK_LEAN,"walking uses the stronger four-degree lean")
+	_check(view.movement_lean>deg_to_rad(7.6) and view.movement_lean<=view.WALK_LEAN,"walking uses the doubled eight-degree lean")
 	_check(view.rig.to_global(Vector2(0,-50)).x>view.ground_global().x+3.,"the upper body moves into the lean")
 	var held: float=view.movement_lean
 	for i in 8:_pose(view,.5,Vector2(210,0))

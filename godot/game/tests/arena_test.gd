@@ -25,7 +25,7 @@ func _run() -> void:
 	_check(Levels.AW == 1600 and Levels.AH == 1100 and arena.cam.limit_right == 1600 and arena.cam.limit_bottom == 1100, "one Brotato-sized 1600x1100 arena")
 	_check(Vector2(arena.P.x, arena.P.y) == Levels.SPAWN, "the villain starts in the middle")
 	_check(arena.wave_t == 30.0, "wave 1 lasts 30 s")
-	_check(arena.level == "street" and arena.banner_txt.contains("CITY STREETS") and arena.siren_t > 0, "wave 1 is the street theme with a siren intro")
+	_check(arena.level == "street" and arena.banner_txt.contains(arena.arena_level.theme.name) and arena.siren_t > 0, "wave 1 uses its street district name and siren intro")
 	_check(run.D.maxHp == 30 and arena.P.hp == 30, "starting health is 30")
 	if capture: await _shot("arena-wave1")
 	# ---- difficulty multipliers ----

@@ -1,0 +1,57 @@
+{
+  "fps": 15,
+  "source_sha256": "a999daff5f870a779eb1d4fa581e08488e91f2aa02002ae40deb105a4b2fd228",
+  "frames": [
+    {
+      "grip": [
+        290.0576131687243,
+        434.1895747599451
+      ],
+      "source_frame": 26,
+      "angle_radians": 0.9773843811168246,
+      "socket_offset": [
+        18.133333333333333,
+        -12.088888888888889
+      ],
+      "body": "turn-to-south/000-body.png",
+      "normal": "turn-to-south/000-normal.png",
+      "hand": "turn-to-south/000-hand.png",
+      "lenses": "turn-to-south/000-lenses.png",
+      "lens_normals": "turn-to-south/000-lens_normals.png"
+    },
+    {
+      "grip": [
+        288.1645259938838,
+        432.8107033639144
+      ],
+      "source_frame": 28,
+      "angle_radians": 1.1868238913561442,
+      "socket_offset": [
+        11.733333333333334,
+        -7.822222222222223
+      ],
+      "body": "turn-to-south/001-body.png",
+      "normal": "turn-to-south/001-normal.png",
+      "hand": "turn-to-south/001-hand.png",
+      "lenses": "turn-to-south/001-lenses.png",
+      "lens_normals": "turn-to-south/001-lens_normals.png"
+    },
+    {
+      "grip": [
+        286.0388349514563,
+        431.3412994772218
+      ],
+      "source_frame": 30,
+      "angle_radians": 1.3962634015954636,
+      "socket_offset": [
+        5.333333333333333,
+        -3.5555555555555554
+      ],
+      "body": "turn-to-south/002-body.png",
+      "normal": "turn-to-south/002-normal.png",
+      "hand": "turn-to-south/002-hand.png",
+      "lenses": "turn-to-south/002-lenses.png",
+      "lens_normals": "turn-to-south/002-lens_normals.png"
+    }
+  ]
+}

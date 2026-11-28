@@ -1,0 +1,8 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\205-k9-start-stop\\111156_00001_audio.mp4",
+  "source_sha256": "46be1fdddcf009fd56d07d72132ffe3cc12f44b65a1b38361982ffcb3321d69e",
+  "frames": 124,
+  "fps": 24,
+  "method": "AI-cleaned blank badge composited with tracked position/scale/rotation and local shading; original video retained",
+  "unpatched_frames": []
+}

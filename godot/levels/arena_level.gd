@@ -42,6 +42,8 @@ const FLOOR_SHADER = preload("res://levels/floor.gdshader")
 const TrainLevel = preload("res://levels/train_level.gd")
 const RainyStreet = preload("res://levels/rainy_street.gd")
 const ParkedVehicle = preload("res://levels/parked_vehicle.gd")
+const CityDistricts = preload("res://levels/city_districts.gd")
+const BankHall=preload("res://levels/bank_hall.gd")
 
 var theme_id := "street"
 var theme: Dictionary = THEMES.street
@@ -69,9 +71,10 @@ func _ready() -> void:
 static func theme_for_wave(wave: int, order: Array = ORDER) -> String:
 	return order[(maxi(1,wave)-1) % order.size()]
 
-func build(id: String) -> void:
-	theme_id = id if THEMES.has(id) else "street"; theme = THEMES[theme_id]
+func build(id: String, wave := 1) -> void:
+	theme_id = id if THEMES.has(id) else "street"; theme = THEMES[theme_id].duplicate()
 	if _floor_sprite == null: _ready()
+	for tile in _floor_tiles:tile.scale=Vector2.ONE
 	for tile in _floor_tiles:
 		if tile.material == null:
 			var material := ShaderMaterial.new(); material.shader = FLOOR_SHADER; tile.material = material
@@ -101,7 +104,7 @@ func build(id: String) -> void:
 		_update_floor_material(); queue_redraw()
 		return
 	var prop_size: Vector2 = PROP_SIZE[theme.prop]
-	var rng := RandomNumberGenerator.new(); rng.seed = hash(theme_id)
+	var rng := RandomNumberGenerator.new(); rng.seed = hash(theme_id)+wave*37
 	for i in SOLID_SLOTS.size():
 		var c: Vector2 = SOLID_SLOTS[i]
 		var s := prop_size
@@ -113,17 +116,21 @@ func build(id: String) -> void:
 		var durability: Dictionary = PROP_DAMAGE[p.kind]
 		p.merge({"hp":durability.hp, "max_hp":durability.hp, "material":durability.material, "flammable":durability.flammable,
 			"broken":false, "marks":[], "burn_t":0.0, "burn_dps":0.0, "fuse":-1.0, "char":0.0, "flash":0.0, "wreck_t":0.0})
-		walls.append({"rect": rect, "open": false, "prop_index": i})
+		var wall: Dictionary={"rect":rect,"open":false,"prop_index":i}
+		if p.kind=="car":wall.shot_rect=Rect2(rect.position-Vector2(0,p.h),rect.size+Vector2(0,p.h))
+		walls.append(wall)
 		_spawn_prop(p)
 	for p in (ROAD_LAMP_SLOTS if theme_id == "street" else LAMP_SLOTS):
 		lamps.append(p)
 		if theme.floor in ["street", "planks"]: _spawn_streetlight(p)
+	if theme_id=="street":CityDistricts.dress(self,wave,false)
 	navigation.configure(walls, size)
 	_update_floor_material()
 	queue_redraw()
 
 func build_blank() -> void:
 	if _floor_sprite == null: _ready()
+	for tile in _floor_tiles:tile.scale=Vector2.ONE
 	theme_id = "blank"
 	theme = {"name":"CHARACTER STUDIO","ambient":Color(0.82,0.82,0.82),
 		"wall":Color("#303944"),"trim":Color("#39434f"),"lamp":Color.WHITE,"floor":"blank","prop":""}
@@ -147,8 +154,24 @@ func build_blank() -> void:
 	_spawn_streetlight(post,STUDIO_LAMP_SCALE)
 	navigation.configure(walls,size); queue_redraw()
 
-func build_rainy_street() -> void:
+func build_bank_hall() -> void:
+	if _floor_sprite==null:_ready()
+	theme_id="bank_hall";theme={"name":"NORTHSTAR BANK","ambient":Color(0.88,0.87,0.83),"wall":Color("#67472c"),"trim":Color("#c2a66b"),"lamp":Color("#ffe8bb"),"floor":"marble","prop":""}
+	size=BankHall.SIZE;spawn=BankHall.SPAWN;walls.clear();props.clear();lamps.clear();decor.clear()
+	for node in prop_nodes:node.queue_free()
+	prop_nodes.clear()
+	for tile in _floor_tiles:tile.visible=tile==_floor_sprite
+	var image:=Image.create(1,1,false,Image.FORMAT_RGBA8);image.fill(Color.WHITE)
+	_floor_sprite.texture=ImageTexture.create_from_image(image);_floor_sprite.position=Vector2.ZERO;_floor_sprite.scale=size
+	var material:=ShaderMaterial.new();material.shader=preload("res://levels/bank_floor.gdshader")
+	material.set_shader_parameter("world_size",size);material.set_shader_parameter("rose_center",BankHall.ROSE)
+	material.set_shader_parameter("ceiling_lamps",PackedVector2Array(BankHall.LAMPS));material.set_shader_parameter("ceiling_lamp_count",0);_floor_sprite.material=material
+	water_texture=null
+	BankHall.furnish(self);navigation.configure(walls,size);queue_redraw()
+
+func build_rainy_street(mission := false, wave := 1) -> void:
 	if _floor_sprite == null: _ready()
+	for tile in _floor_tiles:tile.scale=Vector2.ONE
 	theme_id = "rainy_street"
 	theme = {"name":"RAINY STREETS","ambient":STUDIO_TIMES[0],"wall":Color("#303944"),
 		"trim":Color("#a39a71"),"lamp":Color("#ffd9a0"),"floor":"street","prop":""}
@@ -171,22 +194,49 @@ func build_rainy_street() -> void:
 		tile.texture = textures[i]; tile.position = Vector2(i*FLOOR_TILE_WIDTH,0)
 		var material := ShaderMaterial.new(); material.shader = FLOOR_SHADER; tile.material = material
 	lamps = RainyStreet.lamp_positions()
+	if wave==5 and not mission:lamps=lamps.filter(func(at):return not Rect2(1100,0,1000,780).has_point(at))
+	if mission:
+		lamps.clear()
+		for x in range(200,3200,520):
+			lamps.append(Vector2(x,1005))
+			lamps.append(Vector2(x+110,1328))
 	for post in lamps:
 		_spawn_streetlight(post,STUDIO_LAMP_SCALE)
 	if parking_seed<0: parking_seed=randi()
-	for parking in RainyStreet.parking_layout(parking_seed):
+	var parking_slots: Array = RainyStreet.parking_layout(parking_seed+wave*37)
+	if mission:
+		spawn = Vector2(95,1100)
+		walls.append({"rect":Rect2(0,0,size.x,991), "open":false})
+		walls.append({"rect":Rect2(0,1300,size.x,size.y-1300), "open":false})
+		parking_slots.clear()
+		# Diner turnout, delivery chicane, split crossing, alley throat, final cordon.
+		var formations := [
+			["police-sedan","left",480,1042],
+			["cargo-van","left",826,1034], ["police-sedan","front_left",1152,1247],
+			["police-sedan","right",1595,1146],
+			["compact-hatchback","left",2180,1255], ["police-sedan","right",2180,1037],
+			["police-sedan","front_right",2724,1043], ["police-sedan","rear_left",3048,1256]
+		]
+		for slot in formations:
+			var body := ParkedVehicle.footprint(slot[0],slot[1])
+			var center := Vector2(slot[2],slot[3])
+			parking_slots.append({"vehicle_id":slot[0], "view":slot[1], "rect":Rect2(center-body/2,body), "siren_phase":parking_slots.size()*0.21})
+	for parking in parking_slots:
 		var data: Dictionary=parking.duplicate(true)
 		data.merge({"kind":"car","color":Color.WHITE,"police":data.vehicle_id=="police-sedan","h":ParkedVehicle.BODY_HEIGHT,
 			"hp":160.0,"max_hp":160.0,"material":"metal","flammable":true,"broken":false,
 			"marks":[],"burn_t":0.0,"burn_dps":0.0,"fuse":-1.0,"char":0.0,"flash":0.0,"wreck_t":0.0})
-		walls.append({"rect":data.rect,"open":false,"prop_index":props.size()}); props.append(data)
+		walls.append({"rect":data.rect,"shot_rect":Rect2(data.rect.position-Vector2(0,data.h),data.rect.size+Vector2(0,data.h)),"open":false,"prop_index":props.size()}); props.append(data)
 		var vehicle:=ParkedVehicle.new(); vehicle.setup(data)
 		(prop_parent if prop_parent!=null else self).add_child(vehicle); prop_nodes.append(vehicle)
+	if wave==5 and not mission:BankHall.facade(self);spawn=Vector2(1600,1000)
+	CityDistricts.dress(self,wave,true,mission)
 	navigation.configure(walls,size); _update_floor_material(); queue_redraw()
 
 const STUDIO_LAMP_SCALE := 1.9   # in proportion to the 128px scientist
-const STUDIO_LAMP_BULB := Vector2(18,-63)*STUDIO_LAMP_SCALE
-const STUDIO_TIMES := [Color(0.45,0.49,0.61),Color(0.56,0.52,0.56),Color(0.82,0.82,0.82)]   # night, dusk, day
+const StreetlightArt=preload("res://levels/streetlight_art.gd")
+const STUDIO_LAMP_BULB := StreetlightArt.BULB_OFFSET*STUDIO_LAMP_SCALE
+const STUDIO_TIMES := [Color(0.58,0.63,0.76),Color(0.69,0.60,0.65),Color(0.88,0.87,0.84)]   # blue night, warm dusk, daylight
 
 func shatter_case(p: Dictionary) -> void:
 	break_prop(p)
@@ -205,9 +255,8 @@ func _spawn_prop(p: Dictionary) -> void:
 func _spawn_streetlight(post: Vector2, size_scale := 1.0) -> void:
 	_spawn_prop({"rect":Rect2(post-Vector2.ONE,Vector2(2,2)),"kind":"lamp_post","color":Color("#2a3038"),"h":64.0})
 	var node: Node2D=prop_nodes[-1]; node.position=post; node.scale=Vector2.ONE*size_scale
-	# Match the drawn metal foot (-5,-6 .. 5,0), rather than blocking the
-	# elevated bulb, arm or the whole visible height of the pole.
-	walls.append({"rect":Rect2(post+Vector2(-5,-6)*size_scale,Vector2(10,6)*size_scale),
+	# Match the replacement sprite's small metal foot, independently of its tall pole and fixture.
+	walls.append({"rect":Rect2(post+StreetlightArt.FOOTPRINT.position*size_scale,StreetlightArt.FOOTPRINT.size*size_scale),
 		"open":false,"kind":"lamp_post"})
 
 ## Floor shader: per-theme animation, bump from the albedo, prop shadows and wall occlusion.
@@ -244,7 +293,7 @@ func _prop_color(rng: RandomNumberGenerator) -> Color:
 ## Beam and bolt reflections use the actual visual endpoints, never gameplay hits.
 ## Updating shader uniforms cannot emit a shot or repeat its damage.
 func update_wet_reflections(beams: Array, projectiles: Array, clock: float, emitters: Array=[]) -> void:
-	if theme.floor != "street": return
+	if theme.floor not in ["street","marble"]: return
 	var rays: Array[Vector4] = []; var colors := PackedVector4Array()
 	for beam in beams:
 		if rays.size()>=16: break

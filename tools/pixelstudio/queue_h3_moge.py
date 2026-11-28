@@ -65,6 +65,13 @@ def prepare(pack, batch, state, shots=None, stride=1, allow_partial=False, allow
     for row in rows:
         if row['id'] not in sources: continue
         source=sources[row['id']]; before=source.stat(); frames=[]; clipped=[]
+        selected=None
+        selection_review=review['clips'].get(row['id'],{})
+        if isinstance(selection_review,dict) and 'selected_frames' in selection_review:
+            values=selection_review['selected_frames']
+            if not isinstance(values,list) or not values or any(type(v)!=int or v<0 for v in values):raise queue.BatchError('Invalid reviewed source-frame selection for '+row['id'])
+            if selection_review.get('source_sha256')!=hashlib.sha256(source.read_bytes()).hexdigest():raise queue.BatchError('Frame selection belongs to a different source: '+row['id'])
+            selected=set(values)
         with av.open(str(source)) as video:
             stream=video.streams.video[0]
             if abs(float(stream.average_rate or 0)-row['fps']) > .01:
@@ -73,6 +80,7 @@ def prepare(pack, batch, state, shots=None, stride=1, allow_partial=False, allow
             for i,decoded in enumerate(video.decode(video=0)):
                 count=i+1
                 if i % stride: continue
+                if selected is not None and i not in selected:continue
                 frame=decoded.to_image().convert('RGB')
                 if cut_edges(frame): clipped.append(i)
                 # Same key contract as moge_normals.estimate; never key by filename or pose number.
@@ -88,6 +96,7 @@ def prepare(pack, batch, state, shots=None, stride=1, allow_partial=False, allow
                                'api':api,'workflow':{},'assets':{'frame':{
                                    'source':str(path),'server_path':server}}}
         after=source.stat()
+        if selected is not None and max(selected)>=count:raise queue.BatchError('Reviewed frame selection exceeds video length: '+row['id'])
         if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):
             raise queue.BatchError(f'{source}: still being written; retry after generation finishes')
         expected=round(row['seconds']*row['fps'])

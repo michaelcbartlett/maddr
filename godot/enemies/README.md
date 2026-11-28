@@ -1,5 +1,26 @@
 # Enemy, NPC and boss art
 
+Current roster import: female base cops use `art/enemies/cop_female` while keeping `type=cop`
+and all base-cop stats/AI. Dogs use `art/enemies/dog`, with wave-2 introduction enabled.
+`tools/pixelstudio/import_ready_roster.py` stages reviewed core clips, verifies exact source
+hashes and per-frame cached MoGe keys, preserves identical albedo/normal alpha, and backs up
+previous files before installation. No network generation or guessed normals are used.
+Optional dog pounce/final hurt and female start/stop footage remain pending and are excluded.
+The active dog hurt uses accepted stagger footage; bite remains the contact attack.
+The current male cop is retained, with a style replacement deferred to a later art pass.
+
+The arena also uses reviewed MoGe art for both brute variants, the pursuer drone,
+undercover officers, FBI agents, police captains, Ironclad, Surge and the witch.
+`game/arena_roster.gd` owns introduction waves and boss selection;
+`game/expanded_enemy_ai.gd` owns the new regular-enemy roles, and
+`game/witch_boss.gd` owns poison clouds, magic volleys and tracking beams.
+`tools/pixelstudio/import_expanded_roster.py` installs their reviewed source frames.
+Both paramedics' reviewed MoGe sets are installed and their healing AI is active from
+wave 7. Both additional knockback deaths are reviewed and installed with exact-frame MoGe.
+Dedicated radiation melts are installed for all currently active organic replacements.
+All 15 clean knockback deaths are installed with exact-frame MoGe, adding `death_launch`
+without replacing other states. The corpse renderer separates recoil, airborne hold and landing.
+
 For roster roles, progression and behavior references during the rebuild, see the
 [Brotato enemy reference notes](../REFERENCE_NOTES.md#enemy-roster-reference-2026-11-23).
 

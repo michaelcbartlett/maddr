@@ -56,7 +56,7 @@ func _run() -> void:
 	var scene = load(MAIN).instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)
 	run.unlocks.reset()
-	scene._enter_lab(); await process_frame
+	scene._enter_lab();scene.lab_s.weapon_bench.emit(); await process_frame
 	_check(run.build.ammo == 0 and run.build.frame == 0 and run.ammo_id() == "laser" and run.FRAMES[run.build.frame].id == "pistol", "every run starts with a Laser Ray Pistol")
 	var locked := _locked_cards(scene.design_s)
 	_check(locked == start_rules, "design screen shows every locked starting part (%d)" % locked)
@@ -76,7 +76,7 @@ func _run() -> void:
 	_check(run.unlocks.is_unlocked("ammo", "bullet"), "starting wave 4 unlocks Bullets")
 	scene._game_over(false)
 	_check(scene.over_text.text.contains("Bullets") and scene.over_text.text.contains("Blunderbuss"), "game over lists new unlocks")
-	scene._enter_lab(); await process_frame
+	scene._enter_lab();scene.lab_s.weapon_bench.emit(); await process_frame
 	_check(run.ammo_id() == "laser" and run.build.frame == 0, "unlocks don't change the default start")
 	_check(_locked_cards(scene.design_s) == start_rules - 2, "two fewer locked parts after unlocking two")
 	_check(run.unlocks.is_unlocked("item", "lens") and run.item_available(run.ITEM.lens), "reaching wave 5 puts the Focusing Lens in the shop pool")

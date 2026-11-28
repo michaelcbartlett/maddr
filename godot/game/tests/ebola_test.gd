@@ -1,6 +1,6 @@
 extends SceneTree
 ## The actual corpse owns the infection: no invisible area can outlive its body.
-const Corpse = preload("res://enemies/enemy_corpse.gd")
+var Corpse
 var scene
 var a
 var run
@@ -34,6 +34,7 @@ func _kill(enemy, proc := true):
 	return bodies[-1] if not bodies.is_empty() else null
 
 func _run() -> void:
+	Corpse=load("res://enemies/enemy_corpse.gd")
 	run = root.get_node("Run")
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)
@@ -52,7 +53,7 @@ func _run() -> void:
 	_check(infected.ebola_dps == 8.0, "additional copies strengthen the infection")
 	await _start()
 	var body = await _kill(_enemy())
-	_check(body != null and body.mode == "ebola" and body.infection_dps == 4.0, "a lethal coated hit leaves an infectious visible body")
+	_check(body != null and body.mode == "" and body.infection_dps == 4.0, "a lethal coated impact keeps a normal death and an infectious visible body")
 	var touch = _enemy("cop",body.position+Vector2(8,0))
 	var far = _enemy("cop",body.position+Vector2(110,0))
 	body.spread_infection()

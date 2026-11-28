@@ -1,0 +1,15 @@
+{
+  "role": "pursuer",
+  "first_wave": 11,
+  "speed": "increases with each second alive, up to a finite cap; never accelerates from frame playback alone",
+  "presentation": "rotor speed, forward tilt and red lens indicate the buildup",
+  "ready": false,
+  "note": "New drone art/behavior remain out of the current roster until generated clips, normals and import are approved.",
+  "damage_taken": {
+    "poison": 0,
+    "radiation": 0,
+    "fire": 1,
+    "lightning": 2
+  },
+  "death_policy": "Mechanical wreck or fire death; no poison collapse or radiation melt."
+}

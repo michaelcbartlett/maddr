@@ -24,9 +24,9 @@ func _hits(e, offset: float, r: float) -> bool:
 	for i in 30: a._update_projs(1.0/60.0)
 	return e.hp < 900.0
 func _run() -> void:
-	run = root.get_node("Run"); run.new_run()
+	run = root.get_node("Run"); run.save_slots=preload("res://game/save_slots.gd").new(true); run.new_run()
 	var scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
-	scene.set_process(false); a = scene.arena; a.set_process(false); a.state = "play"; a.P.x = 300.0; a.P.y = 550.0
+	scene.set_process(false); a = scene.arena; a.set_process(false); a._studio_allow=true; a.state = "play"; a.P.x = 300.0; a.P.y = 550.0
 	_build([]); run.wave = 1
 	# the model agrees with real shots
 	for copies in 3:
@@ -55,11 +55,14 @@ func _run() -> void:
 			var e = _foe("cop"); var r: float = run.shot_radius("laser"); var bits: float = Aim.bits(e,r,REACH); var target: float = 2.0*Aim.half_width(e,r,PI/2.0)
 			if copies == 0: base = r
 			else:
-				_check(is_equal_approx(r,base*(1.0+copies)),"%s: every flare widens the shot" % run.FRAMES[frame].id)
+				_check(is_equal_approx(r,base*(1.0+2.0*copies)),"%s: every flare adds twice the base shot width" % run.FRAMES[frame].id)
 				_check(target>last*1.1,"%s: flare %d widens a cop by over 10%%" % [run.FRAMES[frame].id,copies])
 				_check(bits<last_bits,"%s: flare %d makes aiming easier" % [run.FRAMES[frame].id,copies])
 			print("  %-12s %4d   %6.1f  %8.1f   %5.2f" % [run.FRAMES[frame].id,copies,r,target,bits])
 			last = target; last_bits = bits
+	_build([]);var starter_radius: float=run.shot_radius("laser")
+	_build(["singular"])
+	_check(is_equal_approx(run.shot_radius("laser"),starter_radius*4.0),"Pocket Singularity grants +300% shot width")
 	_build(["flare","flare","flare"])
 	a.enemies.clear(); a.walls = [{"rect":Rect2(1000,562,60,60),"open":false}]
 	a.projs = [{"type":"bolt","x":900.0,"y":550.0,"vx":900.0,"vy":0.0,"r":run.shot_radius("laser"),"dmg":5.0,"mul":1.0,"pierce":0,"life":0.5,"hit":{},"spin":0.0,"bounces":0,"trail":PackedVector2Array(),"color":Color.RED,"source":-1,"shot":0}]

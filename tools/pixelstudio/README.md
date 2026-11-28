@@ -1,5 +1,132 @@
 # PixelStudio Godot character bridge
 
+## Unified negative-space rebuild
+
+### Perspective street prototype
+
+**Art-direction correction:** the geometry-arm experiment below was rejected.
+Keep the perspective movement/collision work, but replace visible limbs with illustrated
+H3 output from stick-figure motion videos and exact reviewed MoGe normals. The approved
+scene remains the static lighting lab. `Open Blaster Ink Study.bat` separately compares
+the illustrated reference against the 3D blaster's dedicated cel/ink material; it does
+not display procedural character hands or imply that grip art has been integrated.
+
+`build_noir_guided_arms.py` prepares the near-hand holding/micro-motion study and the
+far-hand palm push, with colored shoulder/elbow/wrist videos and the established green
+grip proxy. Review the holding study before extracting grip coordinates and commissioning
+recoil from its accepted ready pose. Never substitute runtime cylinders for visible limbs.
+The full-body palm test (951) was rejected for a green mechanical forearm and sparks;
+its review is recorded in `guided-arms/review.json` and it must not enter MoGe/import.
+`build_noir_isolated_arms.py` corrects that experiment with actual isolated sleeve/hand
+references and arm-only joint videos. It reuses `arm_pose(elbow)` from the established
+guide tooling at reduced range, and preserves the four user-supplied legacy videos
+with hashes for elbow/shoulder/behind-head reference. New arm tests default to **12
+steps**, separate from 24 source fps and 12 delivery fps. Previously submitted batches
+are not silently rewritten or restarted when the default changes.
+`build_noir_walks.py` now supplies a motion video for every locomotion shot. Existing
+prompt-only pilot outputs are separate experiments, not approval of the new guided pack.
+The generated `locomotion/coverage.json` and `coverage.csv` enumerate 32 initial cases
+(8 waist facings x 4 relative movement gaits) using 20 original clips and mirrored reuse.
+Diagonal travel is explicitly not yet covered. Equipment combinations do not multiply
+that locomotion matrix: grip, recoil, weapon parts and body additions are separate layers.
+
+**Open Noir Street Playtest.bat** launches `godot/noir_street_playtest.tscn`.
+It uses a perspective Camera3D and upright sprite planes. Movement, projectiles and
+dash collisions are in world XZ; distant figures become smaller through projection.
+Left stick moves, right stick independently faces/aims, RT fires, B dashes, LT pushes.
+Keyboard: WASD/mouse, left click fire, Shift dash, right click push. Keys 1–4 change
+lighting. F1–F3 swap prototype barrel/capacitor/side parts; F4 toggles a body kit.
+
+Five authored standing views plus three mirrors supply eight facings, with normal X
+inverted on mirrored maps. `build_noir_directions.py` aligns their foot origins and
+builds exact MoGe maps; `noir_normal_filter.py` smooths within connected ink regions,
+renormalizes vectors and preserves the raw cache. Goggles use pose-specific masks;
+rear views have no lens pixels. Forearm cutouts, 3D hands and component meshes are
+prototype art needing refinement, not the completed upgrade catalogue.
+
+The scene is playable with **standing poses**. It does not pretend that the generated
+locomotion has been reviewed or installed. `build_noir_walks.py` prepares 20 walk,
+backpedal and strafe clips across five original views; mirrored views reuse these.
+Wrist aiming, recoil and the independent off-arm push are procedural. After review,
+clips need exact-frame MoGe, the same smoothing derivative, per-frame masks/sockets
+and import before replacing standing poses. The original lighting lab remains separate.
+
+Validation: `godot/game/tests/noir_street_test.gd` checks eight-way quantization,
+normal availability, perspective scaling, independent movement/facing, the firing
+plane, dash distance/cooldown, and directional force push. `noir_material_test.gd`
+checks front/side/rear lens response. `test_noir_normals.py` checks noise reduction,
+ink-edge preservation and unit-length normals.
+The primary hand is parented to the gun's explicit `GRIP_POINT`: palm, fingers and
+thumb surround the handle. Forearms connect from authored pose-specific cuff anchors
+in `directions.json` to that grip. Mirrored views swap anatomical arm anchors. The
+test checks grip continuity and muzzle height in all eight facings; changing gun
+parts preserves the hand node and its attachment.
+
+### Static interactive lighting study
+
+Open **Open Noir Lighting Lab.bat** at the repo root. This launches the independent
+`godot/noir_light_lab.tscn` scene at the project's 1920x1080 window size. It uses one
+still scientist, newly generated grayscale street scenery, and exact-source MoGe
+normals for both. The gameplay scene and animation queue are separate.
+
+Keys **1/2/3/4** select streetlight/red/green/white. **Space** pauses/resumes orbit;
+**M** switches between orbit and mouse-controlled lighting; **Esc** closes the lab.
+The panel also has an ink-shadow toggle and light-strength slider. The scientist's
+body uses diffuse normal lighting; opaque goggles have their own authored mask and
+curved lens normals for highlights. Those lens maps are valid only for this static pose.
+Lens highlights use a projected head-facing gate: rear lights are blocked at the
+lenses, grazing lights are reduced, and body lighting remains independent. A mirrored
+or differently oriented head must supply the corresponding `lens_facing` vector.
+
+The user-approved visual target is this static scene's character size and 1920x1080
+presentation, with hard near-black shadows. The next proposed layout is a street with
+lateral and depth movement (toward camera and back toward buildings), using front and
+rear character views. That lane movement is not implemented by the lighting study.
+
+Rebuild with `python tools/pixelstudio/build_noir_light_lab.py --scenery PATH --normals doctor scenery`.
+It appends MoGe work and records prompt IDs before submission; reruns collect existing
+work rather than guessing normals. Generated assets and normal provenance are in
+`godot/art/noir-light-lab`. Capture a preset with:
+`Godot --path godot res://noir_light_lab.tscn -- --light green --angle -0.9 --capture ABSOLUTE_PATH.png`.
+
+The canonical scene style is `export/comfyui/noir-pipeline/references/style-master.png`.
+The separate scientist identity reference defines his compact proportions. Body albedo
+is strictly grayscale: pale-gray skin, brighter hair/coat, black goggles and shirt.
+Keep arms and equipment modular. No baked muzzle flashes, lens highlights or rim light.
+
+`python tools/pixelstudio/noir_pipeline.py inventory` writes the rebuild inventory
+without touching legacy packs or review state. `prepare scientist --reference PATH`
+creates three H3 pilot clips, framed at 768 square, 24 source fps, 16 inference steps
+when queued. `queue scientist --check` checks the local server; `--submit` uses the
+existing deduplicating queue ledger. The default is a dry run. Reference hashes prevent
+silently replacing a prepared pack with a new design.
+
+Review the pilot before enabling more characters. Select delivery frames at 12 fps
+before calling `queue_h3_moge.py` (24 fps sources can use `--stride 2`). Use its
+source-hash-bound framing review for any edits. Normals must correspond to the exact
+chosen frames, not an older animation. Final output is a 256-square canvas with one
+fixed whole-clip scale and foot origin; effects remain render-frame animated.
+
+The pipeline now wraps that handoff: `moge scientist --review review.json --submit`
+queues only approved, SHA-bound selections; `--collect` retrieves finished normals.
+The review schema has a `clips` list with `id`, `status: "approved"`, `source`,
+`source_sha256`, `selected_frames` and `reason`. Selected frames must be consecutive
+alternate source frames for 12 fps playback. Then `export scientist --review review.json`
+stages 256px albedo/normal atlases in `.local/noir-staged/scientist`. Missing or mismatched
+normals block export. It does not install unreviewed anatomy or guess equipment anchors.
+
+The live `fx/noir_grade.gdshader` is a transition grade, not a replacement for authored
+silhouettes. `--original-art` disables it for comparison. It affects world/effects below
+the HUD, preserves strong signal colors, and leaves menus/HUD on their own canvas.
+The separate `character/noir_material.gdshader` implements diffuse body lighting and
+strong lens highlights. It requires a registered **lens mask per animation frame**;
+black clothing must never be used as a lens detector. This material is staged until
+the matching albedo, MoGe normal, mask atlas and equipment anchors are ready.
+
+The inventory covers characters, street surfaces/buildings/props, bank rooms and
+the gothic lab. It is not a claim that these replacements have been generated or
+installed. Review and import complete sets without deleting the original source art.
+
 ## Quadruped H3 references
 
 The police attack-dog batch and reusable organic/mechanical motion guides are in

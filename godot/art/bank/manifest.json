@@ -1,0 +1,110 @@
+{
+  "teller": {
+    "source_cell": [
+      0,
+      0
+    ],
+    "source_bounds": [
+      16,
+      81,
+      496,
+      463
+    ],
+    "size": [
+      224,
+      178
+    ]
+  },
+  "couch": {
+    "source_cell": [
+      1,
+      0
+    ],
+    "source_bounds": [
+      16,
+      160,
+      496,
+      404
+    ],
+    "size": [
+      210,
+      107
+    ]
+  },
+  "coffee_table": {
+    "source_cell": [
+      2,
+      0
+    ],
+    "source_bounds": [
+      57,
+      193,
+      456,
+      404
+    ],
+    "size": [
+      144,
+      76
+    ]
+  },
+  "water_cooler": {
+    "source_cell": [
+      0,
+      1
+    ],
+    "source_bounds": [
+      178,
+      34,
+      335,
+      475
+    ],
+    "size": [
+      54,
+      152
+    ]
+  },
+  "oak_panel": {
+    "source_cell": [
+      1,
+      1
+    ],
+    "source_bounds": [
+      16,
+      76,
+      496,
+      435
+    ],
+    "size": [
+      180,
+      135
+    ]
+  },
+  "column": {
+    "source_cell": [
+      2,
+      1
+    ],
+    "source_bounds": [
+      176,
+      11,
+      337,
+      499
+    ],
+    "size": [
+      66,
+      200
+    ]
+  },
+  "facade": {
+    "size": [
+      1000,
+      423
+    ]
+  },
+  "vault": {
+    "size": [
+      540,
+      217
+    ]
+  }
+}

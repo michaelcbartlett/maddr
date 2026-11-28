@@ -1,0 +1,30 @@
+{
+  "working_name": "Witch Scientist",
+  "role": "Competing evil woman scientist / magic-user witch boss",
+  "signature_status": "poison",
+  "reference": "references/source.png",
+  "confirmed": [
+    "Rival evil scientist and witch",
+    "Poison is her offensive status",
+    "Thrown bottles create noxious poison clouds",
+    "Magic blasts",
+    "Keeps her distance",
+    "Purple hand beams slowly track the player, encouraging clockwise or counterclockwise circling"
+  ],
+  "proposed_attacks": [],
+  "presentation": "Purple, gold and white scientist-witch design; green toxic effects. Preserve supplied reference. Body clips and external potion/cloud effects should be separate.",
+  "ready": false,
+  "next": "Review generated clips, MoGe accepted frames, import and implement ranged boss controller; wave assignment remains unspecified.",
+  "animation_count": 21,
+  "steps": 16,
+  "arrival": "Burst of purple smoke, then reveal her body as it clears.",
+  "beam_plan": {
+    "status": "planned; body channel clip queued separately",
+    "windup_seconds": 0.75,
+    "channel_seconds": 2.5,
+    "max_tracking_radians_per_second": 0.65,
+    "counter": "Keep running around her in either direction to outrun the beam turning rate; she stays planted while channeling.",
+    "geometry": "Beam originates at empty casting palm, ends at first solid wall, finite range; no instantaneous snapping to target.",
+    "damage": "Use a damage cadence, not damage every rendered frame."
+  }
+}

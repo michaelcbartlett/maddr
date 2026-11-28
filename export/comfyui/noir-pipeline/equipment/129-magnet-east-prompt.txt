@@ -1,0 +1,18 @@
+subject_definitions:
+<Subject 1> is the exact Scientist in <Picture 1>. <Picture 2> is an empty swatch, not a prop.
+
+summary:
+[reference generation] Scrap Magnet fitted to the Scientist, east equipment integration pilot.
+
+retention_analysis:
+<Picture 1>: fully_preserved - the exact face, opaque black goggles, hair, coat, hands, body proportions, pose, framing and grayscale graphic noir illustration. Do not redraw the character or move the joints.
+<Picture 2>: not_preserved - neutral swatch only.
+
+detailed_description:
+Fit exactly one module: Giant magnet on your backpack. Interpret colors as distinct grayscale material values; no baked colored glow or lighting. Broad white planes, large black ink shadows, minimal interior lines. Only the specified module is added. Preserve the existing illustrated organic hands and arms unless the module explicitly replaces one. Fixed east camera, feet planted, identical full-body framing. Hold still for five seconds with no camera motion, firing, gesture or particles. Preserve readable gaps, coat silhouette and grip-hand position. Do not add a weapon or fill hidden fingers with invented geometry. Plain uniform dark blue-gray background. This is an integration reference for subsequent isolated equipment layers, not a whole-character replacement.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is calibration only, excluded from the scene.
+
+summary:
+[reference generation] Backward impact death: airborne recoil pose, limp landing, held corpse.
+
+retention_analysis:
+<Picture 1> (character appearance): fully_preserved - original broad armored female proportions, oversized head, navy riot helmet with gold badge, closed curved transparent visor physically covering the whole face with the original reflections, recognizable face and eyes behind the glass, cheek beauty mark, auburn ponytail and curled face-framing locks, gold drop earrings, bulky navy shoulder armor with gold star patches, blank dark chest plate, gray straps and forearm guards, dark gloves, brown pouches and belt with silver buckle, gray knee pads, heavy brown boots, one straight dark baton in the far/screen-right hand, original chunky pixels and palette.
+<Picture 2> (swatch): not_preserved - never show it.
+Preserve original proportions and all attached equipment throughout. Any department lettering stays a solid blank panel.
+
+detailed_description:
+At 0.3 seconds the chest snaps backward and the attached head tilts back. Arch the torso, lift both attached boots off the invisible floor, bend the knees loosely forward and let both arms trail in a readable limp airborne recoil pose by 0.8 seconds. Hold that complete airborne pose from 0.8 to 2.3 seconds. From 2.4 seconds rotate the whole attached body onto its back/near side, legs and arms going limp, settle in one complete fallen pose by 3.4 seconds, then hold motionless through 5 seconds. Keep every original held object visibly gripped and all headwear, armor, cape and clothing attached. It must read as being blasted backward, with no kneeling or supported sitting stage.
+Pose study only: root stays near canvas center with generous clear margins throughout. The game supplies flight distance, trajectory, landing dust and impact effects. Face the original three-quarter screen-right direction. Fixed camera, view angle and scale, full body visible in every frame, crisp chunky pixel art. Exactly one original subject and its original attached equipment over a flat empty dark blue-gray backdrop. No beam, projectile, flash, smoke, fire, blood, ground plane, duplicate limbs or detached accessories.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

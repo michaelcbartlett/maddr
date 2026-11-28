@@ -41,12 +41,12 @@ func summary(slot: int) -> Dictionary:
 	if slot<1 or slot>COUNT:return {"error":"Invalid game slot."}
 	var data:=_fresh(slot);var used:=false;var legacy:=false
 	if not persist:
-		if _memory.has(slot): data=_memory[slot].duplicate(true);used=true
+		if _memory.has(slot): data=_memory[slot].duplicate(true);used=not data.get("deleted",false)
 	else:
 		if FileAccess.file_exists(slot_path(slot)):
 			var stored:=_object(slot_path(slot))
 			if stored.has("error"):return stored
-			data.merge(stored,true);used=true
+			data.merge(stored,true);used=not data.get("deleted",false)
 		for file in ["unlocks.json","intel.json"]:
 			var path:=slot_path(slot,file)
 			if not FileAccess.file_exists(path) and slot==1 and not FileAccess.file_exists(slot_path(slot)):
@@ -74,9 +74,23 @@ func activate(slot: int) -> bool:
 				if FileAccess.file_exists(source) and not FileAccess.file_exists(target):
 					if DirAccess.copy_absolute(ProjectSettings.globalize_path(source),ProjectSettings.globalize_path(target))!=OK:
 						error="Could not copy the previous save into Game 1.";return false
-	data.erase("used");data.erase("legacy")
+	data.erase("used");data.erase("legacy");data.erase("deleted")
 	if not _write(slot,data):return false
 	active_slot=slot
+	return true
+
+func delete_slot(slot: int) -> bool:
+	error=""
+	if slot<1 or slot>COUNT:error="Invalid game slot.";return false
+	if persist:
+		for name in ["unlocks.json","intel.json","unlocks.json.tmp","intel.json.tmp"]:
+			var path:=slot_path(slot,name)
+			if FileAccess.file_exists(path) and DirAccess.remove_absolute(ProjectSettings.globalize_path(path))!=OK:
+				error="Could not delete this game's progress.";return false
+	# An empty marker prevents Game 1 re-importing the original flat saves.
+	var empty:=_fresh(slot);empty.deleted=true
+	if not _write(slot,empty):return false
+	if active_slot==slot:active_slot=0
 	return true
 
 func _write(slot: int,data: Dictionary) -> bool:
@@ -113,3 +127,36 @@ func note_result(win: bool,died: bool) -> bool:
 	elif died:data.deaths=int(data.deaths)+1
 	data.erase("used");data.erase("legacy")
 	return _write(active_slot,data)
+
+func save_resume(checkpoint: Dictionary) -> bool:
+	if active_slot==0:return true
+	var data:=summary(active_slot)
+	if data.has("error"):error=data.error;return false
+	data["resume"]=checkpoint.duplicate(true)
+	data["last_played"]=Time.get_unix_time_from_system()
+	data.erase("used");data.erase("legacy")
+	return _write(active_slot,data)
+
+func note_achievement(id: String) -> bool:
+	if active_slot==0:return true
+	var data:=summary(active_slot)
+	if data.has("error"):error=data.error;return false
+	data.story_flags[id]=true;data.erase("used");data.erase("legacy")
+	return _write(active_slot,data)
+
+func clear_resume() -> bool:
+	if active_slot==0:return true
+	var data:=summary(active_slot)
+	if data.has("error"):error=data.error;return false
+	data.erase("resume");data.erase("used");data.erase("legacy")
+	return _write(active_slot,data)
+
+func resume_games() -> Array:
+	var games: Array=[]
+	for slot in range(1,COUNT+1):
+		var data:=summary(slot)
+		if data.has("error") or not data.get("resume") is Dictionary:continue
+		if not data.get("last_played",0) is float and not data.get("last_played",0) is int:continue
+		games.append({"slot":slot,"saved_at":float(data.get("last_played",0)),"checkpoint":data.resume})
+	games.sort_custom(func(a,b):return a.saved_at>b.saved_at)
+	return games

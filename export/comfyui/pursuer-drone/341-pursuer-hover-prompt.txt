@@ -1,0 +1,23 @@
+subject_definitions:
+<Subject 1> is the ONE police pursuer quadcopter in <Picture 1>, exactly as drawn.
+<Picture 2> is a calibration swatch only. Never render its object.
+
+summary:
+[reference generation] A stable hovering idle loop.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exactly four separate ring-guard rotors and arms, navy/purple armored central body, blank side panel, generic gold star emblem, yellow warning stripes, one central red lens, upper camera and antenna, exactly two lower barrels, original proportions, thick black outlines and chunky pixel-art palette.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+One complete drone in the original three-quarter SCREEN-LEFT-facing view. The four rotor guards remain rigid circles in perspective, connected to the same four arms. Only blades inside them rotate. No extra rotor, merged ring, changing arm length, bent gun barrel, human limb, landing leg or new weapon. Body identity and size remain constant. The game supplies world travel and progressive chase speed.
+
+Small restrained vertical hover, body level, all four propellers turn within their original guards. Lens remains red. Match first and last pose.
+
+Keep every rotor, antenna and barrel inside the canvas with generous margins. No NYPD, MTA, agency names or new lettering. Side panel stays blank. No shots, muzzle flashes, projectiles, sparks, smoke, particles, glow trails, target or second drone. Locked camera, no zoom, pan, orbit, cut or reframing. Uniform flat dark blue-gray background, no floor shadow or scenery. Crisp individual pixel-art frames with no motion blur, ghosting or smoothing.
+
+overall_soundscape:
+Silent. No propeller audio, speech, music or sound effects.
+
+non_diegetic_music:
+N/A

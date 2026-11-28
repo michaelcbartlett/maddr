@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the exact illustrated modular scientist part in <Picture 1>: one isolated illustrated white sleeve and gray hand holding the SAME rigid green calibration pistol. <Video 1> is a rigid 3D turntable reference of the same part. <Picture 2> is a neutral calibration swatch.
+
+summary:
+[reference generation] A single complete 360-degree character-part turntable, five seconds, fixed camera.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact graphic noir identity, proportions, silhouette, clothing and grayscale palette.
+<Video 1>: partially_preserved - only the uninterrupted rotation, viewing direction, occlusion, depth and constant rigid proportions. Do NOT copy 3D mesh artifacts, texture stretch, gray side walls, poor reconstruction or extra detail.
+
+detailed_description:
+Rotate the entire isolated part smoothly through EXACTLY ONE complete 360-degree revolution around its upright vertical axis. Follow the direction and uniform speed of Video 1 from the first frame to the last. Show genuine side and back views, not a face following the camera. Complete a full revolution and return to the exact starting view at the end. No pose changes or independent limb movement: this is a RIGID model-sheet turntable, not walking. Camera fixed, no zoom, pan or orbit; the object itself turns. Keep constant size, identity, shape and center position. Everything stays inside canvas throughout. No new parts appear. The subject contains ONLY one isolated illustrated white sleeve and gray hand holding the SAME rigid green calibration pistol.
+Exact flat graphic illustration matching Picture 1: large near-black ink shadow planes, clean bold outlines, minimal interior lines. White cloth sleeve, neutral-gray fingers, black outlines. Only the held calibration pistol remains solid green. The cuff is plain white cloth with no accessories. Flat broad shapes. No texture, gradients, realistic shading, baked lighting, text or effects. Empty uniform dark blue-gray background.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

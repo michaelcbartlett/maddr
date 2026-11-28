@@ -12,6 +12,16 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [art]
 
 character_studio=true
+negative_space=false
+color_pass=true
+attack_dog_ready=true
+female_cop_ready=true
+swat_shield_ready=true
+clay_ready=false
+
+[game]
+
+melee_enabled=false
 
 [autoload]
 
@@ -23,9 +33,9 @@ Sfx="*res://fx/sfx.gd"
 
 window/size/viewport_width=960
 window/size/viewport_height=540
-window/size/window_width_override=1280
-window/size/window_height_override=720
-window/stretch/mode="viewport"
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="canvas_items"
 
 [rendering]
 

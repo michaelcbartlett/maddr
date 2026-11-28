@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the original subject in <Picture 1>.
+<Picture 2> is calibration only.
+
+summary:
+[reference generation] Quiet reclining pose study.
+
+retention_analysis:
+<Picture 1> (character appearance): fully_preserved - original broad armored female proportions, oversized head, navy riot helmet with gold badge, closed curved transparent visor physically covering the whole face with the original reflections, recognizable face and eyes behind the glass, cheek beauty mark, auburn ponytail and curled face-framing locks, gold drop earrings, bulky navy shoulder armor with gold star patches, blank dark chest plate, gray straps and forearm guards, dark gloves, brown pouches and belt with silver buckle, gray knee pads, heavy brown boots, one straight dark baton in the far/screen-right hand, original chunky pixels and palette.
+<Picture 2> (swatch): not_preserved - never show it.
+
+detailed_description:
+Bend both knees and lift both boots slightly, lean the torso back 35 degrees and tilt the head back by 0.8 seconds. The arms stay loosely bent close to the torso, original held objects still gripped. Hold this complete reclining silhouette at one coordinate until 2.8 seconds. Slowly rotate the attached torso and legs together onto the near side and lower by 3.8 seconds, then hold still to the end. The complete image contains exclusively this one original subject with attached original clothing and equipment, and a completely flat solid dark blue-gray background. Every pixel outside the original subject remains the same flat background color throughout. Joint movement only. Fixed central root coordinate, camera and scale, original three-quarter screen-right view. Generous empty margin around the whole subject in every pose. Sharp opaque pixel-art contours.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

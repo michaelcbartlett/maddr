@@ -1,7 +1,7 @@
 # Shield officer animation pack
 
 Source: `references/source.png`, copied unchanged from the supplied `riot police.png`.
-This is a separate shield/baton pack; it does not replace the rifle SWAT sprites or install/enable an enemy.
+This is a separate shield/baton pack. Its reviewed core clips are now imported as the active arena wave-3 Charger, with exact cached MoGe normals. The generator itself does not install/enable enemies. The game uses a guarded walk, shield brace, committed rush and recovery; rejected grenade/tazed clips remain excluded. The stronger brutes remain the planned wave-8 Bruiser role.
 
 ## Run
 

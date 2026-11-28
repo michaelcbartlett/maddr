@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Redesign the six street props in reference image 1 so they belong in the actual game scene in reference image 2 and MATCH THE CAMERA AND PIXEL ART OF THE CARGO VANS IN REFERENCE IMAGE 3. The vans are the authoritative art and perspective reference, especially the straight side views in the far-right column of the van sheet. Do NOT use isometric diagonal product illustration perspective. Use the same fixed elevated orthographic game camera, horizontal long edges, upright verticals, very restrained side-face visibility, and top-plane foreshortening consistent with those parked vans. The props must look like they sit on the same pavement as the vans. Use simpler broad pixel clusters, thin muted dark outlines like the van sprites, dusty low-saturation colors, subtle neutral diffuse shading, restrained contrast, and no baked warm key light. Exactly six separate complete objects in the same THREE COLUMN by TWO ROW grid: top left a closed dumpster in muted gray-green, top middle a graphite bus shelter with subdued blue-gray painted glass and a bench inside, top right a straight-on aged dark-brown wood bench with gray cast-iron legs and nearly symmetrical front-facing silhouette; bottom left a gray-blue payphone pedestal, bottom middle a dusty burgundy newspaper box, bottom right a low concrete-and-brick shrub planter. Remove the strong angled right sides from the old dumpster/newspaper box/planter; show only the shallow top and slight side depth appropriate to the van camera. The bench seat must be properly foreshortened and its feet must share the game's ground plane. Plenty of transparent margin in each equal square cell. Transparent background with alpha ZERO outside each prop, fully opaque prop interiors, no cast shadows, no floor, no halos, no glow, no labels, no lettering. Reference image 1 provides only the six object identities; references 2 and 3 control game camera, lighting restraint, outline thickness and pixel style.",
+  "references": [
+    "export/art/city-furniture/rejected-sheet-v1.png",
+    ".local/city-district-wave-3.png",
+    "godot/art/vehicles/cargo-van/cargo-van-8way-v1.png"
+  ],
+  "approved_source": "approved-sheet.png",
+  "reason": "Match the existing vehicle camera, muted palette and outline treatment; user rejected the first props as pasted on."
+}

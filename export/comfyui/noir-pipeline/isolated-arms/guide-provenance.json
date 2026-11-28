@@ -1,0 +1,16 @@
+{
+  "legacy_reference_hashes": {
+    "puppet-elbow.mp4": "7adcbf6ccfda32af4ca1ca011d3d92c94d410ce098436d37ab4597a2fee3a8dc",
+    "puppet-far-elbow-behind-head-v2.mp4": "c888acba7bf83b248c33a28670a194806b2ad817ce454cc64bf69a96deda2208",
+    "puppet-shoulder.mp4": "3a6e3e03fd3d87adc4b28ad1d5c0a50eae5ec884c2a5e6c8bbc5d3c4a9772210",
+    "puppet-shoulder-behind-head-v2.mp4": "db8ca36c4d572219e58a724fc9bfff972a97d102a335d56c743cea1ab2fdb546"
+  },
+  "active_guides": "isolated reduced-range elbow mechanics",
+  "behind_head_guides": "retained for depth/occlusion studies, not used as full overhead sweeps in these waist-level shots",
+  "steps": 12,
+  "source_fps": 24,
+  "delivery_fps": 12,
+  "combat_lora": false,
+  "motion_repair_lora": true,
+  "reason": "Quiet limb studies must not invent weapon effects or props."
+}

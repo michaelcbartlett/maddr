@@ -1,0 +1,8 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\201-k9-idle\\104518_00001_audio.mp4",
+  "source_sha256": "2ac949c3c2da855166cc9efe3362118c186453d8158438756d6f170eafcaf02d",
+  "frames": 124,
+  "fps": 24,
+  "method": "AI-cleaned blank badge composited with tracked position/scale/rotation and local shading; original video retained",
+  "unpatched_frames": []
+}

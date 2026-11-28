@@ -1,0 +1,7 @@
+{
+  "id": "426-pursuer-death-melt",
+  "prompt_id": "6ef9dbd3-508d-4d3a-937f-4bf1496bacee",
+  "obsolete": true,
+  "reason": "Drone is immune to poison and radiation. Use mechanical wreck or fire death, never a radiation melt.",
+  "queue_result": "Drone melt is no longer pending or running; output marked obsolete and will not be imported."
+}

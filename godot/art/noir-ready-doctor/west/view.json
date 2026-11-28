@@ -1,0 +1,50 @@
+{
+  "name": "west",
+  "folder": "west",
+  "source_sha256": "fe27d2708a07f2723dfea01cb3962a29cdc1b95037f4e91851dcc50de82781e7",
+  "transform": {
+    "source_bounds": [
+      154,
+      64,
+      926,
+      1229
+    ],
+    "scale": 0.5836909871244635,
+    "origin": [
+      117,
+      50
+    ]
+  },
+  "grip_hand": [
+    237.22017045454547,
+    393.92897727272725
+  ],
+  "proxy_box": [
+    121,
+    339,
+    245,
+    442
+  ],
+  "weapon_socket_offset": [
+    0,
+    0
+  ],
+  "grip_depth": -0.1,
+  "gun_scale": 0.62,
+  "lenses": [
+    [
+      331,
+      214,
+      23,
+      23
+    ],
+    [
+      290,
+      205,
+      8,
+      17
+    ]
+  ],
+  "reviewed": true,
+  "lenses_reviewed": true
+}

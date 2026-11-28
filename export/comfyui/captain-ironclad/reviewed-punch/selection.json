@@ -1,0 +1,29 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\331-ironclad-punch\\214414_00001_audio.mp4",
+  "source_sha256": "2248c49f0c282b91e69a8152d98589dcfa46fcf56e782a143d2a5fc6f9177c75",
+  "source_frames": [
+    0,
+    5,
+    7,
+    9,
+    11,
+    12,
+    13,
+    16,
+    21,
+    27,
+    86,
+    88,
+    90,
+    92,
+    94,
+    97,
+    101
+  ],
+  "fps": 24,
+  "duration": 0.7083333333333334,
+  "contact_frame": 7,
+  "contact_seconds": 0.2916666666666667,
+  "status": "Retimed review preview; MoGe/import pending.",
+  "note": "Cut the long extension hold, retain progressive arm extension and return. Original footage preserved; derivative RGB verified lossless."
+}

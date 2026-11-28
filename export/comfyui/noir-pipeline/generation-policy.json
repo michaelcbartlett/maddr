@@ -1,0 +1,6 @@
+{
+  "animation_steps": 12,
+  "source_fps": 24,
+  "delivery_fps": 12,
+  "note": "Applies to future batches; completed and running jobs are not rewritten."
+}

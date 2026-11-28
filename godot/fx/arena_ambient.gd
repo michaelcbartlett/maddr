@@ -18,8 +18,10 @@ var gulls: Array = []
 var _level
 var _arena
 var _spawn_acc := 0.0
+var street_weather: Node2D
 
 func _ready() -> void:
+	street_weather=preload("res://fx/street_weather.gd").new();add_child(street_weather)
 	glow = Node2D.new()
 	var m := CanvasItemMaterial.new(); m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; glow.material = m
 	glow.draw.connect(_draw_glow); add_child(glow)
@@ -28,10 +30,12 @@ func reset(arena, level) -> void:
 	_arena = arena; _level = level
 	theme = level.theme_id; floor_kind = level.theme.floor; lamp_col = level.theme.lamp
 	parts.clear(); gulls.clear(); _spawn_acc = 0.0
+	street_weather.configure(arena,level)
 
 func update(dt: float, centre: Vector2, half: Vector2) -> void:
 	time += dt
 	view = Rect2(centre - half - Vector2(60, 60), half * 2 + Vector2(120, 120))
+	street_weather.view=view
 	for p in parts:
 		p.t -= dt; p.p += p.v * dt
 		match p.k:
@@ -115,12 +119,13 @@ func _draw_glow() -> void:
 		if theme == "street" and _level.lamps.size()>2 and l == _level.lamps[2]: flick = 0.25 if fmod(time, 5.3) < 0.2 or (fmod(time, 5.3) > 0.3 and fmod(time, 5.3) < 0.36) else 1.0
 		if floor_kind in ["street", "planks"]:
 			var scale_factor: float = _level.STUDIO_LAMP_SCALE if theme=="rainy_street" else 1.0
-			var head: Vector2 = l + Vector2(18, -63)*scale_factor
-			g.draw_polygon(PackedVector2Array([head + Vector2(-5, 0)*scale_factor, head + Vector2(5, 0)*scale_factor, l + Vector2(70, 10)*scale_factor, l + Vector2(-34, 10)*scale_factor]),
+			var head: Vector2 = l + _level.StreetlightArt.BULB_OFFSET*scale_factor
+			var mouth: float = _level.StreetlightArt.HOOD_HALF_WIDTH*scale_factor
+			g.draw_polygon(PackedVector2Array([head + Vector2(-mouth, 0), head + Vector2(mouth, 0), Vector2(head.x+52*scale_factor,l.y+10*scale_factor), Vector2(head.x-52*scale_factor,l.y+10*scale_factor)]),
 				PackedColorArray([Color(lamp_col, 0.16 * flick), Color(lamp_col, 0.16 * flick), Color(lamp_col, 0.0), Color(lamp_col, 0.0)]))
 			if theme!="rainy_street": _blob(g, head, 14*scale_factor, Color(lamp_col, 0.55 * flick))
-			_blob(g, l + Vector2(18, 4)*scale_factor, 70*scale_factor, Color(lamp_col, 0.07 * flick))
-		elif floor_kind not in ["grid", "gravel"]:
+			_blob(g, Vector2(head.x,l.y+4*scale_factor), 70*scale_factor, Color(lamp_col, 0.07 * flick))
+		elif floor_kind not in ["grid", "gravel"] and theme!="bank_hall":   # the polished bank floor already carries its own soft ceiling reflections
 			g.draw_polygon(PackedVector2Array([l + Vector2(-30, -260), l + Vector2(30, -260), l + Vector2(90, 30), l + Vector2(-90, 30)]),
 				PackedColorArray([Color(lamp_col, 0.035), Color(lamp_col, 0.035), Color(lamp_col, 0.0), Color(lamp_col, 0.0)]))
 	# prop emissives

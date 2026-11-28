@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "status": "partial_review_waiting_for_legs_and_offhand",
+  "directions": [
+    {
+      "name": "east",
+      "lenses": []
+    },
+    {
+      "name": "southeast",
+      "lenses": []
+    },
+    {
+      "name": "south",
+      "lenses": []
+    },
+    {
+      "name": "southwest",
+      "lenses": []
+    },
+    {
+      "name": "west",
+      "lenses": []
+    },
+    {
+      "name": "northwest",
+      "lenses": []
+    },
+    {
+      "name": "north",
+      "lenses": []
+    },
+    {
+      "name": "northeast",
+      "lenses": []
+    }
+  ],
+  "parts": {
+    "torso": {
+      "source": "E:\\repos\\mad villain\\.local\\noir-turntables\\reviewed\\torso\\80d2eab4-a0a3-4806-b99d-b95110d3d7b8\\133655_00001_audio.mp4",
+      "source_sha256": "1ae2b48be96edeb65259e7550298f21c42af83f4cf0e85cd671fbfecee2010bf",
+      "status": "approved_directional_frames",
+      "frames": {
+        "east": 30,
+        "southeast": 15,
+        "south": 0,
+        "southwest": 105,
+        "west": 90,
+        "northwest": 75,
+        "north": 60,
+        "northeast": 45
+      },
+      "approved": false,
+      "review_note": "Rejected: raw Tripo guide creates paper-thin side views. Use coherent whole-character references."
+    },
+    "grip": {
+      "source": "E:\\repos\\mad villain\\.local\\noir-turntables\\reviewed\\grip\\1fc4f519-e415-49b6-8cf7-7a22a1737742\\134325_00001_audio.mp4",
+      "source_sha256": "44c7fd2c7bbd1d842dc794498086299fc6ad47d9a5d97dcf2ae8a88d9d3372ac",
+      "status": "approved_directional_frames",
+      "frames": {
+        "east": 0,
+        "southeast": 105,
+        "south": 98,
+        "southwest": 90,
+        "west": 68,
+        "northwest": 52,
+        "north": 38,
+        "northeast": 22
+      },
+      "occluded_hand_markers": {
+        "north": [
+          410,
+          480
+        ]
+      },
+      "marker_note": "North hand is naturally hidden by sleeve/upper arm. Authored hidden grip marker, not a fabricated visible hand."
+    }
+  }
+}

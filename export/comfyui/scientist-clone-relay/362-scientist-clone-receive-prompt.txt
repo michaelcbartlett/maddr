@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the ONE mad scientist from <Picture 1>.
+<Picture 2> is a calibration swatch only; never render it.
+
+summary:
+[reference generation] A dormant clone receiving memories in an upright tank pose.
+
+retention_analysis:
+<Picture 1>: fully_preserved - same bald crown, wild white hair, white eyebrows, black square glasses, face and teeth, white laboratory coat, burgundy shirt, dark trousers, black belt, brown shoes, proportions, thick outlines and chunky pixel-art palette. No mustache.
+<Picture 2>: not_preserved - no held calibration object.
+
+detailed_description:
+One full-body scientist in the original three-quarter SCREEN-RIGHT view. Exactly two arms and two legs; both hands empty. Same glasses, clothing and face throughout. Body size stays fixed.
+Move from the reference pose to a symmetrical upright dormant pose by 0.6s: head slumped slightly forward, mouth closed, arms hanging empty and relaxed beside the body, feet close together. Hold to 1.6s. At 1.8s a small head twitch and shoulder flinch mark the memory injection, followed by a restrained breath. Keep eyes hidden behind the unchanged black glasses. Hold the dormant upright pose from 3.0s through 5.0s. The game supplies the tank, injection needle and green signal; DO NOT draw machinery or effects.
+Locked camera, no zoom, pan, orbit or cuts. Entire character, hair, hands, feet and fallen body stay inside the frame with generous margins. Uniform flat dark blue-gray background. No floor shadow, scenery, words, symbols, weapons, other character, blood, wounds, gore, detached brain, sparks, smoke, particles, beams, satellite, tank or injector. Crisp separate pixel-art frames without blur, ghosting or smoothing.
+
+overall_soundscape:
+Silent. No speech, music or sound effects.
+
+non_diegetic_music:
+N/A

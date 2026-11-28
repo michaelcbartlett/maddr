@@ -1,0 +1,35 @@
+subject_definitions:
+<Subject 1> is the large armored female Brute Cop in <Picture 1>, exactly as drawn there.
+<Picture 2> is a color swatch only. Its object must NOT appear.
+
+summary:
+[reference generation] A powerful committed charging rush, in place.
+
+retention_analysis:
+<Picture 1> (character appearance): fully_preserved - original broad armored female proportions, oversized head, navy riot helmet with gold badge, closed curved transparent visor physically covering the whole face with the original reflections, recognizable face and eyes behind the glass, cheek beauty mark, auburn ponytail and curled face-framing locks, gold drop earrings, bulky navy shoulder armor with gold star patches, blank dark chest plate, gray straps and forearm guards, dark gloves, brown pouches and belt with silver buckle, gray knee pads, heavy brown boots, one straight dark baton in the far/screen-right hand, original chunky pixels and palette.
+<Picture 2> (swatch): not_preserved - never show it.
+
+detailed_description:
+One police officer, full body, three-quarter SCREEN-RIGHT-facing view in every frame. She holds the one wooden baton in the same hand for the whole shot: her far hand, on the right side of the screen. The near hand stays an empty fist.
+
+Root stays fixed; the game supplies the rush displacement. Neutral to 0.4s, lower the shoulders and brace until 1.0s. From 1.0 to 2.5s perform a forceful forward-driving sprint IN PLACE, leading with the armored shoulder, baton secured in its original hand. Keep the same screen-right heading throughout the rush; no steering, target tracking or camera travel. Plant the leading boot, brake by 3.1s, return to neutral by 4.0s and hold.
+
+No sparks, stars, smoke, dust, speed lines, glow, flashes, impact marks or particles of any kind; the game adds effects.
+
+Keep the same face, expression style, costume details, baton length, limb lengths, head size and body scale in every frame. One baton only. No shield, gun, radio or extra objects. No extra limbs or fingers. No turning to face the camera.
+
+Locked orthographic-style camera, identical position, zoom and framing. Full body, helmet and baton always inside the frame with margin. No pan, orbit, cuts, crossfades or reframing. Flat uniform dark blue-gray background. Sharp individual frames with crisp chunky pixel edges and stable colors. No motion blur, ghost trails, frame blending, added texture, text or logos.
+
+The visor glass stays closed IN FRONT of her face and attached to the helmet throughout. Keep the face visible behind the glass; do not lift the visor or expose her face through an empty frame. Keep the helmet on her head even during falls.
+
+No dust, smoke, debris, particles, sparks, speed lines, ground shadow, scenery, other character or target. The game supplies external effects and horizontal movement.
+
+Keep the chest plate blank. No NYPD, MTA, agency names or invented lettering.
+
+The closed visor remains IN FRONT of her face in every frame, attached to the helmet. Preserve the visible face behind the glass. Never lift the visor, turn it into a frame around an exposed face, add a mustache, or add lettering to her blank chest plate.
+
+overall_soundscape:
+Silent. No speech, sound effects or music.
+
+non_diegetic_music:
+N/A

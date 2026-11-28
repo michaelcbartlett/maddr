@@ -1,0 +1,339 @@
+{
+  "action": "death-poison",
+  "fps": 15,
+  "loop": false,
+  "source_sha256": "df0a41a603eb40faf1f282b64688188e20e01a49c665c13dc2446426647893df",
+  "pose_sha256": "33f82f55bba072732acd50df5e0dc935a4d3e3063ad98219556e3a1466c5e313",
+  "frames": [
+    {
+      "source_frame": 0,
+      "body": "death-poison/000-body.png",
+      "body_sha256": "970f4327ac1bac715b205a9e3cb0bbafe8068488b22029bd806d1525c2ec6884",
+      "normal": "death-poison/000-normal.png",
+      "normal_sha256": "efb88f09b7df8b43e381c48e0649f547e4f300394ae66c0f82a2102046680e70",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "84f49222d1fc270026cdb8e8",
+        "conditioning_sha256": "4e665545902c3e4b9bee9a9a5f75761b9d9284c0181d85e33bc2ff644a86aca5",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        0
+      ]
+    },
+    {
+      "source_frame": 29,
+      "body": "death-poison/001-body.png",
+      "body_sha256": "0ea5c6746b006204894363b3dc44d987e979826346e51252597ecda822a52c70",
+      "normal": "death-poison/001-normal.png",
+      "normal_sha256": "6bd8e30f732de156ec2b38d110c5ba6257a6648cfe5b959b165e7691114e7080",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "1ab0427a51ee364c00ef1ab9",
+        "conditioning_sha256": "82efe22f9de4151cb590b396f60f8c20adb26dbf4fea486c6a4c10a4ec511785",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -2
+      ]
+    },
+    {
+      "source_frame": 34,
+      "body": "death-poison/002-body.png",
+      "body_sha256": "31cc064e56d9de02c6658b797a293ba2feff677a0d76388cdcdaf4836f7dfbeb",
+      "normal": "death-poison/002-normal.png",
+      "normal_sha256": "faf129d817db7610e6a6200e60fa82dd59bf78cb2ad4cd83249d48d278e57483",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "a79bc060de228600c3ec8cf9",
+        "conditioning_sha256": "053a01e6d81f5d82ddffd1318baf48d67ca5c67aff8b59a8ebb9a0fd4259ca94",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -2
+      ]
+    },
+    {
+      "source_frame": 36,
+      "body": "death-poison/003-body.png",
+      "body_sha256": "316ab6737333c4f8cd71a742d78dfd2f2b146cbe951acce1b877d3e85947cdf0",
+      "normal": "death-poison/003-normal.png",
+      "normal_sha256": "a0fb554dc7f8b59b40d068e10aab79f9c945c919974ccfe67c6a63e27d2f87fe",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "a9b80021e4778d8e426b6779",
+        "conditioning_sha256": "ebf95704b88f797776fcd179a33f577614e9bb295716ff7334f45a41142eed92",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -4
+      ]
+    },
+    {
+      "source_frame": 38,
+      "body": "death-poison/004-body.png",
+      "body_sha256": "5897ef602019a1120a5e6482cc7c8afd3dee91d9f6fc0a05434ca8d9b0753812",
+      "normal": "death-poison/004-normal.png",
+      "normal_sha256": "2987812883e19d644808c193bc716262032e9b7a733b0c8554fdac418c395f21",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "1ecf15a38a296a77baa56c79",
+        "conditioning_sha256": "43d17275052e8e0f925aec79f7266cb8a9be6fdf61497997f9fc65d0e8fc0b10",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -4
+      ]
+    },
+    {
+      "source_frame": 40,
+      "body": "death-poison/005-body.png",
+      "body_sha256": "2f8a8fc4ea334da99d599e99a127da3ce576e1e1ec833a0ab1d3be4539bb379c",
+      "normal": "death-poison/005-normal.png",
+      "normal_sha256": "507e7d7e7287272f69b1532aad596404eddf5685e669613e34de15675a1ca269",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "c9ec49c2a62562770fd73b42",
+        "conditioning_sha256": "a9eaf0462b9350d20a3eae84ff6a70239ecfd1e2fb54ed4f37669128c60894e4",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        0
+      ]
+    },
+    {
+      "source_frame": 42,
+      "body": "death-poison/006-body.png",
+      "body_sha256": "d7977993901c6615db448a19e4e4cd227bb4c28709ac479d9c7fa4f45046a699",
+      "normal": "death-poison/006-normal.png",
+      "normal_sha256": "5ea7a45e9a6c6d36ebfd755d6ea98514efb8f8ad612d5180636f067ff9ac12ec",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "d70dc144e8d3232175c8d3dc",
+        "conditioning_sha256": "193f96d1998e5cef07a40463593275d5e2c6cf0ccd8f95cf12a69b83dc69eebe",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        0
+      ]
+    },
+    {
+      "source_frame": 44,
+      "body": "death-poison/007-body.png",
+      "body_sha256": "9c0cb9b2658d480dc7622bf63429542ef94ca2a6d005ec85f5c91c3cf8c30884",
+      "normal": "death-poison/007-normal.png",
+      "normal_sha256": "94abccadce9ad65b38f02f2d5103895945af1e18c86efa9e37518f406c8fc97b",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "ed843ffe05bccfc9c9398290",
+        "conditioning_sha256": "bf8c75b7c91054eeeb8e132ec76184ee53f0cd2f52d2fa02bc7e3b85fbe0cb9b",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -2
+      ]
+    },
+    {
+      "source_frame": 48,
+      "body": "death-poison/008-body.png",
+      "body_sha256": "259ddcf30d4ac764623f7c729adf17b89b7d89d8294eb796f48eef8ac4d20eb8",
+      "normal": "death-poison/008-normal.png",
+      "normal_sha256": "ea57357a9b545808dd5dab1b191573e6d660703bdb666ac27e4f913322b4cbbc",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "ce1928d0b0559c5daee89205",
+        "conditioning_sha256": "b6342eea5491814c6dd4ebb76f22a9e144dd2e180df94846239da9744f68a38a",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -6
+      ]
+    },
+    {
+      "source_frame": 53,
+      "body": "death-poison/009-body.png",
+      "body_sha256": "3f476297758e927e4671849fe0a18def0632342b9f6782a238a546e03c34c719",
+      "normal": "death-poison/009-normal.png",
+      "normal_sha256": "96285a481c2b8f1a5c3dedcc09eb6e34aef4a6d8bee0465da3852c4fe5aba745",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "a5aca0672e2dce329a2d1908",
+        "conditioning_sha256": "595f9010732613f97876766e343d1626efeafa4f54fc1cfd9d047679acd6eef1",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -6
+      ]
+    },
+    {
+      "source_frame": 62,
+      "body": "death-poison/010-body.png",
+      "body_sha256": "b8c00d5575f149fa4b5966913a892d23a17a97fc1ebecffd2967cc59ef6ec3d4",
+      "normal": "death-poison/010-normal.png",
+      "normal_sha256": "f8ca16c718398415812840e11a4f6243467e46e891d31e2ff4d75512d441c5ca",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "3581370aaa534db1813f5ed6",
+        "conditioning_sha256": "526b4a624587d6cc53b469b9c9d3c5af1f3d4daaf687553c905af45b0028839f",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -6
+      ]
+    },
+    {
+      "source_frame": 72,
+      "body": "death-poison/011-body.png",
+      "body_sha256": "167dca9fb709e7bd069db4fac8fd8d12636af1a4daea765246ab79a343a10968",
+      "normal": "death-poison/011-normal.png",
+      "normal_sha256": "1d4597a5f51f8f23dbf54f21709902dd251acecfac415bb004e3e9552dc589e3",
+      "normal_provenance": {
+        "normal_mode": "moge-2",
+        "cache_key": "cba455d0e36eabdb63154b1c",
+        "conditioning_sha256": "8fa126aa55661223c90db29852a0aa21ed1db9b368ef7c89662fe485ea44ca1a",
+        "size": [
+          768,
+          768
+        ],
+        "animated": false,
+        "normal_filter": {
+          "type": "connected-ink-region",
+          "sigma": 14.0,
+          "flatten": 0.18
+        }
+      },
+      "alpha_exclusions": [],
+      "root_translation": [
+        0,
+        -6
+      ]
+    }
+  ],
+  "sprite_size": 8.231578947368419,
+  "center_y": 2.8486458333333324,
+  "impact_frame": -1,
+  "normalization": null,
+  "stabilize_root": false,
+  "stabilize_ground": true
+}

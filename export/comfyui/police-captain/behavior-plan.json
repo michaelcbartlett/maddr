@@ -1,0 +1,7 @@
+{
+  "role": "buffer support enemy",
+  "first_wave_target": 16,
+  "behavior": "Keeps distance and issues megaphone orders to strengthen nearby allies. Buff values require gameplay tuning.",
+  "ready": false,
+  "note": "Animation preparation only; gameplay and MoGe import follow review. Frozen can reuse a held idle frame; elemental effects depend on fatal damage type."
+}

@@ -8,6 +8,7 @@ const FLATTEN := 0.65
 const RainyStreet = preload("res://levels/rainy_street.gd")
 var entries := {}
 var enabled := true
+var polished := false
 var water_texture: Texture2D
 
 class SheetReflection extends Node2D:
@@ -31,7 +32,7 @@ func sync(actor_layer: Node2D, view: Rect2, clock: float) -> void:
 	for actor in actor_layer.get_children():
 		if not actor is Node2D: continue
 		var id: int=actor.get_instance_id(); live[id]=true
-		if not actor.is_visible_in_tree() or not view.grow(160).has_point(actor.global_position) or not RainyStreet.water_near(Rect2(actor.global_position-Vector2(160,0),Vector2(320,180))):
+		if not actor.is_visible_in_tree() or not view.grow(160).has_point(actor.global_position) or (not polished and not RainyStreet.water_near(Rect2(actor.global_position-Vector2(160,0),Vector2(320,180)))):
 			if entries.has(id): entries[id].root.visible=false
 			continue
 		var sources: Array=[]; _sprites(actor,sources)
@@ -53,6 +54,7 @@ func sync(actor_layer: Node2D, view: Rect2, clock: float) -> void:
 		entry.material.set_shader_parameter("ground_y",foot.y)
 		entry.material.set_shader_parameter("arrival_reveal_height",float(actor.get_meta("arrival_reveal_height",-1.0)))
 		entry.material.set_shader_parameter("clock",clock)
+		entry.material.set_shader_parameter("polished",polished)
 		entry.material.set_shader_parameter("water_map",water_texture)
 		entry.material.set_shader_parameter("use_water_map",water_texture!=null)
 		entry.material.set_shader_parameter("water_world_size",Vector2(RainyStreet.SIZE))

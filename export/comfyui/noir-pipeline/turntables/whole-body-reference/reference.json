@@ -1,0 +1,20 @@
+{
+  "source": "E:\\repos\\mad villain\\.local\\noir-turntables\\reviewed\\full\\244fe27a-2a4c-4dab-998e-d5bd49a3a665\\133849_00001_audio.mp4",
+  "source_sha256": "d7fdbd5749fbf89500fa49d57f6192976dbdde582f23cb2afc44420fce9a4336",
+  "frames": {
+    "east": 112,
+    "southeast": 0,
+    "south": 22,
+    "southwest": 32,
+    "west": 43,
+    "northwest": 60,
+    "north": 80,
+    "northeast": 101
+  },
+  "purpose": "Whole-character appearance and anatomy reference, not production animation approval",
+  "requirements": [
+    "hips and upper thighs remain inside coat panels",
+    "natural relaxed hands",
+    "check coat hem consistency when creating game-ready loops"
+  ]
+}

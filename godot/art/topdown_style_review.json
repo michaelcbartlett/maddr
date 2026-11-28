@@ -1,0 +1,49 @@
+{
+  "reference": {
+    "title": "STYLE REFERENCE",
+    "subtitle": "Doctor-led pixel illustration: ink contours, compact bodies, textured shading.",
+    "characters": {
+      "det": "Coat, contour and shading reference",
+      "cop_female": "Patrol proportion reference",
+      "brute": "Heavy silhouette reference",
+      "brute_female": "Heavy silhouette reference",
+      "swat_shield": "Armor and material reference",
+      "medic": "Support silhouette reference",
+      "medic_female": "Support silhouette reference",
+      "dog": "Creature rendering reference",
+      "drone": "Mechanical rendering reference",
+      "hero_witch": "Boss detail reference"
+    }
+  },
+  "isolated": {
+    "title": "ISOLATED FOR STYLE REVIEW",
+    "subtitle": "Compare head scale, anatomy and pixel density against the Doctor at left.",
+    "characters": {
+      "cop": "Oversized square head / short limbs",
+      "undercover": "Oversized head / toy proportions",
+      "fbi": "Small head / long narrow anatomy",
+      "swat": "Tiny legacy pixel grid / mixed clips",
+      "hero_ironclad": "Toy proportions / broad flat planes",
+      "hero_surge": "Flat graphic suit / head-to-body ratio",
+      "police_captain": "Borderline: narrow head / long torso"
+    }
+  },
+  "legacy": {
+    "title": "LEGACY ART TO BRING FORWARD",
+    "subtitle": "Procedural sprites use a coarser scale than the imported illustration family.",
+    "characters": {
+      "riot": "Legacy armor drawing",
+      "guard": "Legacy armed patrol",
+      "undercover_hood": "Legacy plainclothes variant",
+      "civ_suit": "Legacy civilian",
+      "civ_tourist": "Legacy civilian",
+      "civ_granny": "Legacy civilian",
+      "civ_jogger": "Legacy civilian",
+      "hero_glacia": "Legacy boss",
+      "hero_paragon": "Legacy boss",
+      "hero_viper": "Legacy boss",
+      "hero_vex": "Legacy boss",
+      "robodog": "Legacy mechanical creature"
+    }
+  }
+}

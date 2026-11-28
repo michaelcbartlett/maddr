@@ -1,0 +1,8 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\202-k9-walk\\105257_00001_audio.mp4",
+  "source_sha256": "71aa75d5cc22e955e2dbb1a384cb0716f9ad83006a134ea7694a61f362c7b3a2",
+  "frames": 124,
+  "fps": 24,
+  "method": "AI-cleaned blank badge composited with tracked position/scale/rotation and local shading; original video retained",
+  "unpatched_frames": []
+}

@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "fbi",
+  "animation": "attack",
+  "frame_width": 68,
+  "frame_height": 108,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    28,
+    96
+  ],
+  "anchors": [
+    {
+      "head": [
+        14.08,
+        -70.4
+      ],
+      "eye": [
+        19.36,
+        -63.36
+      ],
+      "eye_far": [
+        10.559999999999999,
+        -63.36
+      ],
+      "chest": [
+        0,
+        -36.96
+      ],
+      "hand_n": [
+        22.0,
+        -35.2
+      ],
+      "hand_f": [
+        -17.6,
+        -30.799999999999997
+      ],
+      "muzzle": [
+        29,
+        -68.0
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "550-fbi-agent-aim",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\550-fbi-agent-aim\\060814_00001_audio.mp4",
+  "source_sha256": "dbf97fe8ef154c42144993d1dbc36cd29b0b5dcc187ca757cf8413b782b14de7",
+  "source_frames": [
+    50
+  ],
+  "normal_frame_keys": [
+    "849470d0ea178dba2c924252"
+  ]
+}

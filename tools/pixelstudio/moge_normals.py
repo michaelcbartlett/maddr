@@ -5,6 +5,7 @@ importer can fall back to its silhouette normals.
 """
 import hashlib
 import json
+import os
 import time
 import urllib.request
 from pathlib import Path
@@ -13,7 +14,16 @@ import numpy as np
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2]
-CACHE=ROOT/'.local/moge-cache'
+def cache_directory():
+    override=os.environ.get('MAD_VILLAIN_MOGE_CACHE')
+    if override:return Path(override).expanduser().resolve()
+    config=ROOT/'.local/art-storage.json'
+    if config.exists():
+        settings=json.loads(config.read_text(encoding='utf-8-sig'))
+        if settings.get('moge_cache'):return Path(settings['moge_cache']).expanduser().resolve()
+    return ROOT/'.local/moge-cache'
+
+CACHE=cache_directory()
 SHARED=Path.home()/'AppData/Local/Comfy-Desktop/ComfyUI-Shared'
 URL='http://127.0.0.1:8188'
 MODEL='moge_2_vitl_normal_fp16.safetensors'

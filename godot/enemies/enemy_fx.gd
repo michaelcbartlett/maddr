@@ -51,7 +51,8 @@ static func draw_fx(ci: CanvasItem, sheet: Dictionary, st: String, fi: int, at: 
 		ci.draw_circle(lamp, 5.0, Color(col, 0.22)); ci.draw_circle(lamp, 2.5, Color(col, 0.5))
 		ci.draw_rect(Rect2(top + (Vector2(-4, 0) if on else Vector2(1, 0)), Vector2(4, 2)), col)
 	var swing: float = info.get("swing", -1.0)
-	if swing >= 0.0 and not frozen:
+	# Her authored combo already shows the wind-up; a round hand glow reads as an extra object.
+	if swing >= 0.0 and not frozen and sheet.kind != "cop_female":
 		# a glint on the weapon hand the moment a blow is wound up
 		var hand := _w(sheet, st, fi, "hand_n", at, face).round()
 		var a := clampf(swing / 0.26, 0.0, 1.0)

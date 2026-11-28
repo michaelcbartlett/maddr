@@ -1,0 +1,24 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\952-noir-isolated-grip\\120441_00001_audio.mp4",
+  "source_sha256": "e269ce08a8a19926b21738a721c8ca76a7658eb170adb75d33407412c3fbaab9",
+  "source_frame": 0,
+  "source_rgb_key": "e8d94dcafb4c42c99c132aca",
+  "normal_mode": "exact-frame MoGe with ink-region smoothing",
+  "calibration": {
+    "grip": [
+      401.6185550785035,
+      391.37891779049744
+    ],
+    "angle_radians": 0.04980323910216634,
+    "shoulder_guide_candidate": [
+      180,
+      240
+    ]
+  },
+  "status": "still layer candidate, not installed",
+  "full_animation_approved": false,
+  "needs": [
+    "pose alignment and shoulder seam review",
+    "matching torso and leg layers"
+  ]
+}

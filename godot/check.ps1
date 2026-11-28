@@ -34,8 +34,13 @@ function Invoke-GodotCheck([string]$Name, [string[]]$EngineArguments) {
 }
 
 Invoke-GodotCheck 'import' @('--headless', '--editor', '--import', '--quit')
+Invoke-GodotCheck 'topdown-refresh' @('--headless', '--script', 'res://game/tests/topdown_refresh_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'wave-supplies-medic' @('--headless', '--script', 'res://game/tests/wave_supply_medic_test.gd')
+Invoke-GodotCheck 'bank-chapter' @('--headless', '--script', 'res://game/tests/bank_chapter_test.gd')
+Invoke-GodotCheck 'clay-rollout' @('--headless', '--script', 'res://game/tests/clay_rollout_test.gd', '--', '--character-studio')
 Invoke-GodotCheck 'wet-reflections' @('--headless', '--script', 'res://game/tests/wet_reflections_test.gd', '--', '--character-studio')
 Invoke-GodotCheck 'parked-vehicles' @('--headless', '--script', 'res://game/tests/parked_vehicle_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'city-districts-weather' @('--headless', '--script', 'res://game/tests/city_districts_test.gd')
 if ($Screenshots) {
     Invoke-GodotCheck 'police-lenses' @('--script', 'res://game/tests/police_lens_alignment_test.gd', '--', '--render-check')
 } else {
@@ -60,12 +65,22 @@ Invoke-GodotCheck 'blueprints' @('--headless', '--script', 'res://game/tests/blu
 Invoke-GodotCheck 'train-heist' @('--headless', '--script', 'res://game/tests/heist_test.gd')
 Invoke-GodotCheck 'bank-robbery' @('--headless', '--script', 'res://game/tests/bank_test.gd')
 Invoke-GodotCheck 'combat-rules' @('--headless', '--script', 'res://game/tests/combat_rules_test.gd')
+Invoke-GodotCheck 'ironclad-punch' @('--headless', '--script', 'res://game/tests/ironclad_punch_test.gd')
 Invoke-GodotCheck 'melee' @('--headless', '--script', 'res://game/tests/melee_test.gd')
 Invoke-GodotCheck 'controller-ui' @('--headless', '--script', 'res://game/tests/controller_ui_test.gd')
 Invoke-GodotCheck 'game-select' @('--headless', '--script', 'res://game/tests/game_select_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'save-menu' @('--headless', '--script', 'res://game/tests/save_menu_test.gd')
+Invoke-GodotCheck 'arena-progression' @('--headless', '--script', 'res://game/tests/arena_progression_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'expanded-roster' @('--headless', '--script', 'res://game/tests/expanded_roster_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'witch-boss' @('--headless', '--script', 'res://game/tests/witch_boss_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'mobility-status' @('--headless', '--script', 'res://game/tests/mobility_status_test.gd')
+Invoke-GodotCheck 'continue' @('--headless', '--script', 'res://game/tests/continue_test.gd', '--', '--character-studio')
+Invoke-GodotCheck 'opening-mission' @('--headless', '--script', 'res://game/tests/opening_mission_test.gd', '--', '--character-studio', '--mission', '--wave', '1')
+Invoke-GodotCheck 'opening-gore' @('--headless', '--script', 'res://game/tests/opening_gore_test.gd', '--', '--character-studio', '--mission')
 Invoke-GodotCheck 'teleport-arrival' @('--headless', '--script', 'res://game/tests/teleport_arrival_test.gd', '--', '--character-studio')
 Invoke-GodotCheck 'ebola' @('--headless', '--script', 'res://game/tests/ebola_test.gd')
 Invoke-GodotCheck 'shrink-ray' @('--headless', '--script', 'res://game/tests/shrink_test.gd')
+Invoke-GodotCheck 'combat-feedback' @('--headless', '--script', 'res://game/tests/combat_feedback_test.gd')
 Invoke-GodotCheck 'freeze-ray' @('--headless', '--script', 'res://game/tests/freeze_test.gd')
 Invoke-GodotCheck 'loot' @('--headless', '--script', 'res://game/tests/loot_test.gd')
 Invoke-GodotCheck 'intel' @('--headless', '--script', 'res://game/tests/intel_test.gd')
@@ -106,6 +121,7 @@ if ($Screenshots) {
 } else {
     Invoke-GodotCheck 'enemies' @('--headless', '--script', 'res://enemies/tests/enemy_art_test.gd')
 }
+Invoke-GodotCheck 'capacitor-choices' @('--headless', '--script', 'res://game/tests/capacitor_choices_test.gd')
 if ($Screenshots) {
     Invoke-GodotCheck 'capacitor' @('--rendering-method', 'gl_compatibility', '--script', 'res://game/tests/capacitor_test.gd', '--', '--screenshots')
 } else {
@@ -118,4 +134,12 @@ if ($Screenshots) {
     Invoke-GodotCheck 'gun-effects' @('--headless', '--script', 'res://game/tests/effects_test.gd')
     Invoke-GodotCheck 'gameplay' @('--headless', '--script', 'res://game/tests/port_test.gd')
 }
+Invoke-GodotCheck 'clone-lab' @('--headless', '--script', 'res://game/tests/clone_lab_test.gd')
+Invoke-GodotCheck 'disguise' @('--headless', '--script', 'res://game/tests/disguise_test.gd')
+Invoke-GodotCheck 'ready-roster' @('--headless', '--script', 'res://game/tests/ready_roster_test.gd')
+Invoke-GodotCheck 'shield-charger' @('--headless', '--script', 'res://game/tests/shield_charger_test.gd')
+Invoke-GodotCheck 'enemy-spawn-spacing' @('--headless', '--script', 'res://game/tests/enemy_spawn_spacing_test.gd')
+Invoke-GodotCheck 'surge-fire' @('--headless', '--script', 'res://game/tests/surge_fire_test.gd')
+Invoke-GodotCheck 'upgrade-death-rules' @('--headless', '--script', 'res://game/tests/upgrade_death_rules_test.gd')
+Invoke-GodotCheck 'ironclad-arrival' @('--headless', '--script', 'res://game/tests/ironclad_arrival_test.gd')
 Write-Host 'Godot port checks passed.'

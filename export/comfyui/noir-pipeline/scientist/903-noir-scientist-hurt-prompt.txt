@@ -1,0 +1,23 @@
+subject_definitions:
+<Subject 1> is the scientist in <Picture 1>. <Picture 2> is an empty calibration swatch, not an object.
+
+summary:
+[reference generation] Single scientist hurt animation for a graphic-noir game.
+
+retention_analysis:
+<Picture 1>: fully_preserved - identity, silhouette, wardrobe, opaque goggles and drawing style. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Opaque black goggles without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.
+<Picture 2>: not_preserved - empty calibration swatch only.
+
+detailed_description:
+At one second recoil briefly through the shoulders, bend knees, then recover to neutral by three seconds. Hold.
+Single complete scientist only. Empty hands. Fixed three-quarter screen-right camera, slightly elevated.
+Root remains centered, constant scale, full hair and boots within generous margins, ground at 90 percent.
+Uniform flat dark blue-gray background, no scenery, floor shadow, text, glow or particles.
+Sharp separate drawings without blur, blending or ghosting. No additional limbs or floating parts.
+External effects and modular equipment are rendered separately by the game.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

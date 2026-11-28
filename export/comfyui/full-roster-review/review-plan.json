@@ -1,0 +1,773 @@
+{
+  "excluded": "Old male base cop, explicitly pending replacement. Drone poison/radiation deaths excluded: immune.",
+  "clips": [
+    {
+      "id": "251-brute-cop-idle",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "252-brute-cop-walk",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "253-brute-cop-run",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "254-brute-cop-start-stop",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "255-brute-cop-alert",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "256-brute-cop-strike",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "257-brute-cop-combo",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "258-brute-cop-hurt",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "259-brute-cop-knockback",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "260-brute-cop-death-back",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "261-brute-cop-death-front",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "262-brute-cop-stunned",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "263-brute-cop-frozen",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "264-brute-cop-sick",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "265-brute-cop-hypnotized",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "266-brute-cop-tazed",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "267-brute-cop-burning",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "268-brute-cop-disguised-fooled",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "269-brute-cop-brace",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "270-brute-cop-charge",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "271-brute-cop-recovery",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "281-female-brute-cop-idle",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "282-female-brute-cop-walk",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "283-female-brute-cop-run",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "284-female-brute-cop-start-stop",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "285-female-brute-cop-alert",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "286-female-brute-cop-strike",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "287-female-brute-cop-combo",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "288-female-brute-cop-hurt",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "289-female-brute-cop-knockback",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "290-female-brute-cop-death-back",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "291-female-brute-cop-death-front",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "292-female-brute-cop-stunned",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "293-female-brute-cop-frozen",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "294-female-brute-cop-sick",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "295-female-brute-cop-hypnotized",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "296-female-brute-cop-tazed",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "297-female-brute-cop-burning",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "298-female-brute-cop-disguised-fooled",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "299-female-brute-cop-brace",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "300-female-brute-cop-charge",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "301-female-brute-cop-recovery",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "341-pursuer-hover",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "342-pursuer-chase",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "343-pursuer-accelerate",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "344-pursuer-fast-chase",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "345-pursuer-brake",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "346-pursuer-hurt",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "347-pursuer-shutdown",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "348-pursuer-death",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing render"
+    },
+    {
+      "id": "125-det-draw",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "126-det-aim-sweep",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "127-det-shoot",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "128-det-reload",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "129-det-alert",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "130-det-dodge",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "131-det-hurt",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "132-det-knockback",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "144-det-cornered",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "141-det-fooled",
+      "pack": "detective",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "383-undercover-run",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "384-undercover-start-stop",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "385-undercover-aim",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "386-undercover-three-shot",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "387-undercover-backpedal",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "388-undercover-flee",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "389-undercover-cornered",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "390-undercover-kick-windup",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "391-undercover-roundhouse",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "392-undercover-kick-recovery",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "393-undercover-hurt",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "394-undercover-stagger",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "395-undercover-stunned",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "397-undercover-sick",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "398-undercover-hypnotized",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "399-undercover-burning",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "400-undercover-search",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "401-undercover-death-back",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "402-undercover-death-front",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "403-undercover-death-poison",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "404-undercover-death-ash",
+      "pack": "undercover-cop",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "193-swat-death-back",
+      "pack": "swat-shield",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "194-swat-death-front",
+      "pack": "swat-shield",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "195-swat-death-side",
+      "pack": "swat-shield",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "196-swat-death-poison",
+      "pack": "swat-shield",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "197-swat-death-melt",
+      "pack": "swat-shield",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "198-swat-death-ash",
+      "pack": "swat-shield",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "431-surge-idle",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "432-surge-walk",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "433-surge-run",
+      "pack": "surge",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "435-surge-fire-run",
+      "pack": "surge",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "436-surge-brake",
+      "pack": "surge",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "437-surge-blink-out",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "438-surge-blink-in",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "439-surge-cast",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "440-surge-hurt",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "441-surge-stagger",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "442-surge-death",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "443-surge-death-poison",
+      "pack": "surge",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "446-surge-arrival-skid",
+      "pack": "surge",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "451-witch-idle",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "452-witch-walk",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "455-witch-cornered",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "456-witch-bottle-windup",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "457-witch-bottle-throw",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "458-witch-throw-recovery",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "459-witch-magic-windup",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "460-witch-magic-blast",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "461-witch-magic-recovery",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "462-witch-hurt",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "463-witch-stagger",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "464-witch-stunned",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "465-witch-frozen",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "466-witch-smoke-arrival",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "467-witch-death-side",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "468-witch-death-poison",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "469-witch-death-melt",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "470-witch-death-ash",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "471-witch-beam-channel",
+      "pack": "witch-scientist",
+      "steps": 16,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "421-female-cop-death-melt",
+      "pack": "radiation-deaths",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "425-undercover-death-melt",
+      "pack": "radiation-deaths",
+      "steps": 8,
+      "reason": "Review found generated external effects, stale branding, or incorrect equipment; simplify to isolated body motion."
+    },
+    {
+      "id": "481-brute-cop-death-poison",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    },
+    {
+      "id": "482-brute-cop-death-ash",
+      "pack": "brute-cop",
+      "steps": 8,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    },
+    {
+      "id": "483-female-brute-death-poison",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    },
+    {
+      "id": "484-female-brute-death-ash",
+      "pack": "female-brute-cop",
+      "steps": 8,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    },
+    {
+      "id": "485-pursuer-death-burnt",
+      "pack": "pursuer-drone",
+      "steps": 8,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    },
+    {
+      "id": "486-ironclad-death-poison",
+      "pack": "captain-ironclad",
+      "steps": 16,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    },
+    {
+      "id": "487-ironclad-death-ash",
+      "pack": "captain-ironclad",
+      "steps": 16,
+      "reason": "Missing dedicated special-death body variant; drone only receives a fire wreck, never poison/radiation."
+    }
+  ]
+}

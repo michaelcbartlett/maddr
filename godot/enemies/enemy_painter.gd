@@ -25,6 +25,7 @@ const CIV_STATES = {"idle": 4, "walk": 8, "panic": 8, "hurt": 1, "death": 4, "fr
 const DOG_STATES = {"idle": 2, "walk": 6, "attack": 3, "hurt": 1, "death": 4, "frozen": 1, "stunned": 1}
 const DRONE_STATES = {"idle": 4, "walk": 4, "attack": 2, "hurt": 1, "death": 4, "frozen": 1, "stunned": 2}
 const HERO_STATES = {
+	"witch":{"idle":4,"walk":8,"hurt":1,"death":4,"frozen":1,"stunned":1},
 	"vex": {"idle":2,"walk":6,"hurt":1,"death":4,"frozen":1,"stunned":1,"attack":3,"aim":2,"deploy":2},
 	"ironclad": {"idle": 2, "walk": 6, "hurt": 1, "death": 4, "frozen": 1, "stunned": 1, "windup": 2, "charge": 2, "air": 1, "slam": 1},
 	"surge": {"idle": 2, "walk": 6, "hurt": 1, "death": 4, "frozen": 1, "stunned": 1, "blink": 3, "cast": 2},
@@ -34,9 +35,12 @@ const HERO_STATES = {
 }
 
 ## Sprite keys (Enemy.spr values) -> family + spec.
-const KINDS = ["cop", "swat", "det", "riot", "dog", "drone", "civ_suit", "civ_tourist", "civ_granny", "civ_jogger",
+const KINDS = ["brute","brute_female","medic","medic_female","police_captain","fbi","hero_witch","cop", "cop_female", "swat_shield", "swat", "det", "riot", "dog", "drone", "civ_suit", "civ_tourist", "civ_granny", "civ_jogger",
 	"hero_ironclad", "hero_surge", "hero_glacia", "hero_paragon", "hero_viper", "hero_vex", "vex_sentry", "vex_mine",
-	"undercover", "undercover_hood", "swat_shield", "guard", "interceptor", "robodog", "tank"]
+	"undercover", "undercover_hood", "swat_shield", "guard", "interceptor", "robodog", "tank", "cop_clay", "det_clay"]
+
+## Restyled variants (e.g. "cop_clay") reuse their base kind's states and procedural fallback frames.
+static func base_kind(kind: String) -> String: return kind.trim_suffix("_clay")
 
 static func family(kind: String) -> String:
 	if kind.begins_with("hero_"): return "hero"
@@ -53,6 +57,9 @@ static func states(kind: String) -> Dictionary:
 	if kind.begins_with("civ_"): return CIV_STATES
 	if kind == "dog" or kind == "robodog" or family(kind) == "vehicle": return DOG_STATES
 	if kind in ["drone","vex_sentry","vex_mine"]: return DRONE_STATES
+	if kind in ["medic","medic_female","police_captain"]:
+		var support: Dictionary=HUMAN_STATES.duplicate();support.attack=1
+		return support
 	return HUMAN_STATES
 
 # ---------------------------------------------------------------- palettes / specs
@@ -258,7 +265,7 @@ func _pose(kind: String, state: String, i: int) -> Dictionary:
 
 # ---------------------------------------------------------------- humanoid
 func _humanoid(kind: String, pose: Dictionary, cell: Dictionary) -> Pixels:
-	var s: Dictionary = SPECS[kind]
+	var s: Dictionary = SPECS.get(kind,SPECS.get("hero_vex") if kind=="hero_witch" else SPECS.riot if kind.begins_with("brute") else SPECS.det)
 	var bd: Dictionary = DEFAULT_BUILD.duplicate(); bd.merge(s.get("build", {}), true)
 	var c := Pixels.new(cell.w, cell.h); var p := Pen.new(c, 0, 0)
 	var cx: float = cell.cx; var fy: float = cell.fy

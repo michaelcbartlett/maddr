@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the scientist in <Picture 1>. <Picture 2> defines the rigid green calibration pistol. <Video 1> is the colored stick-figure joint-motion reference, not final artwork.
+
+summary:
+[reference generation] Illustrated modular scientist holding and micro-aiming, following the exact guide.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact scientist identity, proportions, clean grayscale ink artwork and fixed three-quarter view. Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Where goggles are present, keep them opaque black without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.
+<Picture 2>: fully_preserved - rigid proxy shape, scale and grip relation.
+<Video 1>: partially_preserved - transfer shoulder, elbow, wrist and finger movement and timing only. Do not render mannequin shapes or colors.
+
+detailed_description:
+Raise the near foreground forearm from rest into the comfortable waist-to-chest-height pistol hold shown by the guide. Keep upper arm naturally attached. The illustrated hand wraps the green proxy handle: palm behind grip, fingers visibly curling around its front, thumb on its side. From 1.5 seconds onward hold this pose with only the tiny guide wrist variations. No large arm sweep.
+Draw the character sleeves, skin, hands and fingers in the SAME illustrated style as Picture 1. Never substitute 3D cylinders, geometric hands, mannequin pieces or mechanical arms. Maintain clean sleeve-to-arm joins and visible grip contact. Hand, wrist and proxy move together without sliding or detached parts.
+Body, head, hips, legs, feet and nonacting arm stay still. Fixed source camera, zoom, scale and framing. Full hair, boots, fingers and prop remain inside generous canvas margins. Flat dark blue-gray backdrop. Only the proxy may be green; no colored skin or clothing. No firing effects, rays, flashes, particles, lighting reflections, text, blur or ghosting. The game supplies the modular weapon separately after calibration-prop removal and exact MoGe processing.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

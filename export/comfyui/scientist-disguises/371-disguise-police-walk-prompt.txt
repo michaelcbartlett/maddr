@@ -1,0 +1,22 @@
+subject_definitions:
+<Subject 1> is the ONE disguised mad scientist in <Picture 1>.
+<Picture 2> is a calibration swatch only. Never render it.
+
+summary:
+[reference generation] A normal in-place walking loop in this exact disguise.
+
+retention_analysis:
+<Picture 1>: fully_preserved - original scientist face, white hair and eyebrows, black square glasses, toothy grin, proportions, full outfit, accessories, thick black outlines and chunky pixel-art palette.
+Exactly ONE blue police cap rests on his hair. No second cap, floating cap, stacked hat, extra badge or object above his head.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+Exactly one full-body character in the original three-quarter SCREEN-RIGHT view. Blue police cap, gold POLICE badges, blue jacket and star-patterned tie, burgundy shirt, white lab coat tails, belt radio and handcuffs, brown shoes. Restrained natural arm movement: upper arms hang almost vertically beside the ribs, elbows stay close to the body with only a slight fixed bend. Empty relaxed hands stay BELOW the belt and near their own hip throughout. Each arm swings only a few degrees forward and backward in the direction of travel, opposite its corresponding leg. Keep the shoulders level. Never swing an arm across the chest, lift a hand to the stomach, pump the elbows outward, punch, wave or make a marching gesture. Maintain continuous small alternating steps from the first frame through the last, without an idle introduction.
+Only a relaxed standard walking loop: alternate left/right leg steps, gentle natural torso bob, attached hair and coat sway. Walk IN PLACE with fixed root; the game supplies world travel. Keep body scale and limb lengths constant. Match first and last walking phase. No running, hopping, attack, gesture, disguise change or transformation.
+Keep every hat, leaf, sign, cane, hair, hand and shoe inside the frame with generous margin. Locked camera, no pan, zoom, orbit or cuts. Uniform flat dark blue-gray background, no ground shadow or scenery. No other person, extra limb, weapon, smoke, particles, lettering changes, blur, ghosting or smoothing. The game supplies transformation smoke separately.
+
+overall_soundscape:
+Silent. No speech, sound effects or music.
+
+non_diegetic_music:
+N/A

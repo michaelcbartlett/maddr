@@ -1,0 +1,8 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\206-k9-alert-bark\\111804_00001_audio.mp4",
+  "source_sha256": "c07650355f4dce201e239d39b0b0b91a399ef0eee0bed0b97dcad282cc4e0863",
+  "frames": 124,
+  "fps": 24,
+  "method": "AI-cleaned blank badge composited with tracked position/scale/rotation and local shading; original video retained",
+  "unpatched_frames": []
+}

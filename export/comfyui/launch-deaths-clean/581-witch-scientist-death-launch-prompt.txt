@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the original subject in <Picture 1>.
+<Picture 2> is calibration only.
+
+summary:
+[reference generation] Quiet reclining pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - exact older woman's face and cheek beauty mark, purple eyes behind black glasses, swept white/lavender hair, purple witch hat with gold band and green skull medallion, goggles, gold hoops, purple/gold collar and skull clasp, white torn lab coat over purple dress, belt and colored vials, skull-screen device and tubes, purple gloves and buckled boots, ONE corked round flask of green liquid in original screen-right hand. Preserve chunky pixel clusters, proportions, outlines and palette. The other hand is empty. Follow explicit release or death transformations when specified.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+Bend both knees and lift both boots slightly, lean the torso back 35 degrees and tilt the head back by 0.8 seconds. The arms stay loosely bent close to the torso, original held objects still gripped. Hold this complete reclining silhouette at one coordinate until 2.8 seconds. Slowly rotate the attached torso and legs together onto the near side and lower by 3.8 seconds, then hold still to the end. The complete image contains exclusively this one original subject with attached original clothing and equipment, and a completely flat solid dark blue-gray background. Every pixel outside the original subject remains the same flat background color throughout. Joint movement only. Fixed central root coordinate, camera and scale, original three-quarter screen-right view. Generous empty margin around the whole subject in every pose. Sharp opaque pixel-art contours.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

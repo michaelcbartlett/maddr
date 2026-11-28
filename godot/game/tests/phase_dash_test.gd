@@ -52,10 +52,11 @@ func _run() -> void:
 	_release(); _steps(12); _check(absf(a.P.x-ended)<1.0,"an early press outside the buffer is dropped")
 	_steps(40); _tap(); _check(a.dash.active(),"dash is ready again after the cooldown")
 	a.dash.reset(); a.dash.cd = 1e-9; _tap(); _check(a.dash.active(),"a rounding crumb on the cooldown does not eat the press")
-	var run = root.get_node("Run"); run.selected_consumable = run.CONSUMABLE_IDS[0]
-	for id in run.CONSUMABLE_IDS: run.consumable_charges[id] = 0
-	run.consumable_charges[run.CONSUMABLE_IDS[-1]] = 1; run.cycle_consumable()
-	_check(run.selected_consumable == run.CONSUMABLE_IDS[-1],"switching reaches every consumable")
+	var run = root.get_node("Run")
+	for id in ["disguise","grenade","tesla_coil"]: run.consumables_owned[id] = true
+	run.recompute(); var seen := {}
+	for i in 3: run.cycle_ability_x(); seen[run.ability_slot("x")] = true
+	_check(seen.size() == 2 and not seen.has(run.ability_slot("y")),"swapping X reaches every owned ability not already on Y")
 	a.character_studio = false; a.dash.t = 0.0; a.dash.safe_t = 0.0; a.hurt_player(5.0)
 	_check(a.P.hp < 30.0,"damage lands again after the dash"); a.character_studio = true
 	# bullets pass straight through a phased body

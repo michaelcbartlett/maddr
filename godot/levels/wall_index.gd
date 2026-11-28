@@ -8,6 +8,7 @@ func rebuild(walls: Array) -> void:
 	buckets.clear(); records = walls
 	for index in walls.size():
 		var rect: Rect2 = walls[index].rect
+		if walls[index].has("shot_rect"):rect=rect.merge(walls[index].shot_rect)
 		for y in range(floori(rect.position.y/CELL),floori(rect.end.y/CELL)+1):
 			for x in range(floori(rect.position.x/CELL),floori(rect.end.x/CELL)+1):
 				var key = Vector2i(x,y)

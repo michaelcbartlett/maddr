@@ -1,4 +1,5 @@
 extends Node2D
+const StreetlightArt=preload("res://levels/streetlight_art.gd")
 ## One arena prop drawn in 3/4 view: a top face lifted `h` px above its footprint plus a visible front face.
 ## The origin is the bottom-centre of the footprint (the collision rect), so the actors' y-sort draws the
 ## villain and cops behind a prop when they stand north of it and in front of it when they stand south.
@@ -16,6 +17,7 @@ var lamp := Color.WHITE
 var time := 0.0
 var _sb := StyleBoxFlat.new()
 var record: Dictionary = {}
+var city_sprite: Sprite2D
 
 func setup(p: Dictionary, theme: Dictionary) -> void:
 	record = p
@@ -25,10 +27,28 @@ func setup(p: Dictionary, theme: Dictionary) -> void:
 	position = Vector2(r.get_center().x, r.end.y)
 	time = float(variant) * 1.37
 	_sb.anti_aliasing = true; _sb.anti_aliasing_size = 0.7
+	if p.has("city_asset"):
+		city_sprite=Sprite2D.new();city_sprite.texture=preload("res://levels/street_furniture.gd").texture(p.city_asset)
+		city_sprite.centered=false;city_sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		city_sprite.position=Vector2(-city_sprite.texture.get_width()/2.0,-city_sprite.texture.get_height())
+		var grade:=ShaderMaterial.new();grade.shader=preload("res://levels/city_prop.gdshader");city_sprite.material=grade
+		add_child(city_sprite)
+	if kind=="lamp_post":
+		var sprite:=Sprite2D.new();sprite.name="Streetlight";sprite.centered=false
+		sprite.texture=StreetlightArt.texture();sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.scale=Vector2.ONE*StreetlightArt.LOCAL_SCALE;sprite.position=-StreetlightArt.BASE_ANCHOR*StreetlightArt.LOCAL_SCALE
+		add_child(sprite)
+		var bulb:=Sprite2D.new();bulb.name="Bulb";bulb.centered=false;bulb.texture=StreetlightArt.ALBEDO
+		bulb.region_enabled=true;bulb.region_rect=StreetlightArt.BULB_REGION
+		bulb.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;bulb.scale=sprite.scale
+		bulb.position=(StreetlightArt.BULB_REGION.position-StreetlightArt.BASE_ANCHOR)*StreetlightArt.LOCAL_SCALE
+		var unlit:=CanvasItemMaterial.new();unlit.light_mode=CanvasItemMaterial.LIGHT_MODE_UNSHADED;bulb.material=unlit
+		bulb.self_modulate=lamp.lightened(0.4);add_child(bulb)
 
 func _process(dt: float) -> void:
 	time += dt
 	z_index = -1 if record.get("broken", false) else 0
+	if city_sprite!=null:city_sprite.visible=not record.get("broken",false)
 	var wear := 1.0 - float(record.get("hp", 1.0)) / maxf(1.0, float(record.get("max_hp", 1.0)))
 	self_modulate = Color.WHITE.lerp(Color("#68605a"), wear * 0.25 + float(record.get("char", 0.0)) * 0.5)
 	if record.get("flash", 0.0) > 0.0: self_modulate = self_modulate.lightened(0.35)
@@ -86,6 +106,7 @@ func _draw() -> void:
 	if record.get("broken", false) and kind != "case":
 		_draw_wreck(); _draw_fire()
 		return
+	if city_sprite!=null:_draw_city_contact()
 	match kind:
 		"car": _draw_car_h() if size.x > size.y else _draw_car_v()
 		"pillar": _draw_pillar()
@@ -97,6 +118,23 @@ func _draw() -> void:
 		"lamp_post": _draw_lamp_post()
 	if not record.get("broken", false): _draw_damage()
 	_draw_fire()
+
+func _city_shadow(at: Vector2, radius: Vector2, alpha: float) -> void:
+	draw_set_transform(at,0,radius)
+	draw_circle(Vector2.ZERO,1.3,Color(0.025,0.025,0.035,alpha*0.25))
+	draw_circle(Vector2.ZERO,1.0,Color(0.025,0.025,0.035,alpha*0.45))
+	draw_circle(Vector2.ZERO,0.7,Color(0.025,0.025,0.035,alpha*0.3))
+	draw_set_transform(Vector2.ZERO)
+
+func _draw_city_contact() -> void:
+	var id: String=record.city_asset
+	_city_shadow(Vector2(0,-size.y*0.3),Vector2(size.x*0.46,maxf(3.0,size.y*0.32)),0.16)
+	if id in ["bench","dumpster","bus_shelter"]:
+		var width: float=city_sprite.texture.get_width()
+		for side in [-1.0,1.0]:
+			_city_shadow(Vector2(side*width*0.37,-1),Vector2(5.0,2.2),0.4)
+			_city_shadow(Vector2(side*width*0.32,-size.y*0.65),Vector2(4.0,1.6),0.25)
+	else:_city_shadow(Vector2(0,-2),Vector2(size.x*0.44,3.0),0.32)
 
 func _draw_damage() -> void:
 	for mark in record.get("marks", []):
@@ -470,13 +508,7 @@ func _draw_server() -> void:
 
 # ---------------- street lamp post (solid base; elevated fixture) ----------------
 func _draw_lamp_post() -> void:
-	draw_rect(Rect2(-5, -6, 10, 6), Color("#22282a")); draw_rect(Rect2(-4, -7, 8, 2), Color("#3a4246"))
-	_grad(Rect2(-2, -66, 4, 61), Color("#4a5458"), Color("#2a3032"), true)
-	draw_rect(Rect2(-2, -68, 20, 3), Color("#3a4246"))
-	_rr(Rect2(10, -70, 16, 7), Color("#2a3032"), 3)
-	# The painted cap stays dark; the small underside is the exposed emitter.
-	draw_rect(Rect2(10,-70,16,3),Color("#151c25"))
-	draw_rect(Rect2(12, -64, 12, 2), lamp.lightened(0.4))
+	pass # The shared Sprite2D/CanvasTexture owns the artwork, normals and reflection source.
 
 ## Emissive points for the arena's light pool / additive layer: [{pos (global), col, e, r, glow}]
 func glows() -> Array:
@@ -507,5 +539,5 @@ func glows() -> Array:
 		"ac_unit":
 			if variant % 2 == 0 and fmod(time, 1.6) < 0.25: out.append({"pos": gp + Vector2(size.x / 2.0 - 6, -h - size.y + 5), "col": Color("#ff3030"), "e": 0.9, "r": 50.0, "glow": 6.0})
 		"lamp_post":
-			out.append({"pos": to_global(Vector2(18, -63)), "col": lamp, "e": 0.0, "r": 0.0, "glow": 12.0*scale.x})
+			out.append({"pos": to_global(StreetlightArt.BULB_OFFSET), "col": lamp, "e": 0.0, "r": 0.0, "glow": 12.0*scale.x})
 	return out

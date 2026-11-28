@@ -120,35 +120,27 @@ func _run() -> void:
 		else:
 			_check(not seen.has("interceptor") and not seen.has("tank"), "cars and tanks never spawn on %s" % theme)
 	run.SPAWN_TABLE = saved_table
-	# Supplies are separate from modules and survive wave transitions.
+	# Abilities are one-time unlocks, separate from modules, equipped on X or Y and limited by cooldowns.
 	_start(); run.scrap = 1000
-	for kind in run.CONSUMABLE_IDS:
-		_check(not run.buy_consumable(kind), "%s refills need its kit first" % kind)
-	for kit in ["kit_disguise","kit_grenade","kit_shrink_pill","kit_enlarge_pill","kit_tesla_coil"]:
+	for kit in ["kit_disguise","kit_grenade","kit_tesla_coil"]:
 		var it: Dictionary = run.ITEM[kit]
 		_check(run.item_available(it), "%s is offered before it is owned" % kit)
 		run.offers = [{"it":it,"price":run.wave_price(it.c),"sold":false}]
-		_check(run.buy(0) and run.consumable_charges[it.consumable] == 3, "%s gives 3 charges" % kit)
+		_check(run.buy(0) and run.owns_consumable(it.consumable), "%s unlocks its ability" % kit)
 		_check(not run.item_available(it) and not run.build.items.has(kit), "%s is a one-time unlock, not a module" % kit)
-	for kind in run.CONSUMABLE_IDS: run.consumable_charges[kind] = 0
-	run.selected_consumable = "disguise"
-	for kind in run.CONSUMABLE_IDS:
-		var cash: int = run.scrap
-		_check(run.buy_consumable(kind) and run.scrap == cash-run.wave_price(run.CONSUMABLE_PRICES[kind]), "%s purchase pays the displayed price" % kind)
-		_check(not run.CNT.has(kind) and not run.build.items.has(kind), "%s never occupies a module or arm slot" % kind)
-	_check(run.selected_consumable == "disguise", "the first supply bought becomes active")
-	run.cycle_consumable(); _check(run.selected_consumable == "grenade", "cycling selects another carried supply")
-	run.buy_consumable("grenade"); run.buy_consumable("grenade")
-	var cash: int = run.scrap
-	_check(not run.buy_consumable("grenade") and run.scrap == cash and run.consumable_charges.grenade == 3, "full pockets reject a fourth grenade without charging scrap")
+	for kit in ["kit_shrink_pill","kit_enlarge_pill"]:
+		_check(not run.item_available(run.ITEM[kit]), "%s is parked out of the shop" % kit)
+	_check(run.ability_slot("x") == "disguise" and run.ability_slot("y") == "grenade", "the first two abilities fill X then Y")
+	run.assign_ability("tesla_coil","y")
+	_check(run.ability_slot("y") == "tesla_coil" and run.owns_consumable("grenade"), "assigning a third ability replaces only that button")
 	run.wave = 2; a.start_wave()
-	_check(run.consumable_charges.grenade == 3, "unused charges survive the next wave")
+	_check(run.ability_slot("x") == "disguise" and run.ability_slot("y") == "tesla_coil", "assignments survive the next wave")
 	# Disguise breaks every hostile AI family, including a committed boss attack.
-	_start(20); run.consumable_charges.disguise = 1
+	_start(20); run.consumables_owned["disguise"] = true
 	for kind in ["cop","det","swat_shield","interceptor","robodog","guard","tank","boss"]:
 		var e = a.make_enemy(kind,1000,550)
 		e.action_phase = "windup"; e.action_t = 0.5; e.charging = 0.5
-	_check(a.consumables.activate(a) and run.consumable_charges.disguise == 0, "using disguise spends exactly one charge")
+	_check(a.consumables.use_ability(a,"disguise") and a.consumables.cooldown("disguise") > 0.0, "using disguise starts its cooldown")
 	a.ebul.clear()
 	for frame in 120:
 		for e in a.enemies: e.tick(1.0/60.0)
@@ -159,12 +151,14 @@ func _run() -> void:
 	a.ebul.clear(); var swat = a.make_enemy("swat",1050,550); swat.shoot_cd = 0; swat.tick(0.01)
 	_check(not a.ebul.is_empty(), "enemies reacquire the villain after disguise ends")
 	# Throw a grenade with the real consumable control, then verify its blast.
-	_start(); run.selected_consumable = "grenade"; run.consumable_charges.grenade = 1
+	_start(); run.consumables_owned["grenade"] = true; run.recompute(); run.assign_ability("grenade","x")
 	var near = a.make_enemy("riot",1020,550); near.hp = 1000
 	var far = a.make_enemy("riot",1200,550); far.hp = 1000
 	await process_frame
-	Input.action_press("consume"); a.consumables.tick(a,0.01,false); Input.action_release("consume")
-	_check(a.consumables.grenades.size() == 1 and run.consumable_charges.grenade == 0, "X / Q throws one paid grenade")
+	Input.action_press("consume"); a._update_play(0.01); Input.action_release("consume")
+	_check(a.consumables.grenades.size() == 1 and a.consumables.cooldown("grenade") > 0.0, "X / Q throws one grenade and starts its cooldown")
+	a.consumables.use_cd = 0.0
+	_check(not a.use_ability_slot("x") and a.consumables.grenades.size() == 1, "the grenade cannot be thrown again during its cooldown")
 	for frame in 60: a.consumables.tick(a,1.0/60.0,false)
 	_check(near.hp < 1000 and far.hp == 1000 and a.consumables.grenades.is_empty(), "grenade explodes after its fuse and only damages foes in the blast")
 	# Teleport Pads are a B action now (not a supply): two placements, one traversal either way, then a long cooldown.
@@ -172,7 +166,7 @@ func _run() -> void:
 	_check(run.ITEM.has("teleport") and run.ITEM.teleport.get("action", "") == "teleport", "teleport pads are a B-button action")
 	for reverse in [false,true]:
 		_start(); run.build.items.append("teleport"); run.recompute()
-		_check(run.equipped_action() == "teleport", "buying the pads puts them on B")
+		_check(run.ability_slot("x") == "teleport", "owning the pads equips them on a free ability button")
 		_check(a.BossAbilities.start_action(a, "teleport") and a.consumables.pads.size() == 1, "B places the first pad")
 		a.consumables.use_cd = 0
 		_check(not a.BossAbilities.start_action(a, "teleport") and a.consumables.pads.size() == 1, "second pad cannot overlap the first")
@@ -185,16 +179,14 @@ func _run() -> void:
 		_check(a.action_cooldown >= 13.9, "the trip starts a long cooldown")
 		a.consumables.use_cd = 0
 		_check(not a.BossAbilities.start_action(a, "teleport") and a.consumables.pads.is_empty(), "no new pads until the cooldown ends")
-	_start(); run.scrap = 0; run.consumables_owned = {"disguise":true}
-	_check(not run.buy_consumable("disguise") and run.consumable_charges.disguise == 0, "insufficient scrap never grants free supplies")
-	_check(not a.consumables.activate(a), "Y with no supplies is harmless")
+	_start(); run.scrap = 0
+	var kit: Dictionary = run.ITEM["kit_disguise"]; run.offers = [{"it":kit,"price":run.wave_price(kit.c),"sold":false}]
+	_check(not run.buy(0) and not run.owns_consumable("disguise"), "insufficient scrap never grants a free ability")
+	_check(not a.use_ability_slot("x") and not a.use_ability_slot("y"), "X and Y with no abilities are harmless")
 	_start(); run.build.items.append("teleport"); run.recompute()
 	a.BossAbilities.start_action(a, "teleport"); a.end_wave(); a.start_wave()
 	_check(a.consumables.pads.is_empty() and a.action_cooldown == 0.0, "unused pads are cleared at wave end without costing the cooldown")
-	_start(); run.consumable_charges.disguise = 1; run.consumable_charges.grenade = 1
-	run.spend_consumable()
-	_check(run.selected_consumable == "grenade", "using the final charge selects the next carried supply")
-	_start(); run.consumable_charges.disguise = 1; a.consumables.activate(a)
+	_start(); run.consumables_owned["disguise"] = true; a.consumables.use_ability(a,"disguise")
 	run.build.off = {"kind":"gun","ammo":0,"frame":0,"items":[]}; run.recompute()
 	Input.action_press("fire_off"); a._update_play(0.01); Input.action_release("fire_off")
 	_check(a.P.disguise_t <= 0.0, "rear-gun fire also breaks disguise")

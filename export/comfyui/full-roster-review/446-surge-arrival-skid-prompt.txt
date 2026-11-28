@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One controlled full-body joint-pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the same man, brown swept hair, navy eye mask, gold ear discs, navy suit, gold geometric trim and chest emblem, cyan fabric strips, belt, gloves, knee pads and boots. Both hands stay empty. Preserve the original shapes, proportions, palette, outline and attached accessories. Follow an explicitly described final silhouette transformation when present.
+<Picture 2>: not_preserved.
+
+detailed_description:
+Walk rapidly in place from 0.4 to 1.4s, then plant leading boot, bend both knees and lean torso backward slightly. Hold that stopping pose to 2.5s. Stand upright by 3.4s and hold.
+Face the original three-quarter direction. Fixed camera, root position and scale except the explicitly described body lowering or final silhouette transformation. Keep the complete subject and all attached accessories within generous empty canvas margins. Crisp chunky pixel-art frames.
+The complete image contains exclusively the original one subject, its attached original clothing/equipment, and a flat solid dark blue-gray backdrop. Every other part of the image stays empty. The ground is invisible.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

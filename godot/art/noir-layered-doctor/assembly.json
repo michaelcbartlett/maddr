@@ -1,0 +1,75 @@
+{
+  "facing": "southeast",
+  "size": [
+    768,
+    768
+  ],
+  "ground": [
+    384,
+    740
+  ],
+  "waist": [
+    384,
+    430
+  ],
+  "layers": {
+    "upper-body": {
+      "source_crop": [
+        124,
+        28,
+        982,
+        1283
+      ],
+      "scale": 0.44223107569721115,
+      "origin": [
+        195,
+        55
+      ]
+    },
+    "lower-body": {
+      "source_crop": [
+        97,
+        77,
+        1162,
+        1216
+      ],
+      "scale": 0.29850746268656714,
+      "origin": [
+        238,
+        400
+      ]
+    },
+    "grip": {
+      "scale": 0.4,
+      "origin": [
+        223,
+        245
+      ],
+      "source_shoulder": [
+        180,
+        220
+      ],
+      "socket": [
+        295,
+        333
+      ]
+    },
+    "offhand": {
+      "scale": 0.3,
+      "origin": [
+        440,
+        256
+      ],
+      "source_shoulder": [
+        90,
+        245
+      ],
+      "socket": [
+        467,
+        330
+      ]
+    }
+  },
+  "status": "first-facing assembly study; directional locomotion pending",
+  "upper_source_sha256": "471aa5a773630c29f04e541454f9f4d59369cad9dd5dcac27835386c99db0a6e"
+}

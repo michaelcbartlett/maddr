@@ -1,0 +1,157 @@
+{
+  "clips": [
+    {
+      "id": "129-magnet-southeast",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "0346d2d89bee242ee1ddd47a3b7ef3638590c8ed751f7d8945a66e5cb8450bb6",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "129-magnet-east",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "bdc145c3558186c1bebc7494ef32a79ae2908385e8c2dbcfcb33630ae9b28870",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "129-magnet-northwest",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "9076bc87dc1bc25a3fe9b4b2046aa83b72dadfb7e65016ee2a134265977f6db2",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "118-tesla-helmet-southeast",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "0346d2d89bee242ee1ddd47a3b7ef3638590c8ed751f7d8945a66e5cb8450bb6",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "118-tesla-helmet-east",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "bdc145c3558186c1bebc7494ef32a79ae2908385e8c2dbcfcb33630ae9b28870",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "118-tesla-helmet-northwest",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "9076bc87dc1bc25a3fe9b4b2046aa83b72dadfb7e65016ee2a134265977f6db2",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "119-bionic-arm-southeast",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "0346d2d89bee242ee1ddd47a3b7ef3638590c8ed751f7d8945a66e5cb8450bb6",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "119-bionic-arm-east",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "bdc145c3558186c1bebc7494ef32a79ae2908385e8c2dbcfcb33630ae9b28870",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    },
+    {
+      "id": "119-bionic-arm-northwest",
+      "status": "pending",
+      "source": "",
+      "source_sha256": "",
+      "selected_frames": [],
+      "reason": "",
+      "scientist_body_sha256": "9076bc87dc1bc25a3fe9b4b2046aa83b72dadfb7e65016ee2a134265977f6db2",
+      "needs": [
+        "isolated equipment alpha",
+        "exact-frame normals",
+        "attachment socket",
+        "front/back occlusion masks",
+        "all current animation poses",
+        "in-game review"
+      ]
+    }
+  ]
+}

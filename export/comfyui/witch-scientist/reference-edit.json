@@ -1,0 +1,6 @@
+{
+  "tool": "built-in image_gen",
+  "original": "references/source.png",
+  "output": "references/witch-neutral-alpha.png",
+  "prompt": "Edit target: supplied scientist-witch pixel-art character. Prepare a neutral animation reference while preserving EXACT identity and costume: purple floppy witch hat with green skull medallion, goggles atop white/lavender wild hair, black glasses with purple eyes, cheek beauty mark, gold hoop earrings, purple/gold collar with skull clasp, white torn lab coat over purple dress, belt vials and skull device, gloves and buckled boots. Preserve chunky pixel clusters, black outlines, palette, body proportions and three-quarter facing screen-right. Only change pose and effects: lower the raised flask-holding arm so the SAME single round glass flask of green liquid hangs calmly beside her hip, with a fitted cork, firmly held in the SAME hand. Lower her other empty hand to a relaxed natural position. Feet planted in neutral ready stance. Remove ALL floating green vapor, floor shadow and dark background. Real transparent alpha background, entire character including every hat tip, hair tip, flask, hands and boots inside image with margin. No change of face, hair, outfit, accessories, age, style or proportions. No magic, smoke, glowing cloud, particles, symbols, text or extra objects."
+}

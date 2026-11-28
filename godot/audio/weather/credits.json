@@ -1,0 +1,18 @@
+{
+  "rain": {
+    "title": "Rain (loopable)",
+    "author": "Ylmir",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/rain-loopable",
+    "original_file": "1.ogg from Rain OGG.zip",
+    "changes": "None; played quietly as a looping stream."
+  },
+  "thunder": {
+    "title": "100 CC0 SFX #2",
+    "author": "rubberduck",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/100-cc0-sfx-2",
+    "original_file": "sfx100v2_thunder_01.ogg",
+    "changes": "None; playback volume and pitch varied in engine."
+  }
+}

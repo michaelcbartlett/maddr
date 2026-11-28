@@ -1,0 +1,11 @@
+{
+  "source": "User supplied gothic lab reference, or explicitly requested imagegen edit",
+  "source_sha256": "31767b4e2272f1074e20cbff27adaf853c69e62bc1d60856be53654fc941c7f0",
+  "normal_mode": "moge-2",
+  "model": "moge_2_vitl_normal_fp16.safetensors",
+  "cache_key": "923204137295d1dda52c5874",
+  "size": [
+    1671,
+    941
+  ]
+}

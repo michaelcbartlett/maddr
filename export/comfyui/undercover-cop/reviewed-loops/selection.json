@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "status": "reviewed-clean-sections; not installed in game",
+  "clips": [
+    {
+      "state": "idle",
+      "source_id": "381-undercover-idle",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\381-undercover-idle\\204512_00001_audio.mp4",
+      "source_sha256": "7b111cf0dfd818e3943722555234885eaec1a13c021c82ccacb044fe2a07a36d",
+      "source_frames": [
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        122,
+        121,
+        120,
+        119,
+        118,
+        117,
+        116,
+        115,
+        114,
+        113
+      ],
+      "fps": 24,
+      "loop": true,
+      "derivative": "idle-clean-loop.mp4",
+      "derivative_sha256": "78ab39f863469aa9ff50abf18660803b706749079e4d1c5980e615a3536db3d3",
+      "note": "Clean lowered-pistol tail; forward/reverse breathing loop.",
+      "moge": "Pending; use original source frame IDs or exact lossless derivative, never the scaled GIF."
+    },
+    {
+      "state": "walk",
+      "source_id": "382-undercover-walk",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\382-undercover-walk\\204649_00001_audio.mp4",
+      "source_sha256": "a7592248aaf321b9ed5fc0940a32b068a0263378c69309d1e1fd439f38d3d8be",
+      "source_frames": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "fps": 24,
+      "loop": true,
+      "derivative": "walk-clean-loop.mp4",
+      "derivative_sha256": "a46fd1dec272746394bcf085d22ae671fb181c16e422cb37523c73a55cf00414",
+      "note": "One full clean gait cycle after firing and smoke stop.",
+      "moge": "Pending; use original source frame IDs or exact lossless derivative, never the scaled GIF."
+    }
+  ]
+}

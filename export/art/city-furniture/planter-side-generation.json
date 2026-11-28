@@ -1,0 +1,10 @@
+{
+  "tool": "built-in imagegen",
+  "source": "C:\\Users\\micha\\.codex\\generated_images\\01a20ee8-ba38-7e91-b803-3e306ef6a677\\exec-4d0077be-f06a-49b6-9deb-874e59b00c29.png",
+  "reference": "godot/art/street/furniture/planter.png",
+  "prompt": "Matching upright end-on world-space 90-degree view; long trough north-south, same elevated orthographic camera, muted brick and shrubs, transparent background.",
+  "native_size": [
+    48,
+    119
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "hero_ironclad",
+  "animation": "air",
+  "frame_width": 155,
+  "frame_height": 146,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    97,
+    163
+  ],
+  "anchors": [
+    {
+      "head": [
+        17.92,
+        -89.60000000000001
+      ],
+      "eye": [
+        24.64,
+        -80.64
+      ],
+      "eye_far": [
+        13.44,
+        -80.64
+      ],
+      "chest": [
+        0,
+        -47.04
+      ],
+      "hand_n": [
+        28.0,
+        -44.800000000000004
+      ],
+      "hand_f": [
+        -22.400000000000002,
+        -39.199999999999996
+      ],
+      "muzzle": [
+        47.04,
+        -61.60000000000001
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "328-ironclad-air-loop",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\328-ironclad-air-loop\\213840_00001_audio.mp4",
+  "source_sha256": "8fee6b38b07386c1fabb932c3d07ddfcdd6fe156e3cb84bbba268728246fd7c0",
+  "source_frames": [
+    50
+  ],
+  "normal_frame_keys": [
+    "abc89a0b37558ca5a51f72ae"
+  ]
+}

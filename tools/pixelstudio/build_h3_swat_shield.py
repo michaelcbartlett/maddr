@@ -11,7 +11,7 @@ from build_h3_sprite_pack import PACK, PALETTE
 import queue_h3_animations as queue
 
 OUT = PACK.parent / 'swat-shield'
-SOURCE = Path.home() / 'Downloads/riot police.png'
+SOURCE = OUT / 'references/source.png'
 BG = (22, 29, 40)
 CLEAN = 'No sparks, stars, smoke, dust, speed lines, flashes, impact marks or loose particles; the game adds effects. No other character or target.'
 STILL = 'His root stays in place; the game supplies horizontal movement. '
@@ -184,7 +184,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('--source', type=Path, default=SOURCE)
     args = parser.parse_args(); refs = OUT/'references'; refs.mkdir(parents=True, exist_ok=True)
     if not args.source.exists(): parser.error('Missing source image: '+str(args.source))
-    shutil.copy2(args.source, refs/'source.png')
+    if args.source.resolve()!=(refs/'source.png').resolve():shutil.copy2(args.source, refs/'source.png')
     reference(args.source, refs/'swat.png', 430, 690); reference(args.source, refs/'swat-small.png', 305, 625)
     shutil.copy2(PACK/'references/proxy-grip.png', refs/'proxy-grip.png')
     # Geometric prop calibration plate, not final game art.
@@ -203,6 +203,7 @@ def main():
         if 'tazed' in ident: extra=CLEAN+' Only thin cyan light attached to his body; no separate lightning bolts or arcs.'
         if 'burning' in ident: extra='Only small attached flames; no smoke, embers, floating flames or other characters.'
         text=prompt(summary,action,size,kind,'grenade' in ident,'death-melt' in ident or 'death-ash' in ident,extra)
+        text=text.replace('NYPD chest and shoulder patches','blank chest plate and generic gold shoulder crest').replace('existing NYPD panel','blank dark panel').replace('Preserve existing NYPD markings without adding new lettering.','Keep the shield and chest panels blank. No NYPD, MTA, real agency names or invented lettering.')
         rows.append(dict(id=ident,seconds=5,fps=24,subject_reference='swat-small.png' if size=='small' else 'swat.png',
                          item_reference='grenade-proxy.png' if 'grenade' in ident else 'proxy-grip.png',
                          motion_reference='guide-'+kind+'.mp4' if kind else None,prompt=text))

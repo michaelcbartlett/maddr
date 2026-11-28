@@ -1,6 +1,6 @@
 extends RefCounted
 ## LT / right mouse: the natural off hand shoves even with a third arm equipped.
-## It does no damage itself. Solid-object impacts hurt; enemy bumps only stagger and transfer the push.
+## Base shove displaces; Palm Driver adds contact damage. Solid-object impacts also hurt.
 
 const RANGE := 118.0           # reach from his centre, plus the enemy's radius
 const HALF_ANGLE := 0.87       # about 50 degrees either side of the aim
@@ -14,6 +14,7 @@ const SWING := 0.34            # arm animation
 const CONTACT := 0.10          # the palm lands this long after the press
 const BUFFER := 0.12
 const SLAM_STUN := 0.9
+const Status=preload("res://game/mobility_status.gd")
 const BUMP_STUN := 0.5
 
 var cd := 0.0
@@ -48,20 +49,29 @@ func update(a, dt: float, run, blocked: bool, pointing := NAN) -> void:
 
 func _strike(a) -> void:
 	# `aim` is live, so a turn during the wind-up still counts.
+	var stats: Dictionary=a.get_node("/root/Run").S
+	var coating:=Status.coating(stats,"shove")
+	var reach:=RANGE*(1.0+float(stats.get("shoveAreaPct",0.0)))
+	var arc:=minf(PI*0.85,HALF_ANGLE*(1.0+float(stats.get("shoveAreaPct",0.0))))
 	var origin := Vector2(a.P.x, a.P.y); var forward := Vector2.from_angle(aim); var caught := 0
 	for e in a.enemies:
-		if e.dead or e.ally or e.boss or e.vehicle or e.behavior in ["vex_sentry", "vex_mine"]: continue
+		if e.dead or e.ally or e.vehicle or e.behavior in ["vex_sentry", "vex_mine"]: continue
 		var to := Vector2(e.x, e.y) - origin; var gap := to.length()
-		if gap > RANGE + e.r: continue
+		if gap > reach + e.r: continue
 		if gap > POINT_BLANK + e.r:
-			if absf(forward.angle_to(to)) > HALF_ANGLE: continue
+			if absf(forward.angle_to(to)) > arc: continue
 		elif forward.dot(to) < -4.0: continue
 		if not a.nav.clear_segment(origin, Vector2(e.x, e.y), 0.0): continue
-		var share := lerpf(1.0, FAR_SHARE, clampf(gap / RANGE, 0.0, 1.0)) * (HEAVY_SHARE if e.heavy else 1.0)
+		var share := lerpf(1.0, FAR_SHARE, clampf(gap / reach, 0.0, 1.0)) * (HEAVY_SHARE if e.heavy else 1.0)
+		if float(stats.get("shoveDamage",0.0))>0.0:a.hit(e,float(stats.shoveDamage),{"element":"physical"})
+		if e.dead: caught+=1;continue
+		Status.apply(a,e,coating)
+		if e.dead:caught+=1;continue
+		if e.boss:caught+=1;continue # coatings apply, but bosses cannot be shoved around
 		# Mostly straight ahead with a little spread, so a crowd fans away from him.
-		_send(e, (forward * 1.6 + to.normalized()).normalized(), DISTANCE * share, [])
+		_send(e, (forward * 1.6 + to.normalized()).normalized(), DISTANCE * share*(1.0+float(stats.get("shovePushPct",0.0))), [])
 		caught += 1
-	waves.append({"at": origin, "aim": aim, "t": 0.22})
+	waves.append({"at": origin, "aim": aim, "t": 0.22,"reach":reach,"arc":arc,"color":Status.color(coating)})
 	a.snd("punch" if caught > 0 else "throw")
 	if caught > 0:
 		a.shake = maxf(a.shake, 3.0); a.get_node("/root/Controls").rumble(0.2, 0.45, 90)
@@ -119,7 +129,7 @@ func draw(g: Node2D, a) -> void:
 	for w in waves:
 		if not w.has("palm"): w.palm = a.villain.rig.palm_global(); w.aim = aim
 		var k: float = 1.0 - w.t / 0.22
-		var reach: float = maxf(40.0, RANGE - Vector2(w.at).distance_to(w.palm) + 12.0)
+		var reach: float = maxf(40.0, float(w.get("reach",RANGE)) - Vector2(w.at).distance_to(w.palm) + 12.0)
 		for ring in 3:
 			var radius := lerpf(3.0, reach, clampf(k * 1.15 - ring * 0.13, 0.0, 1.0))
-			g.draw_arc(w.palm, radius, w.aim - HALF_ANGLE, w.aim + HALF_ANGLE, 18, Color(0.75, 0.9, 1.0, 0.55 * (1.0 - k) * (1.0 - ring * 0.28)), 1.5 - ring * 0.35, true)
+			g.draw_arc(w.palm, radius, w.aim - float(w.get("arc",HALF_ANGLE)), w.aim + float(w.get("arc",HALF_ANGLE)), 18, Color(w.get("color",Color("#c2e6ff")), 0.55 * (1.0 - k) * (1.0 - ring * 0.28)), 1.5 - ring * 0.35, true)

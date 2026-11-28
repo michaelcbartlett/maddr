@@ -1,0 +1,37 @@
+{
+  "purpose": "Experimental combined scene transition, not a replacement walking sprite.",
+  "steps": 8,
+  "seconds": 5,
+  "references": [
+    "scientist.png",
+    "chamber.png"
+  ],
+  "beats_seconds": {
+    "entry": [
+      0.5,
+      2.0
+    ],
+    "inside_hold": [
+      2.0,
+      2.7
+    ],
+    "teleport": [
+      2.7,
+      3.5
+    ],
+    "empty_hold": [
+      3.5,
+      5.0
+    ]
+  },
+  "review": [
+    "Recognizable scientist, no duplicates or weapons",
+    "Fixed chamber geometry and camera",
+    "Feet land on platform",
+    "Scientist fully disappears and stays absent",
+    "No clipped machinery"
+  ],
+  "integration": "Review first. Keep interactive lab movement separate; trigger transition at chamber entry. New Game still starts directly with teleport to world one, without lab exploration.",
+  "fallback": "If generated machinery morphs, retain static chamber art and animate scientist plus cyan ring effects separately in Godot.",
+  "ready": false
+}

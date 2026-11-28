@@ -1,0 +1,182 @@
+[
+  {
+    "id": "601-paramedic-male-idle",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: idle.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nStand upright and quietly breathe, feet planted. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "602-paramedic-male-walk",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: walk.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nAlternate ordinary walking steps in place throughout, root fixed, bags held steadily. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "603-paramedic-male-run",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: run.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nAlternate quick but controlled walking steps in place throughout. Root fixed, bags held close. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "604-paramedic-male-heal",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: heal.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nLower into a slight crouch, bring the original medical bag close to the torso, briefly move the free hand toward the bag at 1.2 seconds, return upright by 2.5 seconds and hold. Original devices stay attached. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "605-paramedic-male-hurt",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: hurt.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nBriefly lean shoulders back at 0.8 seconds, then regain the original upright stance by 1.6 seconds and hold. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "606-paramedic-male-stunned",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: stunned.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nStand upright with shoulders slack and a subtle side-to-side sway. Feet remain planted. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "607-paramedic-male-death",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: death.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nBend both knees, lower to a kneel by 1.2 seconds, then lower onto the near side by 2.6 seconds. Keep the complete body and original equipment visible, hold motionless after 3.0 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "608-paramedic-male-death-melt",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: death-melt.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nThe complete subject slowly turns sickly green, softens and sags straight down into a low green puddle by 3.0 seconds. Original carried equipment settles on top. Hold motionless after 3.4 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "609-paramedic-male-death-ash",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "male.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: death-ash.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nThe complete subject darkens to charcoal and folds down into a compact low gray pile by 3.0 seconds. Original equipment settles on top. Hold motionless after 3.4 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "611-paramedic-female-idle",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: idle.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nStand upright and quietly breathe, feet planted. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "612-paramedic-female-walk",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: walk.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nAlternate ordinary walking steps in place throughout, root fixed, bags held steadily. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "613-paramedic-female-run",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: run.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nAlternate quick but controlled walking steps in place throughout. Root fixed, bags held close. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "614-paramedic-female-heal",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: heal.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nLower into a slight crouch, bring the original medical bag close to the torso, keep both original objects firmly gripped and briefly move the device-hand thumb on its button at 1.2 seconds, return upright by 2.5 seconds and hold. Original devices stay attached. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "615-paramedic-female-hurt",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: hurt.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nBriefly lean shoulders back at 0.8 seconds, then regain the original upright stance by 1.6 seconds and hold. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "616-paramedic-female-stunned",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: stunned.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nStand upright with shoulders slack and a subtle side-to-side sway. Feet remain planted. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "617-paramedic-female-death",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: death.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nBend both knees, lower to a kneel by 1.2 seconds, then lower onto the near side by 2.6 seconds. Keep the complete body and original equipment visible, hold motionless after 3.0 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "618-paramedic-female-death-melt",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: death-melt.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nThe complete subject slowly turns sickly green, softens and sags straight down into a low green puddle by 3.0 seconds. Original carried equipment settles on top. Hold motionless after 3.4 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  },
+  {
+    "id": "619-paramedic-female-death-ash",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "female.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original paramedic in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] Solo paramedic joint-pose study: death-ash.\n\nretention_analysis:\n<Picture 1>: fully_preserved initially - exact face, hair, original navy uniform, blue gloves, red medical bags and backpack, white medical emblems, original medical devices and accessories, original proportions, palette and thick pixel-art outlines.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nThe complete subject darkens to charcoal and folds down into a compact low gray pile by 3.0 seconds. Original equipment settles on top. Hold motionless after 3.4 seconds. Keep every original bag, handle and device in its original hand or attached to the body. Original three-quarter screen-right view. Fixed camera, root and scale, generous margins around the complete standing and lying subject. Crisp opaque chunky pixel art. The complete image contains exclusively the original subject and its original attached equipment against a completely flat solid dark blue-gray backdrop; surrounding space stays the same flat color.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  }
+]

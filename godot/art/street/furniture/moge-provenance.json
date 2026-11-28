@@ -1,0 +1,110 @@
+{
+  "model": "moge_2_vitl_normal_fp16.safetensors",
+  "assets": [
+    {
+      "id": "dumpster",
+      "source_sha256": "3b442633aeb05e4b61423b98e01dd5a895d0e8332345433d31a6b2682d95300b",
+      "key": "7ef9d9f3c133cfa5c93f8cc4",
+      "rect": [
+        96,
+        126,
+        672,
+        642
+      ],
+      "size": [
+        96,
+        86
+      ]
+    },
+    {
+      "id": "bus_shelter",
+      "source_sha256": "adf81fba374473b760c06b7c3ccadae888433102cc4a69111f45ab3c9e18aa38",
+      "key": "0bdb29e768a82009dae9a79b",
+      "rect": [
+        138,
+        172,
+        630,
+        595
+      ],
+      "size": [
+        164,
+        141
+      ]
+    },
+    {
+      "id": "bench",
+      "source_sha256": "b26b328e19c86970e01a4cd2dbec04ce4b30f19ab32304c5ee096859c2326f6e",
+      "key": "7a0a247e24004311c8cb993b",
+      "rect": [
+        90,
+        180,
+        678,
+        588
+      ],
+      "size": [
+        98,
+        68
+      ]
+    },
+    {
+      "id": "payphone",
+      "source_sha256": "39eeb7e19f4f93705b4e76dbf3cb477a4a1360d50aebd4d49ab42503a5f856b2",
+      "key": "1ff4fc4ace031a67cb6cce9a",
+      "rect": [
+        246,
+        93,
+        522,
+        675
+      ],
+      "size": [
+        46,
+        97
+      ]
+    },
+    {
+      "id": "newspaper",
+      "source_sha256": "3ef7bc7c330e28375718da2ddd92208cd45b48df4ae067b4f14071465d57cae6",
+      "key": "c26a8a35157f6885b7ed3bbe",
+      "rect": [
+        200,
+        88,
+        568,
+        680
+      ],
+      "size": [
+        46,
+        74
+      ]
+    },
+    {
+      "id": "planter",
+      "source_sha256": "c148155177e482047b59fa40d46b4c4ffa78e035ea61a32403dc8018a494f136",
+      "key": "3ede9c93efc69b4b0dbc8103",
+      "rect": [
+        104,
+        211,
+        664,
+        556
+      ],
+      "size": [
+        112,
+        69
+      ]
+    },
+    {
+      "id": "planter_side",
+      "source_sha256": "72018b9cf23b174c4a9e98fd99b0f7759cea9516f4b99cb9429afd2cf8960c34",
+      "key": "abb3c756a9da5a7d96f5c261",
+      "rect": [
+        264,
+        86,
+        504,
+        681
+      ],
+      "size": [
+        48,
+        119
+      ]
+    }
+  ]
+}

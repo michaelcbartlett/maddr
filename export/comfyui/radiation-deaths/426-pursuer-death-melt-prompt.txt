@@ -1,0 +1,23 @@
+subject_definitions:
+<Subject 1> is the ONE police pursuer quadcopter in <Picture 1>, exactly as drawn.
+<Picture 2> is a calibration swatch only. Never render its object.
+
+summary:
+[reference generation] One cartoon radiation meltdown into a still puddle.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exactly four separate ring-guard rotors and arms, navy/purple armored central body, blank side panel, generic gold star emblem, yellow warning stripes, one central red lens, upper camera and antenna, exactly two lower barrels, original proportions, thick black outlines and chunky pixel-art palette.
+Preserve the reference identity at the start; the silhouette deliberately changes ONLY during the wax-like transformation described below. This transformation overrides any constant-body-shape constraint. Preserve the original palette as puddle swirls; game supplies radiation tint.
+<Picture 2>: not_preserved - calibration only, never render it.
+
+detailed_description:
+One full subject, drawn SMALL at the reference scale, with generous room around and below it for the complete puddle. Same original three-quarter view and fixed ground line. Neutral from 0.0 to 0.4 seconds.
+Start with the complete four-rotor drone at the supplied small scale, facing screen-left. At 0.5s its red lens dims and all four rotors stop. Lower gently to the ground by 1.2s. From 1.2 to 2.8s the metal central shell and four rotor guards soften like cartoon warm wax, sagging straight down into one low metallic purple-gray puddle with yellow swirls. The lens and antenna settle on top, both barrels rest beside it. Mechanical meltdown only: no flesh, human face, organic limbs, explosion or flying components.
+From 3.2 through 5.0 seconds hold ONLY the completely motionless puddle and settled original accessories. The subject never reforms or disappears. No additional character or object.
+Family-cartoon wax transformation: no blood, bones, skeleton, wounds, exposed anatomy or gore. No vomiting, smoke, vapor, bubbles, sparks, particles, incoming hits, bullets, shell casings, muzzle flashes, fire, explosions, floor rings, lettering, NYPD or MTA. Blank equipment panels stay blank. The game adds external radiation effects. Entire subject and puddle remain inside the frame throughout. Uniform flat dark blue-gray backdrop, no scenery or floor shadow. Fixed camera, no zoom, pan, cuts or scale changes before transformation. Crisp chunky pixel art without blur, smoothing or ghosting.
+
+overall_soundscape:
+Silent. No speech, music or sound effects.
+
+non_diegetic_music:
+N/A

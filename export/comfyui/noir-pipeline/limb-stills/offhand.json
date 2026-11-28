@@ -1,0 +1,14 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\953-noir-isolated-offhand\\120916_00001_audio.mp4",
+  "source_sha256": "7e5f46d75d33f77707e59ebf861a3f058b354784295a319b390f408e6d553ac1",
+  "source_frame": 0,
+  "source_rgb_key": "1c2f6a5c6bdab1338bb07a11",
+  "normal_mode": "exact-frame MoGe with ink-region smoothing",
+  "calibration": null,
+  "status": "still layer candidate, not installed",
+  "full_animation_approved": false,
+  "needs": [
+    "pose alignment and shoulder seam review",
+    "matching torso and leg layers"
+  ]
+}

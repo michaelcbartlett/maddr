@@ -1,0 +1,239 @@
+{
+  "initial_cases": 32,
+  "authored_sources": 20,
+  "cases": [
+    {
+      "facing": "east",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "920-noir-east-walk",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "east",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "921-noir-east-backpedal",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "east",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "922-noir-east-strafe-left",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "east",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "923-noir-east-strafe-right",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southeast",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "924-noir-southeast-walk",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southeast",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "925-noir-southeast-backpedal",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southeast",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "926-noir-southeast-strafe-left",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southeast",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "927-noir-southeast-strafe-right",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "south",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "928-noir-south-walk",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "south",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "929-noir-south-backpedal",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "south",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "930-noir-south-strafe-left",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "south",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "931-noir-south-strafe-right",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southwest",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "924-noir-southeast-walk",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southwest",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "925-noir-southeast-backpedal",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southwest",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "927-noir-southeast-strafe-right",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "southwest",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "926-noir-southeast-strafe-left",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "west",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "920-noir-east-walk",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "west",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "921-noir-east-backpedal",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "west",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "923-noir-east-strafe-right",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "west",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "922-noir-east-strafe-left",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northwest",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "932-noir-northeast-walk",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northwest",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "933-noir-northeast-backpedal",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northwest",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "935-noir-northeast-strafe-right",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northwest",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "934-noir-northeast-strafe-left",
+      "mirror": true,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "north",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "936-noir-north-walk",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "north",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "937-noir-north-backpedal",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "north",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "938-noir-north-strafe-left",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "north",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "939-noir-north-strafe-right",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northeast",
+      "movement_relative_to_waist": "walk",
+      "source_shot": "932-noir-northeast-walk",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northeast",
+      "movement_relative_to_waist": "backpedal",
+      "source_shot": "933-noir-northeast-backpedal",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northeast",
+      "movement_relative_to_waist": "strafe-left",
+      "source_shot": "934-noir-northeast-strafe-left",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    },
+    {
+      "facing": "northeast",
+      "movement_relative_to_waist": "strafe-right",
+      "source_shot": "935-noir-northeast-strafe-right",
+      "mirror": false,
+      "status": "guided_pack_prepared_not_reviewed"
+    }
+  ],
+  "diagonal_travel": "planned expansion; not authored or claimed as covered",
+  "independent_layers": [
+    "locomotion",
+    "upper-body facing",
+    "illustrated H3 arms and grip",
+    "3D weapon components",
+    "body additions"
+  ],
+  "visible_limbs": "Illustrated H3 output only. Stick figures are motion references, never runtime arms."
+}

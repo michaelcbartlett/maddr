@@ -1,0 +1,517 @@
+{
+  "version": 1,
+  "style_reference": "references/style-master.png",
+  "identity_reference": "references/scientist-identity.png",
+  "style_rules": "Graphic noir negative-space illustration. Strict achromatic grayscale: pale-gray skin, brighter white hair and coat, black opaque goggles. Broad white planes, large near-black ink shadows, limited charcoal midtones, angular clean contours. Minimal interior linework. No pixel-art texture, gradients, hatching, tiny folds, or baked colored lighting. Clear gaps between arms and torso and between legs. Where goggles are present, keep them opaque black without baked reflections. Preserve the supplied identity and compact adult proportions exactly. Empty hands unless a shot explicitly requests a proxy.",
+  "delivery": {
+    "canvas": [
+      256,
+      256
+    ],
+    "character_fps": 12,
+    "source_fps": 24,
+    "effects_fps": 60,
+    "default_window": [
+      1920,
+      1080
+    ]
+  },
+  "characters": [
+    {
+      "id": "scientist",
+      "state": "pilot",
+      "required_shots": [
+        "idle",
+        "walk",
+        "hurt"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "cop",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/cop/animation-queue-manifest.json",
+      "required_shots": [
+        "101-cop-idle",
+        "102-cop-walk",
+        "103-cop-run",
+        "104-cop-start-stop",
+        "105-cop-alert",
+        "106-cop-strike",
+        "107-cop-combo",
+        "108-cop-hurt",
+        "109-cop-knockback",
+        "110-cop-death-back",
+        "111-cop-death-front",
+        "112-cop-stunned",
+        "113-cop-frozen",
+        "114-cop-sick",
+        "115-cop-hypnotized",
+        "116-cop-tazed",
+        "117-cop-burning",
+        "118-cop-disguised-fooled"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "female-cop",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/female-cop/animation-queue-manifest.json",
+      "required_shots": [
+        "231-female-cop-idle",
+        "232-female-cop-walk",
+        "233-female-cop-run",
+        "234-female-cop-start-stop",
+        "235-female-cop-alert",
+        "236-female-cop-strike",
+        "237-female-cop-combo",
+        "238-female-cop-hurt",
+        "239-female-cop-knockback",
+        "240-female-cop-death-back",
+        "241-female-cop-death-front",
+        "242-female-cop-stunned",
+        "243-female-cop-frozen",
+        "244-female-cop-sick",
+        "245-female-cop-hypnotized",
+        "246-female-cop-tazed",
+        "247-female-cop-burning",
+        "248-female-cop-disguised-fooled"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "attack-dog",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/attack-dog/animation-queue-manifest.json",
+      "required_shots": [
+        "201-k9-idle",
+        "202-k9-walk",
+        "203-k9-trot",
+        "204-k9-run",
+        "205-k9-start-stop",
+        "206-k9-alert-bark",
+        "207-k9-bite",
+        "208-k9-pounce",
+        "209-k9-hurt",
+        "210-k9-stagger",
+        "211-k9-stunned",
+        "212-k9-frozen",
+        "213-k9-sick",
+        "214-k9-hypnotized",
+        "215-k9-tazed",
+        "216-k9-burning",
+        "217-k9-search",
+        "218-k9-retreat",
+        "219-k9-death-front",
+        "220-k9-death-side",
+        "221-k9-death-poison",
+        "222-k9-death-ash"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "detective",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/detective/animation-queue-manifest.json",
+      "required_shots": [
+        "121-det-idle",
+        "122-det-walk",
+        "123-det-run",
+        "124-det-aim-walk",
+        "125-det-draw",
+        "126-det-aim-sweep",
+        "127-det-shoot",
+        "128-det-reload",
+        "129-det-alert",
+        "130-det-dodge",
+        "131-det-hurt",
+        "132-det-knockback",
+        "133-det-death-back",
+        "134-det-death-front",
+        "135-det-stunned",
+        "136-det-frozen",
+        "137-det-sick",
+        "138-det-hypnotized",
+        "139-det-tazed",
+        "140-det-burning",
+        "142-det-backpedal",
+        "143-det-flee",
+        "144-det-cornered",
+        "141-det-fooled"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "swat-shield",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/swat-shield/animation-queue-manifest.json",
+      "required_shots": [
+        "171-swat-guard-idle",
+        "172-swat-guard-walk",
+        "173-swat-guard-run",
+        "174-swat-start-stop",
+        "175-swat-alert",
+        "176-swat-shield-raise",
+        "177-swat-shield-lower",
+        "178-swat-baton-strike",
+        "179-swat-baton-combo",
+        "180-swat-shield-bash",
+        "181-swat-grenade-throw",
+        "182-swat-shield-block",
+        "183-swat-guard-break",
+        "184-swat-hurt",
+        "185-swat-knockback",
+        "186-swat-stunned",
+        "187-swat-frozen",
+        "188-swat-sick",
+        "189-swat-hypnotized",
+        "190-swat-tazed",
+        "191-swat-burning",
+        "192-swat-fooled",
+        "193-swat-death-back",
+        "194-swat-death-front",
+        "195-swat-death-side",
+        "196-swat-death-poison",
+        "197-swat-death-melt",
+        "198-swat-death-ash"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "brute-cop",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/brute-cop/animation-queue-manifest.json",
+      "required_shots": [
+        "251-brute-cop-idle",
+        "252-brute-cop-walk",
+        "253-brute-cop-run",
+        "254-brute-cop-start-stop",
+        "255-brute-cop-alert",
+        "256-brute-cop-strike",
+        "257-brute-cop-combo",
+        "258-brute-cop-hurt",
+        "259-brute-cop-knockback",
+        "260-brute-cop-death-back",
+        "261-brute-cop-death-front",
+        "262-brute-cop-stunned",
+        "263-brute-cop-frozen",
+        "264-brute-cop-sick",
+        "265-brute-cop-hypnotized",
+        "266-brute-cop-tazed",
+        "267-brute-cop-burning",
+        "268-brute-cop-disguised-fooled",
+        "269-brute-cop-brace",
+        "270-brute-cop-charge",
+        "271-brute-cop-recovery"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "female-brute-cop",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/female-brute-cop/animation-queue-manifest.json",
+      "required_shots": [
+        "281-female-brute-cop-idle",
+        "282-female-brute-cop-walk",
+        "283-female-brute-cop-run",
+        "284-female-brute-cop-start-stop",
+        "285-female-brute-cop-alert",
+        "286-female-brute-cop-strike",
+        "287-female-brute-cop-combo",
+        "288-female-brute-cop-hurt",
+        "289-female-brute-cop-knockback",
+        "290-female-brute-cop-death-back",
+        "291-female-brute-cop-death-front",
+        "292-female-brute-cop-stunned",
+        "293-female-brute-cop-frozen",
+        "294-female-brute-cop-sick",
+        "295-female-brute-cop-hypnotized",
+        "296-female-brute-cop-tazed",
+        "297-female-brute-cop-burning",
+        "298-female-brute-cop-disguised-fooled",
+        "299-female-brute-cop-brace",
+        "300-female-brute-cop-charge",
+        "301-female-brute-cop-recovery"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "pursuer-drone",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/pursuer-drone/animation-queue-manifest.json",
+      "required_shots": [
+        "341-pursuer-hover",
+        "342-pursuer-chase",
+        "343-pursuer-accelerate",
+        "344-pursuer-fast-chase",
+        "345-pursuer-brake",
+        "346-pursuer-hurt",
+        "347-pursuer-shutdown",
+        "348-pursuer-death"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "undercover-cop",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/undercover-cop/animation-queue-manifest.json",
+      "required_shots": [
+        "381-undercover-idle",
+        "382-undercover-walk",
+        "383-undercover-run",
+        "384-undercover-start-stop",
+        "385-undercover-aim",
+        "386-undercover-three-shot",
+        "387-undercover-backpedal",
+        "388-undercover-flee",
+        "389-undercover-cornered",
+        "390-undercover-kick-windup",
+        "391-undercover-roundhouse",
+        "392-undercover-kick-recovery",
+        "393-undercover-hurt",
+        "394-undercover-stagger",
+        "395-undercover-stunned",
+        "396-undercover-frozen",
+        "397-undercover-sick",
+        "398-undercover-hypnotized",
+        "399-undercover-burning",
+        "400-undercover-search",
+        "401-undercover-death-back",
+        "402-undercover-death-front",
+        "403-undercover-death-poison",
+        "404-undercover-death-ash"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "paramedics",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/paramedics/animation-queue-manifest.json",
+      "required_shots": [
+        "601-paramedic-male-idle",
+        "602-paramedic-male-walk",
+        "603-paramedic-male-run",
+        "604-paramedic-male-heal",
+        "605-paramedic-male-hurt",
+        "606-paramedic-male-stunned",
+        "607-paramedic-male-death",
+        "608-paramedic-male-death-melt",
+        "609-paramedic-male-death-ash",
+        "611-paramedic-female-idle",
+        "612-paramedic-female-walk",
+        "613-paramedic-female-run",
+        "614-paramedic-female-heal",
+        "615-paramedic-female-hurt",
+        "616-paramedic-female-stunned",
+        "617-paramedic-female-death",
+        "618-paramedic-female-death-melt",
+        "619-paramedic-female-death-ash"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "fbi-agent",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/fbi-agent/animation-queue-manifest.json",
+      "required_shots": [
+        "531-fbi-agent-idle",
+        "532-fbi-agent-walk",
+        "533-fbi-agent-run",
+        "534-fbi-agent-backpedal",
+        "535-fbi-agent-flee",
+        "536-fbi-agent-hurt",
+        "537-fbi-agent-stagger",
+        "538-fbi-agent-stunned",
+        "539-fbi-agent-frozen",
+        "540-fbi-agent-sick",
+        "541-fbi-agent-hypnotized",
+        "542-fbi-agent-tazed",
+        "543-fbi-agent-burning",
+        "544-fbi-agent-search",
+        "545-fbi-agent-death-back",
+        "546-fbi-agent-death-front",
+        "547-fbi-agent-death-poison",
+        "548-fbi-agent-death-melt",
+        "549-fbi-agent-death-ash",
+        "550-fbi-agent-aim",
+        "551-fbi-agent-shoot",
+        "552-fbi-agent-strafe-shoot"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "police-captain",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/police-captain/animation-queue-manifest.json",
+      "required_shots": [
+        "501-police-captain-idle",
+        "502-police-captain-walk",
+        "503-police-captain-run",
+        "504-police-captain-backpedal",
+        "505-police-captain-flee",
+        "506-police-captain-hurt",
+        "507-police-captain-stagger",
+        "508-police-captain-stunned",
+        "509-police-captain-frozen",
+        "510-police-captain-sick",
+        "511-police-captain-hypnotized",
+        "512-police-captain-tazed",
+        "513-police-captain-burning",
+        "514-police-captain-search",
+        "515-police-captain-death-back",
+        "516-police-captain-death-front",
+        "517-police-captain-death-poison",
+        "518-police-captain-death-melt",
+        "519-police-captain-death-ash",
+        "520-police-captain-order-raise",
+        "521-police-captain-command",
+        "522-police-captain-command-recover"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "captain-ironclad",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/captain-ironclad/animation-queue-manifest.json",
+      "required_shots": [
+        "321-ironclad-idle",
+        "322-ironclad-walk",
+        "323-ironclad-taunt",
+        "324-ironclad-flight-windup",
+        "325-ironclad-flight-loop",
+        "326-ironclad-flight-recovery",
+        "327-ironclad-rocket-launch",
+        "328-ironclad-air-loop",
+        "329-ironclad-slam-land",
+        "330-ironclad-slam-recovery",
+        "331-ironclad-punch",
+        "332-ironclad-punch-recovery",
+        "333-ironclad-hurt",
+        "334-ironclad-stagger",
+        "335-ironclad-death"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "surge",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/surge/animation-queue-manifest.json",
+      "required_shots": [
+        "431-surge-idle",
+        "432-surge-walk",
+        "433-surge-run",
+        "434-surge-fire-brace",
+        "435-surge-fire-run",
+        "436-surge-brake",
+        "437-surge-blink-out",
+        "438-surge-blink-in",
+        "439-surge-cast",
+        "440-surge-hurt",
+        "441-surge-stagger",
+        "442-surge-death",
+        "443-surge-death-poison",
+        "444-surge-death-melt",
+        "445-surge-death-ash",
+        "446-surge-arrival-skid"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "witch-scientist",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/witch-scientist/animation-queue-manifest.json",
+      "required_shots": [
+        "451-witch-idle",
+        "452-witch-walk",
+        "453-witch-backpedal",
+        "454-witch-flee",
+        "455-witch-cornered",
+        "456-witch-bottle-windup",
+        "457-witch-bottle-throw",
+        "458-witch-throw-recovery",
+        "459-witch-magic-windup",
+        "460-witch-magic-blast",
+        "461-witch-magic-recovery",
+        "462-witch-hurt",
+        "463-witch-stagger",
+        "464-witch-stunned",
+        "465-witch-frozen",
+        "466-witch-smoke-arrival",
+        "467-witch-death-side",
+        "468-witch-death-poison",
+        "469-witch-death-melt",
+        "470-witch-death-ash",
+        "471-witch-beam-channel"
+      ],
+      "replacement_ready": false
+    },
+    {
+      "id": "scientist-disguises",
+      "state": "needs_style_reference",
+      "legacy_manifest": "export/comfyui/scientist-disguises/animation-queue-manifest.json",
+      "required_shots": [
+        "371-disguise-police-walk",
+        "372-disguise-bowler-walk",
+        "373-disguise-plant-walk",
+        "374-disguise-crossing-guard-walk",
+        "375-scientist-disguise-trigger"
+      ],
+      "replacement_ready": false
+    }
+  ],
+  "scenery": [
+    {
+      "id": "street-surfaces",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "buildings-bank-facade",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "cars",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "streetlights",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "street-furniture",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "bank-interior-vault",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "gothic-lab",
+      "state": "needs_style_reference"
+    },
+    {
+      "id": "teleporter-clone-tanks",
+      "state": "needs_style_reference"
+    }
+  ],
+  "scientist_lighting": {
+    "body": "diffuse, low specularity",
+    "goggles": "high specularity",
+    "lens_mask_required": true,
+    "black_pixels_are_not_a_material_mask": true
+  },
+  "materials": [
+    "ink-albedo",
+    "exact-frame-moge-normal",
+    "goggle-lens-mask",
+    "wetness-mask",
+    "roughness-mask"
+  ],
+  "gates": [
+    "reference_review",
+    "animation_review",
+    "selected_frame_hashes",
+    "moge_complete",
+    "anchors_and_modular_equipment",
+    "in_game_visual_review"
+  ]
+}

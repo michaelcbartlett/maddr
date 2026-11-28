@@ -1,0 +1,11 @@
+{
+  "facing": "southeast",
+  "grip_hand": [
+    383,
+    425
+  ],
+  "grip_depth": 0.09,
+  "offhand_depth": -0.03,
+  "authored": true,
+  "source": "reviewed southeast assembly"
+}

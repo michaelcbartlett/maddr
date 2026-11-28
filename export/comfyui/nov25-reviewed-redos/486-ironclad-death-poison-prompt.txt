@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the original one man in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One body transformation study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the original armored man with brown swept hair, gray temples, silver/gold armor and chest star, red/gold cape, dark trousers and armored boots.
+<Picture 2>: not_preserved.
+
+detailed_description:
+Original face turns pale green while the entire silver-and-gold chest armor, shoulder armor, gauntlets, knee plates, boots and red cape retain their original shapes and colors throughout. Original subject shoulders slump, both knees touch the invisible ground by 1.4s. Hold kneeling briefly, then collapse onto near side by 2.7s and remain completely motionless after 3.2s. All original clothing and equipment remain attached. Keep the original fixed scale and three-quarter view, complete fallen subject inside generous margins. The complete image consists only of this single body and original attached clothing/equipment over a flat solid dark blue-gray backdrop. All surrounding space stays empty and ground stays invisible. Crisp chunky pixel-art frames.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

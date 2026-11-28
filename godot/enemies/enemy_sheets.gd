@@ -8,7 +8,7 @@ const COLUMNS := 8
 
 ## Edited clips may add states or replace the painter's original frame counts.
 static func states(kind: String) -> Dictionary:
-	var result: Dictionary = Painter.states(kind).duplicate()
+	var result: Dictionary = Painter.states(Painter.base_kind(kind)).duplicate()
 	for state in EditedArt.manifest().get(kind, []):
 		var source := EditedArt.clip(kind, state)
 		if not source.is_empty(): result[state] = int(source.metadata.frame_count)
@@ -19,6 +19,12 @@ static func frame_origin(sheet: Dictionary, state: String) -> Vector2:
 	if source.is_empty(): return sheet.origin
 	var point: Array = source.metadata.origin
 	return Vector2(float(point[0]), float(point[1]))
+
+## Texels per world pixel for a state. Clay clips are stored at 2x and drawn at half scale, so
+## frame rects and frame_origin are in texels while every caller works in world pixels.
+static func frame_density(sheet: Dictionary, state: String) -> float:
+	var source := EditedArt.clip(sheet.kind, state)
+	return float(source.metadata.get("density", 1)) if not source.is_empty() else 1.0
 
 ## Sheet dictionary:
 ##   tex: CanvasTexture (diffuse + normal), sil: ImageTexture (white silhouette, same layout)
@@ -50,6 +56,8 @@ static func build(kind: String) -> Dictionary:
 	var origin := Vector2(cell.cx + 1, cell.fy + 1)
 	var frames := {}; var anchors := {}
 	var n := 0
+	var soft := false
+	for st in states: soft = soft or bool(EditedArt.clip(kind, st).get("metadata", {}).get("soft", false))
 	for st in states:
 		frames[st] = []; anchors[st] = []
 		for i in int(states[st]):
@@ -62,7 +70,7 @@ static func build(kind: String) -> Dictionary:
 				nrm = replacement.normal
 				local = replacement.anchors
 			else:
-				var canvas = painter.paint(kind, st, i)
+				var canvas = painter.paint(Painter.base_kind(kind), st, i)
 				img = canvas.outlined_image()
 				nrm = canvas.normal_image()
 				for name in painter.anchors: local[name] = painter.anchors[name] + Vector2.ONE - origin
@@ -74,13 +82,15 @@ static func build(kind: String) -> Dictionary:
 			n += 1
 	return _finish({"kind": kind, "albedo": albedo, "normal": normal,
 		"frames": frames, "anchors": anchors, "origin": origin, "foot": float(cell.foot), "cell": Vector2(cw, ch),
-		"family": Painter.family(kind)})
+		"family": Painter.family(kind), "soft": soft})
 
 ## Adds the GPU textures: the right-facing atlas plus a baked mirror for left-facing sprites.
 ## (Godot does not flip a negative-width draw rect, and a mirrored normal map needs its x inverted.)
 static func _finish(sheet: Dictionary) -> Dictionary:
 	var albedo: Image = sheet.albedo; var normal: Image = sheet.normal
-	sheet.tex = _canvas_texture(albedo, normal)
+	# Soft (clay) sheets keep anti-aliased edges and are drawn downscaled, so they filter linearly.
+	var filter := CanvasItem.TEXTURE_FILTER_LINEAR if sheet.get("soft", false) else CanvasItem.TEXTURE_FILTER_NEAREST
+	sheet.tex = _canvas_texture(albedo, normal, filter)
 	sheet.sil = ImageTexture.create_from_image(silhouette(albedo))
 	var albedo_l := albedo.duplicate() as Image; albedo_l.flip_x()
 	var normal_l := normal.duplicate() as Image; normal_l.flip_x()
@@ -88,16 +98,16 @@ static func _finish(sheet: Dictionary) -> Dictionary:
 	for i in range(0, data.size(), 4):
 		if data[i + 3] > 0: data[i] = 255 - data[i]
 	normal_l = Image.create_from_data(normal_l.get_width(), normal_l.get_height(), false, Image.FORMAT_RGBA8, data)
-	sheet.tex_l = _canvas_texture(albedo_l, normal_l)
+	sheet.tex_l = _canvas_texture(albedo_l, normal_l, filter)
 	sheet.sil_l = ImageTexture.create_from_image(silhouette(albedo_l))
 	sheet.width = float(albedo.get_width())
 	return sheet
 
-static func _canvas_texture(albedo: Image, normal: Image) -> CanvasTexture:
+static func _canvas_texture(albedo: Image, normal: Image, filter := CanvasItem.TEXTURE_FILTER_NEAREST) -> CanvasTexture:
 	var tex := CanvasTexture.new()
 	tex.diffuse_texture = ImageTexture.create_from_image(albedo)
 	tex.normal_texture = ImageTexture.create_from_image(normal)
-	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tex.texture_filter = filter
 	return tex
 
 static func silhouette(src: Image) -> Image:
@@ -152,7 +162,7 @@ static func _save(dir: String, sheet: Dictionary) -> void:
 			for n in a: d[n] = [a[n].x, a[n].y]
 			anchors[st].append(d)
 	var meta := {"frames": frames, "anchors": anchors, "origin": [sheet.origin.x, sheet.origin.y], "foot": sheet.foot,
-		"cell": [sheet.cell.x, sheet.cell.y], "family": sheet.family}
+		"cell": [sheet.cell.x, sheet.cell.y], "family": sheet.family, "soft": sheet.get("soft", false)}
 	var f := FileAccess.open(dir + "/" + kind + ".json", FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(meta))
 
@@ -172,4 +182,4 @@ static func _load(dir: String, kind: String) -> Dictionary:
 			anchors[st].append(d)
 	return _finish({"kind": kind, "albedo": albedo, "normal": normal,
 		"frames": frames, "anchors": anchors, "origin": Vector2(meta.origin[0], meta.origin[1]), "foot": float(meta.foot),
-		"cell": Vector2(meta.cell[0], meta.cell[1]), "family": meta.family})
+		"cell": Vector2(meta.cell[0], meta.cell[1]), "family": meta.family, "soft": bool(meta.get("soft", false))})

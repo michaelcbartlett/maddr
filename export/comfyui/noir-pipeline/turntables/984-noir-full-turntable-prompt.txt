@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the complete illustrated mad scientist in <Picture 1>. <Picture 2> is a neutral background swatch.
+
+summary:
+[reference generation] Clean full-body 360-degree character turnaround for a game model sheet.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact character, anatomy, proportions, clothing silhouette, palette and relaxed pose.
+
+detailed_description:
+The SAME scientist stands in the exact relaxed pose from Picture 1, with both arms down naturally beside his coat and both hands relaxed. The complete character rotates steadily through ONE full 360-degree revolution in five seconds. Show the front, side, back and other side, returning to the original view at the end. Entire body turns together as one rigid figure. Fixed camera, constant size and planted ground height, no walking or gestures. Draw genuine side and rear views: the face must disappear naturally when his back is toward camera.
+Keep the head, coat and legs exactly proportional to Picture 1 throughout. The pelvis and upper thighs remain INSIDE the coat silhouette, behind the coat panels. The coat overlaps and covers the upper legs exactly as in Picture 1. Compact hips and stocky short legs: never widen the trousers beyond the coat. Only the lower legs and boots emerge below the existing coat hem and opening. The coat keeps its original length and broad shape throughout the rotation. Both arms are correctly attached at the shoulders; natural human wrists and five relaxed fingers. Empty hands stay relaxed at their original hip height throughout.
+Preserve the exact flat graphic noir illustration: broad white hair and coat planes, pale-gray skin, charcoal trousers, black boots and shirt, opaque round black goggles. Large hard black ink shadows, bold clean contours, minimal interior detail. Uniform dark blue-gray background. Everything stays inside frame. No added accessories, objects, text, effects, camera motion, texture or realistic shading.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

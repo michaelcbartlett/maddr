@@ -14,13 +14,36 @@ static var SPR: Dictionary = {}
 
 ## Loads (or bakes and caches) every sheet up front so no sprite is generated mid-combat.
 static func build() -> void:
-	for kind in Painter.KINDS: sheet(kind)
+	prepare(Painter.KINDS)
 
-static func sheet(kind: String) -> Dictionary:
+## Sheets already baked to the user cache decode in parallel (each is independent PNG decoding and
+## per-pixel work); anything that must be painted from scratch still builds serially, since painting
+## shares the edited-clip cache.
+static func prepare(kinds: Array) -> void:
+	var dir: String = Sheets.cache_dir()
+	var cached: Array = []
+	var fresh: Array = []
+	for kind in kinds:
+		var key := _resolve(kind)
+		if SPR.has(key) or cached.has(key) or fresh.has(key): continue
+		(cached if FileAccess.file_exists(dir + "/" + key + ".json") else fresh).append(key)
+	if cached.size() > 1:
+		var results: Array = []; results.resize(cached.size())
+		var group := WorkerThreadPool.add_group_task(func(i: int): results[i] = Sheets.cached(cached[i]), cached.size())
+		WorkerThreadPool.wait_for_group_task_completion(group)
+		for i in cached.size(): SPR[cached[i]] = results[i]
+	else: fresh.append_array(cached)
+	for key in fresh: sheet(key)
+
+static func _resolve(kind: String) -> String:
 	if kind == "": kind = "drone"
 	# Enemy definitions can arrive before their optional sheet. Keep combat rendering valid
 	# until that kind is registered by the painter, without caching a failed sheet.
 	if not Painter.KINDS.has(kind):
 		kind = {"undercover":"det", "swat_shield":"riot", "guard":"swat", "robodog":"dog"}.get(kind, "cop")
+	return kind
+
+static func sheet(kind: String) -> Dictionary:
+	kind = _resolve(kind)
 	if not SPR.has(kind): SPR[kind] = Sheets.cached(kind)
 	return SPR[kind]

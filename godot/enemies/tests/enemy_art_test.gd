@@ -145,7 +145,8 @@ func _test_combat() -> void:
 		_check(alive[1].gfx.tint.is_equal_approx(preload("res://enemies/enemy_view.gd").TINT_ALLY), "mind-control tint")
 		_check(alive[2].gfx.tint.a > 0.0, "sickness tint")
 		_check(alive[3].gfx.state == "stunned", "time lock shows the stunned pose")
-		_check(alive[4].gfx.state == "hurt" and alive[4].gfx.tint.a > 0.8, "hit flash")
+		var flash_strength:=0.4 if preload("res://enemies/enemy_view.gd").native(alive[4]) else 0.8
+		_check(alive[4].gfx.state == "hurt" and alive[4].gfx.tint.a > flash_strength, "hit flash")
 		if capture: await _shot("enemies-status")
 	# boss powers
 	var iron = bosses[0]; var surge = bosses[1]; var glacia = bosses[2]; var par = bosses[3]

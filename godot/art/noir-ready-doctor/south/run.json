@@ -1,0 +1,90 @@
+{
+  "fps": 12,
+  "source_sha256": "6b4d97a1c781129316fa5b2e7f0829a5ee17a7476879deebc7d71130a2b24b0b",
+  "frames": [
+    {
+      "grip": [
+        280.7529411764706,
+        427.17194570135746
+      ],
+      "source_frame": 0,
+      "body": "run/000-body.png",
+      "normal": "run/000-normal.png",
+      "hand": "run/000-hand.png",
+      "lenses": "run/000-lenses.png",
+      "lens_normals": "run/000-lens_normals.png"
+    },
+    {
+      "grip": [
+        280.2245549977179,
+        430.556366955728
+      ],
+      "source_frame": 3,
+      "body": "run/001-body.png",
+      "normal": "run/001-normal.png",
+      "hand": "run/001-hand.png",
+      "lenses": "run/001-lenses.png",
+      "lens_normals": "run/001-lens_normals.png"
+    },
+    {
+      "grip": [
+        279.835046728972,
+        423.1140186915888
+      ],
+      "source_frame": 6,
+      "body": "run/002-body.png",
+      "normal": "run/002-normal.png",
+      "hand": "run/002-hand.png",
+      "lenses": "run/002-lenses.png",
+      "lens_normals": "run/002-lens_normals.png"
+    },
+    {
+      "grip": [
+        279.1855245075584,
+        429.4525881814017
+      ],
+      "source_frame": 9,
+      "body": "run/003-body.png",
+      "normal": "run/003-normal.png",
+      "hand": "run/003-hand.png",
+      "lenses": "run/003-lenses.png",
+      "lens_normals": "run/003-lens_normals.png"
+    },
+    {
+      "grip": [
+        279.5519329296693,
+        425.29436422915694
+      ],
+      "source_frame": 12,
+      "body": "run/004-body.png",
+      "normal": "run/004-normal.png",
+      "hand": "run/004-hand.png",
+      "lenses": "run/004-lenses.png",
+      "lens_normals": "run/004-lens_normals.png"
+    },
+    {
+      "grip": [
+        279.9537968892955,
+        428.083714547118
+      ],
+      "source_frame": 15,
+      "body": "run/005-body.png",
+      "normal": "run/005-normal.png",
+      "hand": "run/005-hand.png",
+      "lenses": "run/005-lenses.png",
+      "lens_normals": "run/005-lens_normals.png"
+    },
+    {
+      "grip": [
+        279.97190234914785,
+        424.3311837862736
+      ],
+      "source_frame": 18,
+      "body": "run/006-body.png",
+      "normal": "run/006-normal.png",
+      "hand": "run/006-hand.png",
+      "lenses": "run/006-lenses.png",
+      "lens_normals": "run/006-lens_normals.png"
+    }
+  ]
+}

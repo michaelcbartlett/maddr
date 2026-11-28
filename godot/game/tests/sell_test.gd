@@ -52,7 +52,7 @@ func _run() -> void:
 	await process_frame
 	var chip: Button = null
 	for c in scene.shop_s.owned_box.get_children():
-		if c is Button and c.text.contains("Rocket Boots"): chip = c
+		if c is Button and c.text.contains(run.ITEM.boots.name): chip = c
 	_check(chip != null and chip.focus_mode != Control.FOCUS_NONE, "owned modules are focusable buttons")
 	if chip:
 		chip.pressed.emit()

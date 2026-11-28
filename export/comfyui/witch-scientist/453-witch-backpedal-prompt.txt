@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the single woman pictured in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One quiet full-body joint-motion study.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exactly the same face, white hair, purple hat, glasses, white coat, purple clothes, gold trim, belt accessories, gloves and boots. One sealed round glass container stays gripped in its original hand. Its lid stays firmly closed and the liquid stays entirely enclosed inside the glass.
+<Picture 2>: not_preserved.
+
+detailed_description:
+Alternate feet in a measured backward walking gait, staying in the same spot.
+Face three-quarter screen-right throughout. Hold the sealed container still beside the hip in its original hand, forearm close to the torso. Keep the upper body quiet. Repeat only this leg motion for the entire five seconds, matching first and last gait phases. Exactly two arms and two legs. Fixed root, body scale and camera. Entire hat, hair, hands and boots visible with generous empty margins.
+The complete scene consists exclusively of this one intact body, its attached original clothing/accessories, its sealed container, and one flat solid dark blue-gray background. All surrounding space remains empty and the ground is invisible. Crisp chunky pixel-art frames.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

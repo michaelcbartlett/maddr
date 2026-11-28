@@ -1,5 +1,19 @@
 # Police attack dog — H3 animation pack
 
+Agency-label cleanup: the current reference preserves the generic POLICE panel
+and leaves the circular badge blank. Original references are retained under
+`references/*-before-unbranding.png`. The 22 existing videos have cleaned copies
+under `cleaned/<clip>/cleaned_audio.mp4`, preserving their original motion and
+audio. `tools/pixelstudio/clean_k9_badges.py` uses the imagegen-cleaned badge,
+per-frame position/scale/rotation tracking and local shading. Comparisons and
+tracking records accompany each clip. The ash clip stops applying the patch
+when the badge disappears with the body. Original ComfyUI videos are retained.
+
+The revised side-death now visibly rolls onto its flank. Pounce and hurt are
+queued for fresh 8-step retakes because the earlier takes add unwanted effects.
+The current MoGe pass uses the 20 accepted **cleaned** clips; those two held
+clips need review and new maps after their replacements finish.
+
 Prepared from the supplied `attack dog.png`; untouched original preserved at `references/source.png`.
 Fixed three-quarter screen-right framing. **22 clips × five seconds, 24fps, 768×768, 16 steps** using the existing cop/detective REF2VA workflow. No generated animation has been queued or installed by the builder.
 

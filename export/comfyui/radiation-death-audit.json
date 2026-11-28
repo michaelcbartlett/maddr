@@ -1,0 +1,20 @@
+{
+  "cause": "radiation uses death_melt",
+  "dedicated_imported": [
+    "male base cop (152-cop-melted)",
+    "detective (155-det-melted)",
+    "baton SWAT (197-swat-death-melt)"
+  ],
+  "missing_dedicated": {
+    "female base cop": "death_melt currently reuses 241 normal collapse",
+    "dog": "death_melt currently reuses 220 normal side collapse",
+    "male brute": "no melt shot in prepared pack",
+    "female brute": "no melt shot in prepared pack",
+    "undercover cop": "poison and ash provided; no melt shot",
+    "Captain Ironclad": "only knees-then-collapse; needs radiation variant if boss policy allows special deaths"
+  },
+  "scope": "Art coverage audit only. No additional clips queued or gameplay changed.",
+  "excluded_immune": {
+    "pursuer drone": "Immune to poison and radiation; no melt animation needed. Existing obsolete render is excluded."
+  }
+}

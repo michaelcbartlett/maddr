@@ -8,6 +8,7 @@ const Corpse = preload("res://enemies/enemy_corpse.gd")
 const Flash = preload("res://enemies/muzzle_flash.gd")
 const Fx = preload("res://enemies/enemy_fx.gd")
 const Vehicles = preload("res://enemies/vehicle_view.gd")
+const ClayGround = preload("res://enemies/clay_ground.gd")
 
 const TINT_FLASH := Color(1, 1, 1, 0.85)
 const TINT_ALLY := Color("#c46bff", 0.5)
@@ -61,10 +62,13 @@ static func update(e) -> void:
 	if g.has("flash_far"): g.flash_far.tick(dt)
 	if g.has("light"): _boss_light(e, g, t)
 	if g.has("fx"): g.fx.queue_redraw()
+	if e.hero=="witch":load("res://game/witch_boss.gd").sync_visual(e)
 
 static func muzzle_local(e, anchor := "muzzle") -> Vector2:
 	var sheet := EnemyArt.sheet(sprite_key(e))
-	var m := Sheets.anchor(sheet, "attack", aim_frame(e) if native(e) else 1, anchor, Vector2(22, -30))
+	var st: String="shoot" if native(e) and e.gfx.get("state","")=="shoot" and Sheets.EditedArt.has(e.spr,"shoot") else "attack"
+	var frame: int=int(e.gfx.get("frame",0)) if st=="shoot" else aim_frame(e) if native(e) else 1
+	var m := Sheets.anchor(sheet, st, frame, anchor, Vector2(22, -30))
 	return Vector2(0, sheet.foot) + Vector2(m.x * e.face, m.y)
 
 static func muzzle_world(e, anchor := "muzzle") -> Vector2:
@@ -92,7 +96,7 @@ static func body_height(e) -> float:
 		var sheet := EnemyArt.sheet(key)
 		var cell := Rect2i(Sheets.frame(sheet, "idle", 0))
 		var used: Rect2i = (sheet.albedo as Image).get_region(cell).get_used_rect()
-		_heights[key] = Sheets.frame_origin(sheet, "idle").y - used.position.y
+		_heights[key] = (Sheets.frame_origin(sheet, "idle").y - used.position.y) / Sheets.frame_density(sheet, "idle")
 	return float(_heights[key]) * (0.5 if e.shrunk_t > 0.0 else 1.0)
 
 static func foot_y(e) -> float: return e.y + float(EnemyArt.sheet(sprite_key(e)).foot)
@@ -113,7 +117,7 @@ static func hurt_shape(e) -> Dictionary:
 ## Frame of the aiming sweep that points at the villain; other attacks return 1.
 static func aim_frame(e) -> int:
 	var aims: Array = Sheets.EditedArt.clip(e.spr, "attack").get("metadata", {}).get("aim_degrees", [])
-	if aims.is_empty() or e.A == null or e.A.P == null: return 1
+	if aims.is_empty() or e.A == null or e.A.P == null: return 0
 	var foot: float = EnemyArt.sheet(sprite_key(e)).foot
 	var to := Vector2(e.A.P.x - e.x, e.A.P.y - e.y - foot + 40.0)
 	var wanted := rad_to_deg(atan2(to.y, absf(to.x)))
@@ -158,8 +162,19 @@ static func _pick_native(e, g: Dictionary) -> void:
 		st = "attack"
 		var strike: Dictionary = e.strike_profile()
 		if not strike.is_empty(): fixed = strike_frame(strike, e.action_t)
+	elif e.type=="k9" and e.atk_cd>0.25 and has.call("attack"):
+		st="attack"
+		var bite: Dictionary=Sheets.EditedArt.clip(e.spr,"attack").metadata
+		fixed=clampi(int((1.0-e.atk_cd)*float(bite.fps)),0,int(bite.frame_count)-1)
+	if e.behavior in ["charger","bruiser"]:
+		if e.action_phase=="windup":st="windup";fixed=-1
+		elif e.action_phase=="rush":st="charge";fixed=0 if e.behavior=="charger" else -1
+		elif e.action_phase=="recover":st="recover";fixed=-1
+	if e.action_phase=="kick" and has.call("kick"):
+		st="kick";fixed=mini(int((0.7-e.action_t)*40.0),int(Sheets.EditedArt.clip(e.spr,"kick").metadata.frame_count)-1)
+	if e.action_phase in ["heal","command"] and has.call(e.action_phase):st=e.action_phase;fixed=-1
 	# Only a pose that suits sliding feet may replace movement.
-	var calm: bool = st not in ["attack", "shoot", "cornered"]
+	var calm: bool = st not in ["attack", "shoot", "cornered", "windup", "charge", "recover"]
 	if calm and e.burn_t > 0.0 and has.call("burning"): st = "burning"
 	elif calm and e.ally and moving and has.call("hypnotized"): st = "hypnotized"
 	elif calm and g.speed < 22.0 and (e.sick_t > 0.0 or e.poison_t > 0.0 or e.ebola_t > 0.0) and has.call("sick"): st = "sick"
@@ -263,24 +278,41 @@ static func locomotion(kind: String, g: Dictionary, moving: bool, dt: float, gai
 static func _boss_state(e, g: Dictionary, t: float, st: String, fi: int) -> Array:
 	var lift := 0.0; var jitter := Vector2.ZERO
 	match e.hero:
+		"witch":
+			st="walk" if g.speed>12.0 else "idle"
+			if e.action_phase=="witch_throw":st="throw_windup"
+			elif e.action_phase=="witch_magic":st="cast"
+			elif e.action_phase in ["witch_beam_windup","witch_beam"]:st="channel"
+			elif e.action_phase=="witch_recover":st="idle"
+			fi=_native_frame(e,g,st)
 		"vex":
 			if e.action_phase == "vex_aim": st = "aim"; fi = 1 if e.action_t < 0.4 else 0
 			elif e.action_phase == "vex_burst": st = "attack"; fi = 1
 			elif e.action_phase in ["vex_deploy","vex_mines"]: st = "deploy"; fi = int(t*5.0)%2
 		"ironclad":
-			if e.slam != null:
+			if e.arrival_t>0.0:
+				var entrance=preload("res://game/ironclad_arrival.gd")
+				st="slam" if e.arrival_landed else "air";fi=0;lift=entrance.lift(e.arrival_t)
+			elif e.slam != null:
 				var s: Dictionary = e.slam
 				var k: float = 1.0 - maxf(0.0, s.t) / s.T
 				lift = e.air * 70.0
 				if k < 0.18: st = "windup"; fi = 0 if k < 0.09 else 1
 				else: st = "air"; fi = 0
 			elif g.land_t < 0.4: st = "slam"; fi = 0
-			elif e.charging > 0.0: st = "charge"; fi = int(t * 12.0)
+			elif e.punch_t>0.0:
+				st="punch" if Sheets.EditedArt.has(e.spr,"punch") else "charge"
+				fi=int((0.6-e.punch_t)*Sheets.EditedArt.fps(e.spr,st,24.0))
+			elif e.charging > 0.0: st = "charge"; fi = int(t * 12.0);lift=14.0
 			elif e.charge_t < 0.0:
 				st = "windup"; fi = 1 if e.charge_t < -e.charge_windup * 0.5 else 0
 				jitter = Vector2(randf_range(-2, 2), randf_range(-1, 1))
 		"surge":
-			if e.blink_cd < 0.24: st = "blink"; fi = clampi(int((0.24 - e.blink_cd) / 0.08), 0, 2)
+			if e.arrival_t>0.0:st="run" if e.arrival_t>0.4 else "idle";fi=int(t*20.0)
+			elif e.action_phase=="fire_run":st="run";fi=int(t*20.0)
+			elif e.action_phase=="fire_brace":st="idle";fi=0
+			elif e.action_phase=="fire_recover":st="idle";fi=0
+			elif e.blink_cd < 0.24: st = "blink"; fi = clampi(int((0.24 - e.blink_cd) / 0.08), 0, 2)
 			elif g.blink_t < 0.2: st = "blink"; fi = clampi(2 - int(g.blink_t / 0.07), 0, 2)
 			elif g.blink_t < 0.55: st = "cast"; fi = 1 if g.blink_t < 0.38 else 0
 		"viper":
@@ -331,7 +363,7 @@ static func _boss_light(e, g: Dictionary, t: float) -> void:
 ## The lit sprite (called from Enemy._draw()).
 static func draw(e) -> void:
 	var g: Dictionary = e.gfx
-	if not g.has("state"): update(e)
+	if not g.has("state") or not g.has("lift"): update(e)
 	e.Tactics.draw_warning(e)
 	var key := sprite_key(e)
 	if e.vehicle:
@@ -344,13 +376,17 @@ static func draw(e) -> void:
 	var lift: float = g.lift
 	var foot := Vector2(0, sheet.foot)
 	# ground shadow (shrinks while airborne)
-	var sh: Vector2 = SHADOW[fam]
-	var shrink := maxf(0.4, 1.0 - lift / 120.0)
-	var sy := foot.y + (9.0 if fam == "drone" else 0.0)
-	e.draw_set_transform(Vector2(0, sy), 0.0, Vector2(sh.x * shrink, sh.y * shrink))
-	e.draw_circle(Vector2.ZERO, 1.0, Color(0, 0, 0, 0.32))
-	e.draw_set_transform(Vector2.ZERO)
 	var at: Vector2 = foot + Vector2(0, -lift) + g.jitter
+	if sheet.get("soft", false) and lift < 1.0 and Sheets.EditedArt.has(sheet.kind, g.state):
+		ClayGround.draw(e, sheet, g.state, g.frame, foot + g.jitter, e.face)   # clay: boot slivers + soft cast shadow
+	else:
+		if g.has("clay_shadow"): g.clay_shadow.alpha = 0.0; g.clay_shadow.queue_redraw()
+		var sh: Vector2 = SHADOW[fam]
+		var shrink := maxf(0.4, 1.0 - lift / 120.0)
+		var sy := foot.y + (9.0 if fam == "drone" else 0.0)
+		e.draw_set_transform(Vector2(0, sy), 0.0, Vector2(sh.x * shrink, sh.y * shrink))
+		e.draw_circle(Vector2.ZERO, 1.0, Color(0, 0, 0, 0.32))
+		e.draw_set_transform(Vector2.ZERO)
 	var sq := _squash(e)
 	if sq != Vector2.ONE:   # scaled about the foot point, so the feet stay planted on the shadow
 		e.draw_set_transform(at, 0.0, sq)
@@ -381,27 +417,27 @@ static func _squash_pose(e) -> Vector2:
 static func draw_sprite(ci: CanvasItem, sheet: Dictionary, state: String, index: int, at: Vector2, face: int, tint := Color(0, 0, 0, 0), alpha := 1.0) -> void:
 	var src := Sheets.frame(sheet, state, index)
 	var o := Sheets.frame_origin(sheet, state)
+	var d := Sheets.frame_density(sheet, state)   # texels per world px (2 for clay)
 	var tex: Texture2D = sheet.tex; var sil: Texture2D = sheet.sil
-	var dest := Rect2(at.x - o.x, at.y - o.y, src.size.x, src.size.y)
+	var dest := Rect2(at.x - o.x / d, at.y - o.y / d, src.size.x / d, src.size.y / d)
 	if face < 0:   # baked mirror atlas: same cell, mirrored; the foot column lands on `at` again
 		src = Rect2(sheet.width - src.position.x - src.size.x, src.position.y, src.size.x, src.size.y)
-		dest = Rect2(at.x - (src.size.x - 1.0 - o.x), at.y - o.y, src.size.x, src.size.y)
+		dest = Rect2(at.x - (src.size.x - 1.0 - o.x) / d, at.y - o.y / d, src.size.x / d, src.size.y / d)
 		tex = sheet.tex_l; sil = sheet.sil_l
 	ci.draw_texture_rect_region(tex, dest, src, Color(1, 1, 1, alpha))
 	if tint.a > 0.0:
 		ci.draw_texture_rect_region(sil, dest, src, Color(tint.r, tint.g, tint.b, tint.a * alpha))
 
-## Strongest cause wins. Poison, fire and radiation only differ for kinds that have that art.
+## The fatal damage chooses the special animation, not unrelated active statuses.
 static func corpse_mode(e) -> String:
 	if e.frozen_t > 0.0: return "shatter"
 	if e.disint: return "vaporize"
-	if e.ebola_t > 0.0: return "ebola"
+	if e.death_cause=="ebola": return "ebola"
 	if native(e):
-		# A full dose clears rad_t in the same hit that kills.
-		if e.rad_t > 0.0 or e.rad_s > 0 or e.gfx.get("t", 0.0) - e.gfx.get("rad_seen", -9.0) < 0.5: return "melt"
-		if e.burn_t > 0.0: return "burnt"
-		if e.poison_t > 0.0: return "poison"
-	return "sick" if e.sick_t > 0.0 else ""
+		if e.death_cause=="radiation": return "melt"
+		if e.death_cause=="fire": return "burnt"
+		if e.death_cause=="poison": return "poison"
+	return "sick" if e.death_cause=="sick" else ""
 
 ## Called when a dead enemy leaves the tree: leaves a short-lived corpse playing the death animation.
 static func leave_corpse(e) -> void:
@@ -412,7 +448,13 @@ static func leave_corpse(e) -> void:
 	if Corpse.live >= Corpse.MAX_LIVE: return
 	var c := Corpse.new()
 	c.setup(EnemyArt.sheet(sprite_key(e)), e.face, Vector2(roundf(e.x), roundf(e.y)), corpse_mode(e), e.boss, e.gfx.get("lift", 0.0))
-	if c.mode == "ebola":
+	if e.gfx.has("death_launch") and c.mode=="":
+		c.arena=e.A
+		c.launch(e.gfx.death_launch)
+	if e.gfx.get("beam_hole",false) and c.mode=="":
+		c.arena=e.A
+		c.burn_hole(clampf(e.r*0.3,3.0,7.0))
+	if e.ebola_t>0.0 and c.mode not in ["shatter","vaporize"]:
 		c.arena = e.A; c.infection_dps = e.ebola_dps; c.infection_radius = clampf(e.r+8.0,18.0,32.0)
 	if e.vehicle: c.vehicle_angle = e.aim_dir.angle(); c.vehicle_kind = e.type; c.face = 1
 	parent.add_child.call_deferred(c)

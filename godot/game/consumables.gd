@@ -4,7 +4,10 @@ var grenades: Array = []
 var pads: Array[Vector2] = []
 var pads_armed := false
 var use_cd := 0.0
+var cooldowns := {}   # ability id -> seconds until it can be used again
 var coils: Array = []
+var disguise_variant:=-1
+var smoke_puffs: Array=[]
 const PILL_DURATION := 10.0
 const SHRINK_SCALE := 0.55
 const ENLARGE_SCALE := 1.6
@@ -12,9 +15,20 @@ const COIL_DURATION := 15.0
 const COIL_RANGE := 240.0
 
 func reset() -> void:
-	grenades.clear(); pads.clear(); pads_armed = false; use_cd = 0.0; coils.clear()
+	grenades.clear(); pads.clear(); pads_armed = false; use_cd = 0.0; cooldowns.clear(); coils.clear();smoke_puffs.clear();disguise_variant=-1
+
+func disguise_smoke(a) -> void:
+	smoke_puffs.append({"position":Vector2(a.P.x,a.P.y-42.0*a.P.size_scale),"size":a.P.size_scale,"t":0.0})
+	a.snd("disguise_poof")
+
+func break_disguise(a,spotted:=true) -> void:
+	if a.P.disguise_t<=0.0:return
+	a.P.disguise_t=0.0;disguise_smoke(a)
+	if spotted:a.add_num(a.P.x,a.P.y-90*a.P.size_scale,"SPOTTED!",Color("#ffb260"),false)
 
 func tick(a, dt: float, firing: bool) -> void:
+	for puff in smoke_puffs:puff.t+=dt
+	smoke_puffs=smoke_puffs.filter(func(puff):return puff.t<0.6)
 	if a.P.size_t>0.0:
 		a.P.size_t = maxf(0.0,a.P.size_t-dt)
 		if a.P.size_t<=0.0: set_size(a,1.0,"",0.0)
@@ -24,12 +38,12 @@ func tick(a, dt: float, firing: bool) -> void:
 		if coil.life>0.0 and coil.pulse<=0.0:
 			coil.pulse = randf_range(0.25,0.65); pulse_coil(a,coil)
 	coils = coils.filter(func(coil): return coil.life>0.0)
-	a.P.disguise_t = maxf(0.0, a.P.disguise_t - dt)
+	if a.P.disguise_t>0.0 and a.P.disguise_t<=dt:break_disguise(a,false)
+	else:a.P.disguise_t = maxf(0.0, a.P.disguise_t - dt)
 	use_cd = maxf(0.0, use_cd - dt)
+	for id in cooldowns.keys(): cooldowns[id] = maxf(0.0, float(cooldowns[id]) - dt)
 	if firing and a.P.disguise_t > 0.0:
-		a.P.disguise_t = 0.0; a.add_num(a.P.x, a.P.y-52, "SPOTTED!", Color("#ffb260"), false)
-	if Input.is_action_just_pressed("consume_cycle"): Run.cycle_consumable()
-	if Input.is_action_just_pressed("consume") and use_cd <= 0.0: activate(a)
+		break_disguise(a)
 	for grenade in grenades:
 		grenade.t -= dt
 		var old: Vector2 = grenade.position
@@ -73,21 +87,22 @@ func place_pad(a) -> bool:
 	if pads.size() == 1: a.add_num(center.x, center.y-52, "B: SECOND PAD", Color("#b48bff"), false)
 	return true
 
-func activate(a) -> bool:
-	if a.state != "play" or use_cd > 0.0: return false
+func cooldown(id: String) -> float: return float(cooldowns.get(id, 0.0))
+
+## Uses one owned kit ability (disguise, grenade, tesla coil, ...) if it is off cooldown.
+func use_ability(a, id: String) -> bool:
+	if a.state != "play" or use_cd > 0.0 or cooldown(id) > 0.0 or not Run.ABILITY_COOLDOWNS.has(id): return false
 	var center := Vector2(a.P.x, a.P.y)
-	var id: String = Run.selected_consumable
-	if int(Run.consumable_charges[id]) <= 0:
-		Run.cycle_consumable(); id = Run.selected_consumable
-	id = Run.spend_consumable()
-	if id == "": return false
-	use_cd = 0.35
+	use_cd = 0.35; cooldowns[id] = float(Run.ABILITY_COOLDOWNS[id])
+	if id!="disguise":break_disguise(a)
 	match id:
 		"disguise":
+			disguise_variant=randi_range(0,3) if disguise_variant<0 else (disguise_variant+randi_range(1,3))%4
+			disguise_smoke(a)
 			a.P.disguise_t = 4.0; a.grapple.reset(); a.P.melee_t = 0.0
 			for enemy in a.enemies:
 				if not enemy.dead and not enemy.ally and not enemy.civ: Enemy.Tactics.distracted(enemy, 0.0)
-			a.add_num(center.x, center.y-58, "JUST A TOURIST", Color("#9be6bf"), false); a.snd("mind")
+			a.add_num(center.x, center.y-105*a.P.size_scale, "NOTHING TO SEE HERE", Color("#9be6bf"), false)
 		"grenade":
 			a.P.disguise_t = 0.0
 			grenades.append({"position":center, "velocity":Vector2.from_angle(a.P.aim) * 560.0, "t":0.85})
@@ -166,20 +181,15 @@ func draw_fx(a, g: Node2D) -> void:
 		g.draw_rect(Rect2(point-Vector2(5,6),Vector2(10,12)), Color("#344c32"))
 		g.draw_rect(Rect2(point-Vector2(2,9),Vector2(5,4)), Color("#a6bda2"))
 		g.draw_circle(point-Vector2(0,5),2.0,Color("#fff5b0") if sin(grenade.t*35)>0 else Color("#ff654a"))
-	if a.P.disguise_t > 0.0:
-		var point := Vector2(a.P.x, a.P.y)
-		# An actual visual disguise: tan overcoat, trilby, sunglasses and a false moustache.
-		var bob: float = sin(a.P.walk * 8.0) if a.P.moving else 0.0
-		g.draw_rect(Rect2(point+Vector2(-10,7),Vector2(7,12)),Color("#3b4655"))
-		g.draw_rect(Rect2(point+Vector2(4,7),Vector2(7,12)),Color("#3b4655"))
-		g.draw_rect(Rect2(point+Vector2(-11,18),Vector2(10,3)),Color("#f0e5cd"))
-		g.draw_rect(Rect2(point+Vector2(3,18),Vector2(10,3)),Color("#f0e5cd"))
-		g.draw_rect(Rect2(point+Vector2(-9,-37+bob),Vector2(18,16)),Color("#e8b488"))
-		g.draw_rect(Rect2(point+Vector2(-12,-23+bob),Vector2(24,34)),Color("#a38a62"))
-		g.draw_rect(Rect2(point+Vector2(-3,-23+bob),Vector2(5,32)),Color("#d4bd90"))
-		g.draw_line(point+Vector2(-11,-23+bob),point+Vector2(-2,-11+bob),Color("#e8d0a1"),3)
-		g.draw_line(point+Vector2(11,-23+bob),point+Vector2(2,-11+bob),Color("#e8d0a1"),3)
-		g.draw_rect(Rect2(point+Vector2(-10,-47+bob),Vector2(20,10)),Color("#826b48"))
-		g.draw_rect(Rect2(point+Vector2(-14,-39+bob),Vector2(28,4)),Color("#d4ba85"))
-		g.draw_rect(Rect2(point+Vector2(-10,-32+bob),Vector2(20,4)),Color("#172630"))
-		g.draw_rect(Rect2(point+Vector2(-6,-26+bob),Vector2(12,3)),Color("#352b25"))
+	# Comic smoke curls cover the complete body during the outfit swap.
+	for puff in smoke_puffs:
+		var progress: float=puff.t/0.6
+		var fade:=1.0-smoothstep(0.3,1.0,progress)
+		var spread: float=(0.5+progress*0.7)*puff.size
+		for i in 10:
+			var angle:=float(i)*TAU/10.0
+			var point: Vector2=puff.position+Vector2(cos(angle)*36,sin(angle)*36)*spread
+			var radius: float=(23.0+float(i%3)*3.0)*puff.size*(0.8+progress*0.3)
+			g.draw_circle(point,radius+2*puff.size,Color(Color("#625d7b"),fade))
+			g.draw_circle(point,radius,Color(Color("#c9c5d8"),fade))
+			g.draw_arc(point,radius*0.6,PI*1.05,PI*1.8,9,Color(Color("#f4edf9"),fade*0.8),2*puff.size)

@@ -1,0 +1,1490 @@
+[
+  {
+    "frame": 0,
+    "score": 0.94,
+    "box": [
+      404,
+      474,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 1,
+    "score": 0.933,
+    "box": [
+      404,
+      474,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 2,
+    "score": 0.933,
+    "box": [
+      404,
+      474,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 3,
+    "score": 0.933,
+    "box": [
+      404,
+      474,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 4,
+    "score": 0.934,
+    "box": [
+      404,
+      474,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 5,
+    "score": 0.924,
+    "box": [
+      404,
+      479,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 6,
+    "score": 0.901,
+    "box": [
+      405,
+      487,
+      52,
+      52
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 7,
+    "score": 0.909,
+    "box": [
+      404,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 8,
+    "score": 0.92,
+    "box": [
+      404,
+      476,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 9,
+    "score": 0.92,
+    "box": [
+      403,
+      469,
+      52,
+      52
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 10,
+    "score": 0.927,
+    "box": [
+      402,
+      467,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 11,
+    "score": 0.922,
+    "box": [
+      402,
+      469,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 12,
+    "score": 0.913,
+    "box": [
+      402,
+      469,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 13,
+    "score": 0.91,
+    "box": [
+      405,
+      484,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 14,
+    "score": 0.9,
+    "box": [
+      406,
+      492,
+      52,
+      52
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 15,
+    "score": 0.898,
+    "box": [
+      406,
+      490,
+      52,
+      52
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 16,
+    "score": 0.919,
+    "box": [
+      404,
+      479,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 17,
+    "score": 0.929,
+    "box": [
+      403,
+      473,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 18,
+    "score": 0.919,
+    "box": [
+      403,
+      472,
+      52,
+      52
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 19,
+    "score": 0.919,
+    "box": [
+      402,
+      470,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 20,
+    "score": 0.911,
+    "box": [
+      402,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 21,
+    "score": 0.902,
+    "box": [
+      403,
+      487,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 22,
+    "score": 0.886,
+    "box": [
+      404,
+      490,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 23,
+    "score": 0.892,
+    "box": [
+      404,
+      485,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 24,
+    "score": 0.894,
+    "box": [
+      404,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 25,
+    "score": 0.913,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 26,
+    "score": 0.904,
+    "box": [
+      403,
+      470,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 27,
+    "score": 0.908,
+    "box": [
+      403,
+      470,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 28,
+    "score": 0.902,
+    "box": [
+      403,
+      471,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 29,
+    "score": 0.915,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 30,
+    "score": 0.893,
+    "box": [
+      404,
+      490,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 31,
+    "score": 0.872,
+    "box": [
+      404,
+      497,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 32,
+    "score": 0.886,
+    "box": [
+      404,
+      495,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 33,
+    "score": 0.901,
+    "box": [
+      404,
+      487,
+      52,
+      52
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 34,
+    "score": 0.913,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 35,
+    "score": 0.903,
+    "box": [
+      403,
+      473,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 36,
+    "score": 0.902,
+    "box": [
+      402,
+      470,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 37,
+    "score": 0.899,
+    "box": [
+      402,
+      470,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 38,
+    "score": 0.899,
+    "box": [
+      403,
+      484,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 39,
+    "score": 0.893,
+    "box": [
+      404,
+      487,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 40,
+    "score": 0.899,
+    "box": [
+      404,
+      483,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 41,
+    "score": 0.904,
+    "box": [
+      403,
+      478,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 42,
+    "score": 0.923,
+    "box": [
+      403,
+      476,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 43,
+    "score": 0.909,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 44,
+    "score": 0.908,
+    "box": [
+      402,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 45,
+    "score": 0.883,
+    "box": [
+      404,
+      481,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 46,
+    "score": 0.89,
+    "box": [
+      405,
+      502,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 47,
+    "score": 0.884,
+    "box": [
+      405,
+      504,
+      54,
+      54
+    ],
+    "angle": -8,
+    "applied": true
+  },
+  {
+    "frame": 48,
+    "score": 0.881,
+    "box": [
+      405,
+      497,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 49,
+    "score": 0.887,
+    "box": [
+      405,
+      488,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 50,
+    "score": 0.905,
+    "box": [
+      403,
+      478,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 51,
+    "score": 0.922,
+    "box": [
+      403,
+      477,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 52,
+    "score": 0.903,
+    "box": [
+      404,
+      481,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 53,
+    "score": 0.904,
+    "box": [
+      404,
+      491,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 54,
+    "score": 0.903,
+    "box": [
+      404,
+      488,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 55,
+    "score": 0.915,
+    "box": [
+      403,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 56,
+    "score": 0.93,
+    "box": [
+      403,
+      476,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 57,
+    "score": 0.921,
+    "box": [
+      403,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 58,
+    "score": 0.929,
+    "box": [
+      403,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 59,
+    "score": 0.914,
+    "box": [
+      404,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 60,
+    "score": 0.909,
+    "box": [
+      404,
+      480,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 61,
+    "score": 0.892,
+    "box": [
+      404,
+      483,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 62,
+    "score": 0.919,
+    "box": [
+      404,
+      478,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 63,
+    "score": 0.923,
+    "box": [
+      403,
+      473,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 64,
+    "score": 0.919,
+    "box": [
+      403,
+      470,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 65,
+    "score": 0.916,
+    "box": [
+      404,
+      473,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 66,
+    "score": 0.879,
+    "box": [
+      405,
+      493,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 67,
+    "score": 0.897,
+    "box": [
+      404,
+      499,
+      54,
+      54
+    ],
+    "angle": -8,
+    "applied": true
+  },
+  {
+    "frame": 68,
+    "score": 0.903,
+    "box": [
+      404,
+      494,
+      54,
+      54
+    ],
+    "angle": -8,
+    "applied": true
+  },
+  {
+    "frame": 69,
+    "score": 0.877,
+    "box": [
+      404,
+      484,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 70,
+    "score": 0.912,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 71,
+    "score": 0.914,
+    "box": [
+      403,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 72,
+    "score": 0.916,
+    "box": [
+      403,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 73,
+    "score": 0.903,
+    "box": [
+      404,
+      477,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 74,
+    "score": 0.9,
+    "box": [
+      404,
+      487,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 75,
+    "score": 0.905,
+    "box": [
+      404,
+      486,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 76,
+    "score": 0.903,
+    "box": [
+      404,
+      483,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 77,
+    "score": 0.913,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 78,
+    "score": 0.917,
+    "box": [
+      402,
+      471,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 79,
+    "score": 0.913,
+    "box": [
+      402,
+      471,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 80,
+    "score": 0.92,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 81,
+    "score": 0.896,
+    "box": [
+      404,
+      485,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 82,
+    "score": 0.893,
+    "box": [
+      405,
+      486,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 83,
+    "score": 0.898,
+    "box": [
+      404,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 84,
+    "score": 0.901,
+    "box": [
+      403,
+      477,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 85,
+    "score": 0.917,
+    "box": [
+      403,
+      471,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 86,
+    "score": 0.902,
+    "box": [
+      402,
+      469,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 87,
+    "score": 0.917,
+    "box": [
+      402,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 88,
+    "score": 0.919,
+    "box": [
+      403,
+      481,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 89,
+    "score": 0.91,
+    "box": [
+      403,
+      483,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 90,
+    "score": 0.903,
+    "box": [
+      404,
+      487,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 91,
+    "score": 0.897,
+    "box": [
+      404,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 92,
+    "score": 0.921,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 93,
+    "score": 0.919,
+    "box": [
+      403,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 94,
+    "score": 0.909,
+    "box": [
+      403,
+      472,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 95,
+    "score": 0.914,
+    "box": [
+      403,
+      475,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 96,
+    "score": 0.903,
+    "box": [
+      404,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 97,
+    "score": 0.902,
+    "box": [
+      404,
+      485,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 98,
+    "score": 0.909,
+    "box": [
+      404,
+      479,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 99,
+    "score": 0.897,
+    "box": [
+      403,
+      476,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 100,
+    "score": 0.906,
+    "box": [
+      403,
+      477,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 101,
+    "score": 0.907,
+    "box": [
+      404,
+      481,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 102,
+    "score": 0.916,
+    "box": [
+      404,
+      483,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 103,
+    "score": 0.902,
+    "box": [
+      404,
+      489,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 104,
+    "score": 0.91,
+    "box": [
+      404,
+      484,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 105,
+    "score": 0.905,
+    "box": [
+      404,
+      479,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 106,
+    "score": 0.92,
+    "box": [
+      403,
+      476,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 107,
+    "score": 0.916,
+    "box": [
+      403,
+      476,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 108,
+    "score": 0.903,
+    "box": [
+      403,
+      480,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 109,
+    "score": 0.904,
+    "box": [
+      404,
+      486,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 110,
+    "score": 0.906,
+    "box": [
+      404,
+      485,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 111,
+    "score": 0.907,
+    "box": [
+      404,
+      480,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 112,
+    "score": 0.911,
+    "box": [
+      403,
+      477,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 113,
+    "score": 0.919,
+    "box": [
+      403,
+      480,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 114,
+    "score": 0.911,
+    "box": [
+      403,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 115,
+    "score": 0.902,
+    "box": [
+      404,
+      485,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 116,
+    "score": 0.91,
+    "box": [
+      404,
+      483,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 117,
+    "score": 0.908,
+    "box": [
+      404,
+      482,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 118,
+    "score": 0.92,
+    "box": [
+      403,
+      473,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 119,
+    "score": 0.912,
+    "box": [
+      403,
+      473,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 120,
+    "score": 0.908,
+    "box": [
+      403,
+      469,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 121,
+    "score": 0.915,
+    "box": [
+      403,
+      467,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 122,
+    "score": 0.918,
+    "box": [
+      403,
+      467,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  },
+  {
+    "frame": 123,
+    "score": 0.915,
+    "box": [
+      403,
+      467,
+      54,
+      54
+    ],
+    "angle": 0,
+    "applied": true
+  }
+]

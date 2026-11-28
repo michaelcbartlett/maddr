@@ -1,0 +1,8 @@
+{
+  "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\220-k9-death-side\\140525_00001_audio.mp4",
+  "source_sha256": "9c011ea88ee8c0d2078a0d7ff558ce42cb32a7a42c638aba57fdc30bbc9a5b74",
+  "frames": 124,
+  "fps": 24,
+  "method": "AI-cleaned blank badge composited with tracked position/scale/rotation and local shading; original video retained",
+  "unpatched_frames": []
+}

@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "dog",
+  "animation": "frozen",
+  "frame_width": 176,
+  "frame_height": 116,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    98,
+    108
+  ],
+  "anchors": [
+    {
+      "head": [
+        7.36,
+        -36.800000000000004
+      ],
+      "eye": [
+        10.12,
+        -33.12
+      ],
+      "eye_far": [
+        5.52,
+        -33.12
+      ],
+      "chest": [
+        0,
+        -19.32
+      ],
+      "hand_n": [
+        11.5,
+        -18.400000000000002
+      ],
+      "hand_f": [
+        -9.200000000000001,
+        -16.099999999999998
+      ],
+      "muzzle": [
+        19.32,
+        -25.3
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "212-k9-frozen",
+  "source_video": "E:\\repos\\mad villain\\export\\comfyui\\attack-dog\\cleaned\\212-k9-frozen\\cleaned_audio.mp4",
+  "source_sha256": "e2f071cd1d5e46245600c19bdf49f5e7a7c42047c145529beae0bac7c6dc37ab",
+  "source_frames": [
+    80
+  ],
+  "normal_frame_keys": [
+    "63e706b3771de25e7be3ad49"
+  ]
+}

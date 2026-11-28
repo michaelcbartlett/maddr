@@ -21,27 +21,30 @@ func _run() -> void:
 	run = root.get_node("Run")
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)
-	scene._enter_lab(); await process_frame
-	var sword: int = run.AMMO.find_custom(func(def): return def.id == "katana")
-	var card: Button = scene.design_s.ammo_box.get_child(sword)
+	scene._enter_lab(); scene.lab_s.weapon_bench.emit(); await process_frame
+	run.unlocks.unlocked.append_array(["ammo:bullet","ammo:razor"]);scene.design_s.refresh();await process_frame
+	var card: Button = scene.design_s.ammo_box.get_child(2)
 	card.grab_focus(); await process_frame
 	await _tap(JOY_BUTTON_A)
-	_check(run.ammo_id() == "katana" and scene.state == "design", "A selects the highlighted sword card instead of starting the run")
+	_check(run.ammo_id() == "razor" and scene.state == "design", "A selects the highlighted ranged card instead of starting the run")
 	await process_frame
 	await _tap(JOY_BUTTON_DPAD_UP)
 	await _tap(JOY_BUTTON_A)
-	_check(run.ammo_id() == "knife", "D-pad moves the highlight and A activates the new weapon card")
+	_check(run.ammo_id() == "bullet", "D-pad moves the highlight and A activates the new weapon card")
 	scene.design_s.begin_btn.grab_focus(); await _tap(JOY_BUTTON_A)
 	_check(scene.state == "difficulty", "A activates the highlighted Begin button")
 	await _tap(JOY_BUTTON_B)
-	_check(scene.state == "design" and run.ammo_id() == "knife", "B returns from difficulty without losing the chosen weapon")
+	_check(scene.state == "design" and run.ammo_id() == "bullet", "B returns from difficulty without losing the chosen weapon")
 	await _tap(JOY_BUTTON_B)
-	_check(scene.state == "title", "B returns from the weapon design menu to the title")
-	await _tap(JOY_BUTTON_A); await process_frame
+	_check(scene.state == "lab", "B returns from the weapon design menu to the lab")
+	scene._return_to_title(); await process_frame
+	await _tap(JOY_BUTTON_A)
+	for i in 5: await process_frame
 	_check(scene.state == "game_select", "A opens the four-game selector from the title")
-	await _tap(JOY_BUTTON_A); await process_frame
+	await _tap(JOY_BUTTON_A)
+	for i in 5: await process_frame
 	_check(scene.state == "play" and run.save_slots.active_slot==1, "A starts a mission in the focused game slot")
-	scene._enter_lab();await process_frame
+	scene._enter_lab();scene.lab_s.weapon_bench.emit();await process_frame
 	scene.design_s.begin_btn.grab_focus(); await _tap(JOY_BUTTON_A)
 	await process_frame
 	await _tap(JOY_BUTTON_A)

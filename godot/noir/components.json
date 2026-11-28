@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "rendering": "Prototype 3D components with shared ink material; camera supplies continuous perspective angles",
+  "facing_order": ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"],
+  "aim": {"body_sectors": 8, "maximum_micro_rotation_degrees": 25.0, "sector_hysteresis_degrees": 2.3, "independent_of_movement": true},
+  "weapon_slots": ["frame", "grip", "barrel", "capacitor", "side_upgrade"],
+  "body_slots": ["primary_elbow", "off_elbow", "backpack", "shoulder", "head"],
+  "prototype_controls": {"F1": "barrel", "F2": "capacitor", "F3": "side upgrade", "F4": "backpack and shoulder kit"},
+  "production_art_status": "The geometric character arms and hands were rejected. Production limbs must be illustrated H3 output driven by colored joint-video references, then exact-frame MoGe. Only the blaster components may use 3D geometry with the dedicated weapon ink shader. The old combined geometry-arm playtest is an archived experiment, not the approved look.",
+  "gameplay_catalog": "res://noir/depot_catalog.json",
+  "equipment_pipeline": "tools/pixelstudio/noir_equipment_pipeline.py",
+  "equipment_readiness": "export/comfyui/noir-pipeline/equipment/readiness.json",
+  "gameplay_controls": "Prototype F1-F4/status/power shortcuts are disabled in mission_street; fitted parts are purchased between waves."
+}

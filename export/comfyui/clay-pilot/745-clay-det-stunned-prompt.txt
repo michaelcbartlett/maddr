@@ -1,0 +1,27 @@
+subject_definitions:
+<Subject 1> is the claymation detective puppet in <Picture 1>, exactly as sculpted there.
+<Picture 2> is a color swatch only. Its object must NOT appear.
+
+summary:
+[reference generation] A seamless looping dazed stun.
+
+retention_analysis:
+<Picture 1> (character appearance): fully_preserved - brown fedora with a black band, messy brown hair, X-shaped cheek scar, thick scowling eyebrows, stubble, tan double-breasted trench coat with turned-up collar, cuff straps and buttons, white shirt, dark red tie, gold badge on a neck chain, brown belt with a silver buckle, dark trousers, brown shoes, one blue-steel revolver, matte plasticine material, fingerprints and sculpt detail, palette, proportions and scale.
+<Picture 2> (swatch): not_preserved - never show it.
+
+detailed_description:
+One detective, full body, three-quarter SCREEN-RIGHT-facing view in every frame, seen from the slightly elevated game camera of <Picture 1>. He holds the one revolver in his far hand, on the screen-right side, for the whole shot; the near hand stays empty.
+
+He stays exactly in place horizontally; the game moves him. Dizzy on his feet: head rolling in slow circles, eyes crossed and half closed, fedora tilted, knees loose, body swaying left and right, revolver hanging limp by his leg. Feet planted. First and last frames match.
+
+No sparks, stars, smoke, dust, speed lines, glow, flashes, muzzle flash, bullets, impact marks or particles of any kind; the game adds effects. Any weapon is an inert prop that never emits anything.
+
+Keep the same face, expression style, costume details, prop size, limb lengths, head size and body scale in every frame. No extra limbs, fingers or objects. No turning to face the camera.
+
+Locked orthographic-style camera, identical position, zoom and framing. Full body always inside the frame with margin. No pan, orbit, cuts, crossfades or reframing. Flat uniform pure chroma-key green background, exactly the green of <Picture 1>, perfectly even with no gradient, vignette, floor or shadow. No green light spill or green reflections on the character. Claymation stop-motion puppet in every frame: matte plasticine with the same sculpt, fingerprints and tool marks as <Picture 1>. The clay texture stays fixed to the surfaces; it never crawls, boils, re-sculpts or changes between frames. Soft even neutral studio light as in <Picture 1>, no rim light, no coloured light, no depth of field. Sharp individual frames, no motion blur, ghost trails, frame blending, text or logos.
+
+overall_soundscape:
+Silent. No speech, sound effects or music.
+
+non_diegetic_music:
+N/A

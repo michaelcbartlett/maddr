@@ -6,7 +6,7 @@ summary:
 [reference generation] Three self-contained shield block reactions.
 
 retention_analysis:
-<Picture 1>: fully_preserved - stocky proportions, oversized navy helmet, clear rigid visor, eyebrows and eyes, black face mask, navy armor and pouches, NYPD chest and shoulder patches, black gloves and boots, short straight black baton, tall rigid slate-gray riot shield with its existing NYPD panel, chunky pixel clusters, thick black outlines and palette.
+<Picture 1>: fully_preserved - stocky proportions, oversized navy helmet, clear rigid visor, eyebrows and eyes, black face mask, navy armor and pouches, blank chest plate and generic gold shoulder crest, black gloves and boots, short straight black baton, tall rigid slate-gray riot shield with its blank dark panel, chunky pixel clusters, thick black outlines and palette.
 <Picture 2>: not_preserved - never show the calibration object.
 
 detailed_description:
@@ -16,7 +16,7 @@ His root stays in place; the game supplies horizontal movement. Shield held upri
 
 No sparks, stars, smoke, dust, speed lines, flashes, impact marks or loose particles; the game adds effects. No other character or target.
 
-Keep face, armor panels, helmet, visor, shield size, baton length, limb lengths and body scale consistent throughout. Do not add a rifle, pistol, second shield, second baton or extra limbs. Preserve existing NYPD markings without adding new lettering. Both props stay held unless the action explicitly releases or stows them. The shield can occlude his far forearm but cannot cut through his face or near baton arm.
+Keep face, armor panels, helmet, visor, shield size, baton length, limb lengths and body scale consistent throughout. Do not add a rifle, pistol, second shield, second baton or extra limbs. Keep the shield and chest panels blank. No NYPD, MTA, real agency names or invented lettering. Both props stay held unless the action explicitly releases or stows them. The shield can occlude his far forearm but cannot cut through his face or near baton arm.
 Locked orthographic-style camera: identical position, zoom and size, no orbit, pan, cuts, crossfades or reframing. Whole helmet, feet and all held or dropped props remain inside the frame with margin. Uniform flat dark blue-gray background, no ground shadow, scenery or floor texture. Crisp separate pixel-art frames; no motion blur, ghosting, frame blending, texture crawling or smoothing.
 
 overall_soundscape:

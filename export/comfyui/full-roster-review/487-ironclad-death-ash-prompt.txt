@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the original one man in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One body transformation study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the original armored man with brown swept hair, gray temples, silver/gold armor and chest star, red/gold cape, dark trousers and armored boots.
+<Picture 2>: not_preserved.
+
+detailed_description:
+Start in the original stance. Entire body and clothing gradually darken to charcoal black, then both knees lower by 1.8s and the figure crumbles straight downward into a compact low ash pile by 3.1s. Original headwear and attached equipment settle on top. Hold completely motionless after 3.4s. Keep the original fixed scale and three-quarter view, complete fallen subject inside generous margins. The complete image consists only of this single body and original attached clothing/equipment over a flat solid dark blue-gray backdrop. All surrounding space stays empty and ground stays invisible. Crisp chunky pixel-art frames.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

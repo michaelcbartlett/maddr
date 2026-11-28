@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One controlled full-body joint-pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the same woman, white hair, purple hat, black glasses, white coat, purple clothes, gold trim, belt accessories, gloves and boots. One sealed round glass container remains in its original hand, its lid firmly closed and all liquid enclosed inside the glass. Preserve the original shapes, proportions, palette, outline and attached accessories. Follow an explicitly described final silhouette transformation when present.
+<Picture 2>: not_preserved.
+
+detailed_description:
+The original sealed flask stays visibly gripped at the hip in its original hand throughout all five seconds. Move only the OTHER empty arm: bend elbow beside ribs by 0.5 seconds, extend that empty palm toward screen-right by 1 second, hold from 1 to 4 seconds, return by 4.8 seconds. The flask hand and flask stay motionless at the hip. Feet planted, torso upright. Single complete witch, original hat and clothing, empty flat dark blue-gray surroundings. Fixed camera and scale, crisp pixel-art edges, generous margins.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

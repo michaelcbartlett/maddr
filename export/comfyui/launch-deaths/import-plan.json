@@ -1,0 +1,9 @@
+{
+  "state": "death_launch",
+  "steps": 16,
+  "old_male_cop_excluded": true,
+  "clips": 13,
+  "status": "Await render review, then exact-frame MoGe, then import.",
+  "timing": "Recoil frames, held airborne pose until runtime land contact, landing frames, held corpse. Runtime supplies actual displacement.",
+  "damage_rule": "Strong direct physical fatal hit only; status deaths remain tied to the fatal damage source."
+}

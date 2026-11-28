@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "id": "952-noir-isolated-grip",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\952-noir-isolated-grip\\120441_00001_audio.mp4",
+      "source_sha256": "e269ce08a8a19926b21738a721c8ca76a7658eb170adb75d33407412c3fbaab9",
+      "status": "approved_still_only",
+      "selected_frames": [
+        0
+      ],
+      "reason": "Opening pose is a clean illustrated limb. Full clip rejected for added firing flash or green object. Only frame zero received MoGe."
+    },
+    {
+      "id": "953-noir-isolated-offhand",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\953-noir-isolated-offhand\\120916_00001_audio.mp4",
+      "source_sha256": "7e5f46d75d33f77707e59ebf861a3f058b354784295a319b390f408e6d553ac1",
+      "status": "approved_still_only",
+      "selected_frames": [
+        0
+      ],
+      "reason": "Opening pose is a clean illustrated limb. Full clip rejected for added firing flash or green object. Only frame zero received MoGe."
+    }
+  ]
+}

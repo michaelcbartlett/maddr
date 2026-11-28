@@ -110,6 +110,7 @@ func _run() -> void:
 			rig.set_state({"shove":-1.})
 	_fresh(); run.build.off = {"kind":"gun","ammo":0,"frame":0,"items":[]}; run.recompute(); a.villain.set_items()
 	a.P.firing2_t=0.; a.projs.clear(); a.beams.clear()
+	await process_frame
 	Input.action_press("shove"); a._update_play(1.0/60.0); Input.action_release("shove")
-	_check(a.shove.active() and a.P.firing2_t<=0.,"LT/right mouse pushes without firing the mechanical gun")
+	_check(a.shove.active() and a.P.firing2_t<=0.,"LT/right mouse pushes without firing the mechanical gun (shove %.2f, rear %.2f, state %s)" % [a.shove.t,a.P.firing2_t,a.state])
 	print("SHOVE TESTS: %d checks, %d failures" % [checks,failures]); quit(1 if failures else 0)

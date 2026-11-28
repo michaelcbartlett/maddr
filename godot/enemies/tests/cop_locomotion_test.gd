@@ -1,7 +1,7 @@
 extends SceneTree
 ## Imported enemy clips: gait by speed, 24 fps timing, reactions, aiming and special deaths.
-const View = preload("res://enemies/enemy_view.gd")
-const Sheets = preload("res://enemies/enemy_sheets.gd")
+var View
+var Sheets
 var checks := 0
 var failures := 0
 class Stage extends Node:
@@ -16,10 +16,11 @@ func _make(type: String, stage):
 	e.gfx = {"speed":0.0,"seed":0.0,"t":0.0,"dt":0.0,"shot_t":9.0}
 	return e
 func _run() -> void:
+	View=load("res://enemies/enemy_view.gd");Sheets=load("res://enemies/enemy_sheets.gd")
 	root.get_node("Run").new_run()
 	var stage := Stage.new()
 	for kind in ["cop","det"]:
-		var sheet := Sheets.cached(kind)
+		var sheet: Dictionary = Sheets.cached(kind)
 		for state in Sheets.states(kind):
 			_check(Sheets.EditedArt.has(kind,state),"%s %s is imported" % [kind,state])
 			for rect in sheet.frames[state]:
@@ -38,13 +39,13 @@ func _run() -> void:
 	cop.burn_t = 1.0; View._pick(cop,g,0.0); _check(g.state == "burning","on fire"); cop.burn_t = 0.0
 	cop.frozen_t = 1.0; View._pick(cop,g,0.0); _check(g.state == "frozen" and g.frame == 0,"frozen solid"); cop.frozen_t = 0.0
 	g.speed = 0.0; cop.sick_t = 1.0; View._pick(cop,g,0.0); _check(g.state == "sick","sick when he stops"); cop.sick_t = 0.0
-	var modes := {"":{},"melt":{"rad_t":1.0},"burnt":{"burn_t":1.0},"poison":{"poison_t":1.0},"ebola":{"ebola_t":1.0,"burn_t":1.0},"shatter":{"frozen_t":1.0,"rad_t":1.0}}
+	var modes := {"":{},"melt":{"death_cause":"radiation"},"burnt":{"death_cause":"fire"},"poison":{"death_cause":"poison"},"ebola":{"death_cause":"ebola","burn_t":1.0},"shatter":{"frozen_t":1.0,"rad_t":1.0}}
 	for mode in modes:
 		var e = _make("cop",stage)
 		for field in modes[mode]: e.set(field,modes[mode][field])
 		_check(View.corpse_mode(e) == mode,"death cause '%s' (%s)" % [mode,View.corpse_mode(e)]); e.free()
 	var full = _make("cop",stage); full.gfx.rad_seen = 4.9; full.gfx.t = 5.0
-	_check(View.corpse_mode(full) == "melt","a full radiation dose still melts"); full.free()
+	_check(View.corpse_mode(full) == "","recent radiation cannot override a physical killing blow"); full.free()
 	var det = _make("det",stage); g = det.gfx; det.x = 150.0
 	View._pick(det,g,0.0); _check(g.state == "attack","the detective aims in range")
 	var level: int = g.frame

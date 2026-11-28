@@ -1,0 +1,116 @@
+{
+  "fps": 15,
+  "source_sha256": "5c4df7ee3682dd06e6c3cfd6686bcb423312f67871249f7d3b344b352533fef4",
+  "pose_sha256": "3ee23f58a2dd99bf895faf0a42f7581512787e506c130ff467fdb20743f6557c",
+  "impact_frame": 3,
+  "frames": [
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 10,
+      "body": "push/000-body.png",
+      "normal": "push/000-normal.png",
+      "hand": "push/000-hand.png",
+      "lenses": "push/000-lenses.png",
+      "lens_normals": "push/000-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 14,
+      "body": "push/001-body.png",
+      "normal": "push/001-normal.png",
+      "hand": "push/001-hand.png",
+      "lenses": "push/001-lenses.png",
+      "lens_normals": "push/001-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 19,
+      "body": "push/002-body.png",
+      "normal": "push/002-normal.png",
+      "hand": "push/002-hand.png",
+      "lenses": "push/002-lenses.png",
+      "lens_normals": "push/002-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 24,
+      "body": "push/003-body.png",
+      "normal": "push/003-normal.png",
+      "hand": "push/003-hand.png",
+      "lenses": "push/003-lenses.png",
+      "lens_normals": "push/003-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 29,
+      "body": "push/004-body.png",
+      "normal": "push/004-normal.png",
+      "hand": "push/004-hand.png",
+      "lenses": "push/004-lenses.png",
+      "lens_normals": "push/004-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 38,
+      "body": "push/005-body.png",
+      "normal": "push/005-normal.png",
+      "hand": "push/005-hand.png",
+      "lenses": "push/005-lenses.png",
+      "lens_normals": "push/005-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 43,
+      "body": "push/006-body.png",
+      "normal": "push/006-normal.png",
+      "hand": "push/006-hand.png",
+      "lenses": "push/006-lenses.png",
+      "lens_normals": "push/006-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 53,
+      "body": "push/007-body.png",
+      "normal": "push/007-normal.png",
+      "hand": "push/007-hand.png",
+      "lenses": "push/007-lenses.png",
+      "lens_normals": "push/007-lens_normals.png"
+    },
+    {
+      "grip": [
+        375,
+        425
+      ],
+      "source_frame": 53,
+      "body": "push/008-body.png",
+      "normal": "push/008-normal.png",
+      "hand": "push/008-hand.png",
+      "lenses": "push/008-lenses.png",
+      "lens_normals": "push/008-lens_normals.png"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "hero": "surge",
+  "ready": false,
+  "existing_attacks": [
+    "blink reposition",
+    "lightning volleys"
+  ],
+  "new_attack": {
+    "name": "fire box runs",
+    "path": "three committed U-shaped sides around the player position captured at windup; fourth side remains open",
+    "speed": 760,
+    "windup": 0.45,
+    "recovery": 0.7,
+    "cooldown": 7.5,
+    "fire_life": 4.5,
+    "fire_half_width": 10,
+    "damage": "0.65x boss contact damage, normal player hit protection applies",
+    "counter": "Phase dash safely crosses a line; walking across or standing in one takes damage. Swept crossing checks prevent skipping fire between frames.",
+    "walls": "Run path rejected or aborted on solid props; no phasing through walls."
+  },
+  "integration": "Body clips require review, MoGe and import. Preparing this pack does not enable unfinished boss art in the current arena roster.",
+  "arrival": {
+    "sequence": "Fast blurred run onto screen, skid to a stop, then STATIC SURGE name splash",
+    "body_clip": "446-surge-arrival-skid",
+    "run_seconds": 0.25,
+    "stop_at_seconds": 0.6,
+    "hold_until_seconds": 1.0,
+    "title_seconds": 1.6,
+    "effects": "Game draws afterimages and speed streaks separately."
+  }
+}

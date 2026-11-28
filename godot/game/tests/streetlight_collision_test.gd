@@ -9,6 +9,19 @@ func _run() -> void:
 	var scene=load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene=scene
 	scene.set_process(false); var a=scene.arena; a.set_process(false)
 	root.get_node("Controls").aim_src="pad"
+	var lamp: Node2D=a.arena_level.prop_nodes.filter(func(p):return p.kind=="lamp_post")[0]
+	var sprite: Sprite2D=lamp.get_node("Streetlight")
+	_check(sprite.texture is CanvasTexture and sprite.texture.normal_texture!=null,"replacement lamps use the generated normal map")
+	var art: Image=sprite.texture.diffuse_texture.get_image();var normal: Image=sprite.texture.normal_texture.get_image()
+	_check(art.get_size()==normal.get_size(),"lamp art and normal map use the same canvas")
+	var aligned:=true
+	for y in art.get_height():
+		for x in art.get_width():
+			if absf(art.get_pixel(x,y).a-normal.get_pixel(x,y).a)>0.01:aligned=false
+	_check(aligned,"lamp normals share the sprite's exact transparent silhouette")
+	var bulb: Sprite2D=lamp.get_node("Bulb")
+	var glow: Vector2=lamp.glows()[0].pos
+	_check(glow.distance_to(bulb.to_global(bulb.region_rect.size/2))<3.0,"bulb emission stays aligned with the new artwork")
 	var bases: Array=a.walls.filter(func(w): return w.get("kind","")=="lamp_post")
 	_check(bases.size()==20,"all twenty opening streetlights have solid bases")
 	for base in bases:

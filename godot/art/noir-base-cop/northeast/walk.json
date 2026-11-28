@@ -1,0 +1,67 @@
+{
+  "fps": 12,
+  "source_sha256": "454f263c2500e8c804ed535666aab6c7635a6c5825cc99b168123381397118ee",
+  "pose_sha256": "8e2ad3c7482cb38b163cd044963e6794b821c2812098d1ed7f430a7e60774600",
+  "frames": [
+    {
+      "source_frame": 6,
+      "body": "walk/000-body.png",
+      "normal": "walk/000-normal.png"
+    },
+    {
+      "source_frame": 8,
+      "body": "walk/001-body.png",
+      "normal": "walk/001-normal.png"
+    },
+    {
+      "source_frame": 10,
+      "body": "walk/002-body.png",
+      "normal": "walk/002-normal.png"
+    },
+    {
+      "source_frame": 12,
+      "body": "walk/003-body.png",
+      "normal": "walk/003-normal.png"
+    },
+    {
+      "source_frame": 14,
+      "body": "walk/004-body.png",
+      "normal": "walk/004-normal.png"
+    },
+    {
+      "source_frame": 16,
+      "body": "walk/005-body.png",
+      "normal": "walk/005-normal.png"
+    },
+    {
+      "source_frame": 18,
+      "body": "walk/006-body.png",
+      "normal": "walk/006-normal.png"
+    },
+    {
+      "source_frame": 20,
+      "body": "walk/007-body.png",
+      "normal": "walk/007-normal.png"
+    },
+    {
+      "source_frame": 22,
+      "body": "walk/008-body.png",
+      "normal": "walk/008-normal.png"
+    },
+    {
+      "source_frame": 24,
+      "body": "walk/009-body.png",
+      "normal": "walk/009-normal.png"
+    },
+    {
+      "source_frame": 26,
+      "body": "walk/010-body.png",
+      "normal": "walk/010-normal.png"
+    },
+    {
+      "source_frame": 28,
+      "body": "walk/011-body.png",
+      "normal": "walk/011-normal.png"
+    }
+  ]
+}

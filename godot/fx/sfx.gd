@@ -4,9 +4,11 @@ extends Node
 ## "noise" is sample-and-hold white noise re-drawn at the sliding frequency (swishes, whip cracks, throws).
 
 const RATE := 22050
+const MIX_DB := -4.0
 # name: [freq, dur, wave, vol, slide, throttle]
 const P := {
 	"arrival": [720, .5, "saw", .035, 2.0, false],
+	"disguise_poof": [750, .2, "noise", .045, .15, false],
 	"break": [2400, .22, "saw", .045, .12, true],
 	"las": [900, .07, "saw", .018, .5, true], "bul": [300, .05, "square", .02, .5, true], "raz": [1400, .06, "tri", .02, .6, true],
 	"hum": [120, .12, "saw", .012, 1.1, true], "kill": [220, .06, "square", .03, .5, true], "bosskill": [80, .6, "square", .03, .5, false],
@@ -26,6 +28,7 @@ const P := {
 	"melt": [70, .5, "sine", .065, .25, false],         # radiation meltdown
 	"throw": [700, .12, "noise", .03, .4, false],      # grenade toss
 	"capshot": [1400, .18, "saw", .04, .3, true],      # Patience Capacitor charged laser
+	"capclick": [1800, .035, "square", .045, .12, true], # Rhythm Capacitor's one-shot timing cue
 	"shrink": [900, .22, "sine", .05, .3, true], "squish": [180, .12, "noise", .06, .35, true],   # Shrink Ray
 	"kick": [260, .1, "noise", .05, .5, true],   # Freeze Ray: booting an ice block
 	"logo": [110, .35, "saw", .08, .5, false], "logo2": [1760, .25, "tri", .05, .6, false],   # AngryRatGames name sting
@@ -48,17 +51,32 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in 16:
 		var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
-	for k in P: _streams[k] = _render(P[k])
-	for group in GROUPS:
-		_groups[group] = []
+
+## Source checkouts read replacement recordings directly. Builds use imported resources.
+static func recording(path: String) -> AudioStream:
+	if OS.has_feature("editor") and FileAccess.file_exists(ProjectSettings.globalize_path(path)):
+		var local := ProjectSettings.globalize_path(path)
+		match path.get_extension():
+			"wav": return AudioStreamWAV.load_from_file(local)
+			"ogg": return AudioStreamOggVorbis.load_from_file(local)
+			"mp3": return AudioStreamMP3.load_from_file(local)
+	return load(path) if ResourceLoader.exists(path) else null
+
+func _variants(group: String) -> Array:
+	if not _groups.has(group):
+		var paths := []
 		for i in range(1,17):
 			for extension in ["wav","ogg"]:
 				var path := "res://audio/weapons/%s_%d.%s" % [group,i,extension]
-				if ResourceLoader.exists(path): _groups[group].append(load(path)); break
+				if FileAccess.file_exists(path) or ResourceLoader.exists(path):
+					paths.append(path);break
+		_groups[group]=paths
+	return _groups[group]
 
 ## Plays a random variant, never the same one twice in a row, with slight pitch and level drift.
 func play_group(group: String) -> bool:
-	var list: Array = _groups.get(group,[])
+	if not GROUPS.has(group):return false
+	var list: Array = _variants(group)
 	if list.is_empty(): return false
 	var now := Time.get_ticks_msec()
 	if _last.has(group) and now-_last[group] < int(GROUPS[group][1]): return true
@@ -67,7 +85,10 @@ func play_group(group: String) -> bool:
 	if list.size()>1 and index == int(_last_variant.get(group,-1)): index = (index+1+randi()%(list.size()-1))%list.size()
 	_last_variant[group] = index
 	var p := _players[_next]; _next = (_next + 1) % _players.size()
-	p.stream = list[index]; p.pitch_scale = randf_range(0.96,1.04); p.volume_db = float(GROUPS[group][0])+randf_range(-1.0,0.6); p.play()
+	var path: String=list[index]
+	if not _streams.has(path):_streams[path]=recording(path)
+	if _streams[path]==null:return false
+	p.stream = _streams[path]; p.pitch_scale = randf_range(0.96,1.04); p.volume_db = MIX_DB+float(GROUPS[group][0])+randf_range(-1.0,0.6); p.play()
 	return true
 
 func _render(d: Array) -> AudioStreamWAV:
@@ -108,4 +129,7 @@ func play(name: String, pitch := 1.0) -> void:
 		if _last.has(name) and now - _last[name] < 55: return
 		_last[name] = now
 	var p := _players[_next]; _next = (_next + 1) % _players.size()
-	p.stream = _streams[name]; p.pitch_scale = pitch; p.volume_db = 0.0; p.play()
+	if not _streams.has(name):
+		var file := recording("res://audio/effects/%s.wav" % name)
+		_streams[name] = file if file!=null else _render(P[name])
+	p.stream = _streams[name]; p.pitch_scale = pitch; p.volume_db = MIX_DB; p.play()

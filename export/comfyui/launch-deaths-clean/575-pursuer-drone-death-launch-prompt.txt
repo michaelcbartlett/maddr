@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the original subject in <Picture 1>.
+<Picture 2> is calibration only.
+
+summary:
+[reference generation] Quiet reclining pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exactly four separate ring-guard rotors and arms, navy/purple armored central body, blank side panel, generic gold star emblem, yellow warning stripes, one central red lens, upper camera and antenna, exactly two lower barrels, original proportions, thick black outlines and chunky pixel-art palette.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+Pose the complete rigid four-ring machine tilted upward 35 degrees by 0.8 seconds. Hold at one coordinate until 2.8 seconds. Slowly roll the complete rigid assembly onto its side from 2.8 to 3.8 seconds and hold still to the end. All four rings, their arms and the original body remain one attached intact assembly. Empty backdrop around the machine. The complete image contains exclusively this one original subject with attached original clothing and equipment, and a completely flat solid dark blue-gray background. Every pixel outside the original subject remains the same flat background color throughout. Joint movement only. Fixed central root coordinate, camera and scale, original three-quarter screen-right view. Generous empty margin around the whole subject in every pose. Sharp opaque pixel-art contours.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

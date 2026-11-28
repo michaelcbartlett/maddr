@@ -1,0 +1,12 @@
+[
+  {
+    "id": "561-doctor-neural-upload-death",
+    "seconds": 5,
+    "fps": 24,
+    "subject_reference": "scientist-small.png",
+    "item_reference": "proxy-grip.png",
+    "motion_reference": null,
+    "prompt": "subject_definitions:\n<Subject 1> is the one original mad scientist in <Picture 1>.\n<Picture 2> is calibration only.\n\nsummary:\n[reference generation] One dramatic backward head tilt, kneeling hold, then final collapse.\n\nretention_analysis:\n<Picture 1>: fully_preserved - exact oversized head, bald crown, wild white side hair, white eyebrows, square black sunglasses, original face and teeth, white lab coat, burgundy shirt, dark trousers and brown shoes. Empty hands, exact original proportions, thick outlines and chunky pixel-art palette.\n<Picture 2>: not_preserved.\n\ndetailed_description:\nOne complete scientist in the original three-quarter screen-right view. At 0.3 seconds his shoulders sag and both empty arms drop to his sides. Bend both knees and lower onto them by 0.8 seconds. Arch his upper back and throw his attached head backward, lifting his chin distinctly toward the sky and opening his mouth in a final gasp. Keep the sunglasses on his face. Hold this clear head-thrown-back kneeling pose from 1.1 to 2.6 seconds, with the top of his bald head exposed toward the sky. Then the torso goes limp, tips backward and settles onto the near side by 4.0 seconds. Hold the entire fallen body motionless from 4.2 through 5.0 seconds. The head remains attached to the neck, with two intact arms and two intact legs. Only this single body and its attached original clothing over a flat dark blue-gray backdrop; all surrounding space stays empty. Body motion only. Fixed camera, angle and scale, generous margins around the hair and complete fallen body. Crisp individual pixel-art frames.\n\noverall_soundscape:\nSilent.\n\nnon_diegetic_music:\nN/A",
+    "review_steps": 16
+  }
+]

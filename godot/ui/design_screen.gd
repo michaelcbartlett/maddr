@@ -24,11 +24,14 @@ func _ready() -> void:
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); vb.add_child(row)
 	ammo_box = _column(row, "PRIMARY WEAPON"); frame_box = _column(row, "GUN FRAME")
 	var right := VBoxContainer.new(); right.custom_minimum_size.x = 300; row.add_child(right)
-	right.add_child(VillainPreview.new(3.0, Vector2(300, 200)))
+	right.add_child(VillainPreview.new(3.0, Vector2(300, 160)))
 	name_edit = LineEdit.new(); name_edit.max_length = 40; name_edit.focus_mode = Control.FOCUS_CLICK
 	name_edit.text_changed.connect(func(_t): Run.custom_name = true)
 	right.add_child(name_edit)
-	stats_box = VBoxContainer.new(); right.add_child(stats_box)
+	var stats_scroll:=ScrollContainer.new();stats_scroll.custom_minimum_size.y=155
+	stats_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;stats_scroll.follow_focus=true
+	right.add_child(stats_scroll)
+	stats_box = VBoxContainer.new();stats_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;stats_scroll.add_child(stats_box)
 	begin_btn = UiKit.button("Begin ▶", _on_begin); right.add_child(begin_btn)
 	refresh()
 
@@ -68,6 +71,7 @@ func refresh(keep_focus := "") -> void:
 	var focus_me: Control = null
 	var U = Run.unlocks
 	for i in Run.AMMO.size():
+		if Run.AMMO[i].has("melee") and not Run.melee_enabled():continue
 		if Run.AMMO[i].get("no_start", false): continue   # shop-only weapons never appear as starting options
 		var b := _card(Run.AMMO[i], Run.build.ammo == i, _pick.bind("ammo", i), not U.is_unlocked("ammo", Run.AMMO[i].id)); ammo_box.add_child(b)
 		if keep_focus == "ammo%d" % i: focus_me = b

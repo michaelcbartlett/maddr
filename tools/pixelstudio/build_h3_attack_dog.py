@@ -10,7 +10,7 @@ from build_h3_sprite_pack import PACK
 import queue_h3_animations as queue
 
 OUT=PACK.parent/'attack-dog'
-SOURCE=Path.home()/'Downloads/attack dog.png'
+SOURCE=OUT/'references/source.png'
 CLEAN='No other character, handler, leash, target, blood, wound, gore, floating symbols, lightning bolts, particles, dust or smoke. The game supplies external effects.'
 STILL='Perform in place; the game supplies horizontal travel. '
 
@@ -92,7 +92,8 @@ def main():
     args=parser.parse_args()
     if not args.source.is_file():parser.error('Missing supplied dog reference: '+str(args.source))
     if not (quad.OUT/'motion-catalog.json').exists():quad.build()
-    refs=OUT/'references';refs.mkdir(parents=True,exist_ok=True);shutil.copy2(args.source,refs/'source.png')
+    refs=OUT/'references';refs.mkdir(parents=True,exist_ok=True)
+    if args.source.resolve()!=(refs/'source.png').resolve():shutil.copy2(args.source,refs/'source.png')
     reference(args.source,refs/'dog.png');reference(args.source,refs/'dog-small.png',True)
     shutil.copy2(PACK/'references/proxy-grip.png',refs/'proxy-grip.png')
     for name in ('queue-api-template.json','queue-workflow-template.json'):shutil.copy2(PACK/name,OUT/name)
@@ -100,7 +101,8 @@ def main():
     for ident,guide,size,summary,action in SHOTS:
         motion='guide-'+guide+('-small' if size=='small' else '')+'.mp4' if guide else None
         if motion:shutil.copy2(quad.OUT/'organic'/motion,refs/motion)
-        text=prompt(summary,action,guide,ident)
+        text=prompt(summary,action,guide,ident).replace('existing POLICE/MTA patches','generic POLICE panel and blank circular patch')
+        text=text.replace('overall_soundscape:','The circular harness patch remains blank, with no letters or symbols. Keep the separate generic POLICE panel. Never add MTA, NYPD or other real agency names.\n\noverall_soundscape:')
         rows.append(dict(id=ident,seconds=5,fps=24,subject_reference='dog-small.png' if size=='small' else 'dog.png',
                          item_reference='proxy-grip.png',motion_reference=motion,prompt=text))
         (OUT/(ident+'-prompt.txt')).write_text(text,encoding='utf-8')

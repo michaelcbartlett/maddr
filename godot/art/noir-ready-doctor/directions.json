@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "views": [
+    {
+      "name": "east",
+      "folder": "east",
+      "source_sha256": "13517b051d8615aa8c3b605cd1094c52882bb6d78e797100f603a917a273dcf9",
+      "transform": {
+        "source_bounds": [
+          320,
+          46,
+          1020,
+          1231
+        ],
+        "scale": 0.5738396624472574,
+        "origin": [
+          219,
+          50
+        ]
+      },
+      "grip_hand": [
+        478.9071987779263,
+        426.8344472025969
+      ],
+      "proxy_box": [
+        457,
+        351,
+        616,
+        474
+      ],
+      "weapon_socket_offset": [
+        20,
+        -10
+      ],
+      "grip_depth": 0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          474,
+          228,
+          10,
+          17
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true
+    },
+    {
+      "name": "southeast",
+      "folder": "southeast",
+      "source_sha256": "40bf57cdccc9cd605e2559d7b53d29b9f92e9c9d183e440279da852c9e56d3a1",
+      "transform": {
+        "source_bounds": [
+          280,
+          55,
+          1002,
+          1224
+        ],
+        "scale": 0.58169375534645,
+        "origin": [
+          184,
+          50
+        ]
+      },
+      "grip_hand": [
+        293.4250727449079,
+        434.3125606207565
+      ],
+      "proxy_box": [
+        283,
+        349,
+        408,
+        487
+      ],
+      "weapon_socket_offset": [
+        24,
+        -16
+      ],
+      "grip_depth": 0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          420,
+          222,
+          23,
+          20
+        ],
+        [
+          476,
+          212,
+          15,
+          18
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true
+    },
+    {
+      "name": "south",
+      "folder": "south",
+      "source_sha256": "748aef2c5873ed04b51daead54337c044afba4252fd7e734b60d0391709aa202",
+      "transform": {
+        "source_bounds": [
+          303,
+          61,
+          936,
+          1205
+        ],
+        "scale": 0.5944055944055944,
+        "origin": [
+          205,
+          50
+        ]
+      },
+      "grip_hand": [
+        281.0624145785877,
+        427.37630979498863
+      ],
+      "proxy_box": [
+        262,
+        331,
+        313,
+        468
+      ],
+      "weapon_socket_offset": [
+        0,
+        0
+      ],
+      "grip_depth": 0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          356,
+          228,
+          25,
+          22
+        ],
+        [
+          442,
+          222,
+          27,
+          23
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true
+    },
+    {
+      "name": "southwest",
+      "folder": "southwest",
+      "source_sha256": "0b577343800b119f7fb39a63263d025b8db6c1d234e38e242dd49be0842a0071",
+      "transform": {
+        "source_bounds": [
+          118,
+          64,
+          940,
+          1228
+        ],
+        "scale": 0.584192439862543,
+        "origin": [
+          103,
+          50
+        ]
+      },
+      "grip_hand": [
+        226.86179577464787,
+        384.26408450704224
+      ],
+      "proxy_box": [
+        106,
+        324,
+        235,
+        445
+      ],
+      "weapon_socket_offset": [
+        0,
+        0
+      ],
+      "grip_depth": -0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          324,
+          218,
+          20,
+          22
+        ],
+        [
+          378,
+          216,
+          25,
+          22
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true
+    },
+    {
+      "name": "west",
+      "folder": "west",
+      "source_sha256": "fe27d2708a07f2723dfea01cb3962a29cdc1b95037f4e91851dcc50de82781e7",
+      "transform": {
+        "source_bounds": [
+          154,
+          64,
+          926,
+          1229
+        ],
+        "scale": 0.5836909871244635,
+        "origin": [
+          117,
+          50
+        ]
+      },
+      "grip_hand": [
+        237.22017045454547,
+        393.92897727272725
+      ],
+      "proxy_box": [
+        121,
+        339,
+        245,
+        442
+      ],
+      "weapon_socket_offset": [
+        0,
+        0
+      ],
+      "grip_depth": -0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          331,
+          214,
+          23,
+          23
+        ],
+        [
+          290,
+          205,
+          8,
+          17
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true
+    },
+    {
+      "name": "northwest",
+      "folder": "northwest",
+      "source_sha256": "3ee23f58a2dd99bf895faf0a42f7581512787e506c130ff467fdb20743f6557c",
+      "transform": {
+        "source_bounds": [
+          290,
+          56,
+          937,
+          1220
+        ],
+        "scale": 0.584192439862543,
+        "origin": [
+          200,
+          50
+        ]
+      },
+      "grip_hand": [
+        375,
+        425
+      ],
+      "proxy_box": null,
+      "weapon_socket_offset": [
+        0,
+        0
+      ],
+      "weapon_held": true,
+      "occluded_weapon": true,
+      "grip_depth": -0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          282,
+          216,
+          8,
+          19
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true,
+      "require_current_pose": true
+    },
+    {
+      "name": "north",
+      "folder": "north",
+      "source_sha256": "c3e52d9be7ff91c810e4754ba292c7a1544195c4e0d20a258c616bae0d184416",
+      "transform": {
+        "source_bounds": [
+          249,
+          56,
+          941,
+          1210
+        ],
+        "scale": 0.5892547660311959,
+        "origin": [
+          159,
+          50
+        ]
+      },
+      "grip_hand": [
+        500.0074906367041,
+        349.7116104868914
+      ],
+      "proxy_box": [
+        482,
+        309,
+        504,
+        342
+      ],
+      "weapon_socket_offset": [
+        0,
+        0
+      ],
+      "grip_depth": -0.1,
+      "gun_scale": 0.62,
+      "lenses": [],
+      "reviewed": true,
+      "lenses_reviewed": true
+    },
+    {
+      "name": "northeast",
+      "folder": "northeast",
+      "source_sha256": "5bcb2ab147c0e4a4235af01174f1f898670b620d0b0eb66c9c4be0d3e349b292",
+      "transform": {
+        "source_bounds": [
+          309,
+          54,
+          1053,
+          1227
+        ],
+        "scale": 0.5797101449275363,
+        "origin": [
+          205,
+          50
+        ]
+      },
+      "grip_hand": [
+        523.8688725490196,
+        388.71200980392155
+      ],
+      "proxy_box": [
+        497,
+        312,
+        632,
+        436
+      ],
+      "weapon_socket_offset": [
+        0,
+        0
+      ],
+      "grip_depth": 0.1,
+      "gun_scale": 0.62,
+      "lenses": [
+        [
+          469,
+          226,
+          8,
+          16
+        ]
+      ],
+      "reviewed": true,
+      "lenses_reviewed": true
+    }
+  ],
+  "mode": "whole-character with modular weapon"
+}

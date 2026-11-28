@@ -1,0 +1,166 @@
+{
+  "views": [
+    {
+      "name": "east",
+      "folder": "east",
+      "source_sha256": "72cdaea6ed316b7f7c6503f03912f535d9da47a14474c9cbf6a1336e29d46d38",
+      "transform": {
+        "source_bounds": [
+          113,
+          8,
+          293,
+          430
+        ],
+        "scale": 1.6113744075829384,
+        "origin": [
+          210,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "southeast",
+      "folder": "southeast",
+      "source_sha256": "7316b8197c788840117f4dbd5b6edf92a8a9a9b8f53053ce02782a7ec7091fd7",
+      "transform": {
+        "source_bounds": [
+          115,
+          8,
+          301,
+          429
+        ],
+        "scale": 1.6152019002375297,
+        "origin": [
+          214,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "south",
+      "folder": "south",
+      "source_sha256": "80ee9c2ef4463d93fefde1dea01a813b17fdb164cfa336bc96790acbf3794984",
+      "transform": {
+        "source_bounds": [
+          125,
+          8,
+          308,
+          429
+        ],
+        "scale": 1.6152019002375297,
+        "origin": [
+          235,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "southwest",
+      "folder": "southwest",
+      "source_sha256": "a3b5dffd6149628901dab56c59dba9cab95d1e49ac98e05d11bf4074b0028b1b",
+      "transform": {
+        "source_bounds": [
+          131,
+          8,
+          326,
+          429
+        ],
+        "scale": 1.6152019002375297,
+        "origin": [
+          236,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "west",
+      "folder": "west",
+      "source_sha256": "e956f0c2050264112b40fb5f78faa26566aaefc2e4e6fb4cd56da8c385f8d4e5",
+      "transform": {
+        "source_bounds": [
+          127,
+          8,
+          325,
+          429
+        ],
+        "scale": 1.6152019002375297,
+        "origin": [
+          232,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "northwest",
+      "folder": "northwest",
+      "source_sha256": "bfd19f2dc94b71fbf787f91535fd76586ef34f4bceb0c868e6dc501bc7a27bfa",
+      "transform": {
+        "source_bounds": [
+          137,
+          9,
+          311,
+          429
+        ],
+        "scale": 1.619047619047619,
+        "origin": [
+          253,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "north",
+      "folder": "north",
+      "source_sha256": "9213718c866a356c157a22c1b06d4cf153f63844e253b2641136f8ad6c9bdfaa",
+      "transform": {
+        "source_bounds": [
+          128,
+          11,
+          323,
+          429
+        ],
+        "scale": 1.6267942583732058,
+        "origin": [
+          237,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    },
+    {
+      "name": "northeast",
+      "folder": "northeast",
+      "source_sha256": "3b1bb956c8e09dfe78190858780dfe534273e0ee7716d6daf2d809d37b9b1276",
+      "transform": {
+        "source_bounds": [
+          129,
+          9,
+          320,
+          429
+        ],
+        "scale": 1.619047619047619,
+        "origin": [
+          238,
+          50
+        ]
+      },
+      "reviewed": true,
+      "weapon": "right-hand baton"
+    }
+  ],
+  "source_sheet": "E:\\repos\\mad villain\\export\\comfyui\\noir-pipeline\\female-base-cop\\references\\turnaround-v2.png",
+  "sheet_sha256": "d42b443b98809f497a1605a8e566baf43ddb4d31e5353344382e26988f90abfc"
+}

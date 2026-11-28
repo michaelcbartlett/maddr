@@ -32,6 +32,8 @@ func _reset(items: Array = [], ammo: int = 0, frame: int = 0, off = null) -> voi
 	for action in ["fire","fire_off","move_left","move_right"]: Input.action_release(action)
 	run.new_run(); run.build.items = items.duplicate(); run.build.ammo = ammo; run.build.frame = frame; run.build.off = off
 	scene._start_wave(); controls.aim_src = "pad"
+	# Attachment/DPS checks use an open range; wall cases install explicit geometry.
+	arena.walls=[];arena.nav.configure([],Vector2(arena.AW,arena.AH))
 	arena.P.x = Levels.SPAWN.x; arena.P.y = Levels.SPAWN.y; arena._sync(0.0)
 	arena.spawn_t = 1000; arena.civ_t = 1000; arena.crate_t = 1000
 	arena.P.inv = 0.0; arena.banner_t = 0.0

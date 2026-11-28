@@ -3,8 +3,8 @@ class_name VillainView
 ## Gameplay adapter. The y-sort origin is the character's contact with the street.
 const RIG_SCENE = preload("res://character/villain.tscn")
 const FOOT_OFFSET := 16.5
-const WALK_LEAN := PI/45.0  # 4 degrees, about five pixels at head height.
-const SPRINT_LEAN := PI/36.0
+const WALK_LEAN := PI/22.5  # 8 degrees; pivot stays planted at the feet.
+const SPRINT_LEAN := PI/18.0  # 10 degrees.
 var rig
 var aim := 0.0
 var off_aim := 0.0

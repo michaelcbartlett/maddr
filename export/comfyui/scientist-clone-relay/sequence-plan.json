@@ -1,0 +1,14 @@
+{
+  "beats": [
+    "death: brainwave signal leaves head",
+    "upload rises out of arena",
+    "satellite receives memories",
+    "satellite transmits back to lab",
+    "cut to lab: injector delivers memory to clone",
+    "clone awakens; player walks to teleportation chamber",
+    "chamber dematerializes scientist; wave 1 arrival materializes him"
+  ],
+  "effects": "Game draws signals, satellite, tank, injector and teleportation independently of body clips.",
+  "status": "Starter scene is playable with existing rig placeholders. Generated body clips still require review, MoGe and import.",
+  "timing": "Clip time is source footage; select and retime each body phase on import."
+}

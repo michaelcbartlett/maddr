@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is ONE isolated illustrated sleeve, cuff and human hand in <Picture 1>. It is a finished modular costume layer, NOT a full person. <Picture 2> is a neutral calibration swatch only. <Video 1> is an isolated colored joint-motion diagram.
+
+summary:
+[reference generation] Isolated empty off-arm palm push costume layer.
+
+retention_analysis:
+<Picture 1>: fully_preserved - only the parts present, exact grayscale artwork, closed cloth shoulder cap, natural fingers, silhouette and scale.
+<Picture 2>: not_preserved - never render an object.
+<Video 1>: partially_preserved - transfer shoulder/elbow/wrist motion and timing only. Ignore diagram colors and geometric appearance.
+
+detailed_description:
+One organic bare hand stays open for a short elbow-driven forward palm push and return, exactly following Video 1. The sleeve remains white and skin remains gray throughout. There are NO held objects or green parts anywhere.
+The complete subject is ONLY one detached illustrated arm costume piece. No head, face, hair, neck, torso, coat body, pelvis, legs, second arm or person may appear. Rounded closed white-cloth cap at shoulder, no anatomy at that end. Natural human forearm and hand, never a mechanical limb, pipe, cylinder, gadget or glove. Preserve the style of Picture 1: bold clean ink contours, broad white sleeve planes, gray skin and black shadow shapes.
+Constant bone lengths and attached wrist. Shoulder cap fixed. Match the guide while keeping the exact supplied starting pose, camera and framing. Full sleeve, fingers and palm always within the canvas. Empty uniform dark blue-gray background. No magic, firing, flashes, sparks, electricity, colored cuff, particles, smoke, glow, text, blur or added texture.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

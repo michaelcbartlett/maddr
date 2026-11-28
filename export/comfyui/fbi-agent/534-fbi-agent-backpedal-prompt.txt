@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the single character in <Picture 1>.
+<Picture 2> is a calibration swatch only.
+
+summary:
+[reference generation] Solo character joint-motion study: backpedal.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact face, proportions, palette, clothing, accessories, thick black outlines and chunky pixel-art style. Clean-shaven square face, swept brown hair, black sunglasses, earpiece with coiled cable, charcoal business suit, white shirt, dark tie and tie bar, small flag pin, hanging FBI credential, black belt and thigh holster, black shoes, one compact dark semi-automatic pistol.
+<Picture 2>: not_preserved - calibration only.
+
+detailed_description:
+One complete character in the supplied three-quarter screen-right view, centered on a uniform flat dark blue-gray background. One pistol remains in its original hand with a closed natural grip. Carry the pistol lowered alongside the thigh during ordinary locomotion and idle. Other hand stays empty. Clothing, badge and earpiece remain attached.
+Keep facing right. Alternate backward steps in place, level shoulders, modest knee lift. Match gait phase.
+The complete scene consists solely of this character and attached clothing and accessories. Empty surrounding canvas. All visible motion belongs to the body, clothing and held accessory. Generous clear margins around the entire standing and fallen figure. Root stays centered and camera remains fixed at a constant scale and angle. Sharp individual pixel-art frames. Gameplay adds external effects separately.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

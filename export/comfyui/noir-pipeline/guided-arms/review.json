@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "id": "950-noir-guided-hold-micro",
+      "status": "candidate",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\950-noir-guided-hold-micro\\114757_00001_audio.mp4",
+      "source_sha256": "a06437e1cc1f28414ac2c7dbaac2fa7ff52cb827ba50714c546ad4232109ba8e",
+      "reason": "Frames around 40-119 show a useful illustrated grip, but the early raise morphs the prop. Full-body test, not approved isolated-layer output."
+    },
+    {
+      "id": "951-noir-guided-palm-push",
+      "status": "rejected",
+      "source": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\951-noir-guided-palm-push\\115357_00001_audio.mp4",
+      "source_sha256": "7ea13c52310e12a0cb088a795c06ef07f75f3ba5329165159282bd2c9d684d39",
+      "reason": "Invents a green mechanical forearm/cylinder, colored cuff and sparks. Violates empty organic hand and clean-layer requirements. No MoGe."
+    }
+  ]
+}

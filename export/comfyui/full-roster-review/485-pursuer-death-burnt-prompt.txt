@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the one original subject in <Picture 1>.
+<Picture 2> is a calibration image excluded from the scene.
+
+summary:
+[reference generation] One controlled full-body joint-pose study.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - the same four-rotor machine, exactly four separate circular guards, four attached arms, navy-purple central body, solid blank side panel, original yellow bands and gold emblem, red lens, camera, antenna and two attached lower barrels. Preserve the original shapes, proportions, palette, outline and attached accessories. Follow an explicitly described final silhouette transformation when present.
+<Picture 2>: not_preserved.
+
+detailed_description:
+All four rotors stop, central body and rigid ring guards darken to sooty black by 1.5s. Lower the intact machine onto one side by 2.5s. Hold a completely motionless charred mechanical wreck after 3.0s, all original pieces attached. Keep the original fixed scale and three-quarter view, complete fallen subject inside generous margins. The complete image consists only of this single body and original attached clothing/equipment over a flat solid dark blue-gray backdrop. All surrounding space stays empty and ground stays invisible. Crisp chunky pixel-art frames.
+
+overall_soundscape:
+Silent.
+
+non_diegetic_music:
+N/A

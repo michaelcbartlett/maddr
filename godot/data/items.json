@@ -1,15 +1,191 @@
 [
+  {
+    "id": "phase_extender",
+    "t": 1,
+    "c": 9,
+    "ic": "⚡",
+    "name": "Phase Extender",
+    "desc": "+25% dash distance · +10% dash cooldown",
+    "look": "A violet phase coil on the belt",
+    "add": {
+      "dashDistancePct": 0.25,
+      "dashCooldownPct": 0.1
+    }
+  },
+  {
+    "id": "phase_governor",
+    "t": 1,
+    "c": 8,
+    "ic": "⚡",
+    "name": "Phase Governor",
+    "desc": "-20% dash distance · -20% dash cooldown",
+    "look": "A compact cyan phase regulator on the belt",
+    "add": {
+      "dashDistancePct": -0.2,
+      "dashCooldownPct": -0.2
+    }
+  },
+  {
+    "id": "palm_driver",
+    "t": 1,
+    "c": 9,
+    "ic": "✋",
+    "name": "Palm Driver",
+    "desc": "+6 push damage",
+    "look": "A compact impact pad on the pushing palm",
+    "add": {
+      "shoveDamage": 6.0
+    }
+  },
+  {
+    "id": "repulsor_brace",
+    "t": 1,
+    "c": 8,
+    "ic": "✋",
+    "name": "Repulsor Brace",
+    "desc": "+35% push knockback",
+    "look": "A small repulsor coil around the pushing wrist",
+    "add": {
+      "shovePushPct": 0.35
+    }
+  },
+  {
+    "id": "pressure_fan",
+    "t": 1,
+    "c": 9,
+    "ic": "✋",
+    "name": "Pressure Fan",
+    "desc": "+25% push reach and arc",
+    "look": "A broad pressure vent on the pushing glove",
+    "add": {
+      "shoveAreaPct": 0.25
+    }
+  },
+  {
+    "id": "phase_stimulant",
+    "t": 1,
+    "c": 9,
+    "ic": "💊",
+    "name": "Phase Stimulant",
+    "desc": "-15% dash cooldown · -5% move speed",
+    "look": "A cyan capsule bottle on the belt",
+    "add": {
+      "dashCooldownPct": -0.15,
+      "speedPct": -0.05
+    }
+  },
+  {
+    "id": "adrenal_booster",
+    "t": 1,
+    "c": 9,
+    "ic": "💊",
+    "name": "Adrenal Booster",
+    "desc": "+20% move speed · +15% dash cooldown",
+    "look": "An orange capsule bottle on the belt",
+    "add": {
+      "speedPct": 0.2,
+      "dashCooldownPct": 0.15
+    }
+  },
   {"id":"shock_buffer","t":1,"c":18,"ic":"🛡","name":"Shock Buffer","desc":"+25% invulnerability duration after taking damage","look":"A padded copper shock absorber clipped inside the lab coat","add":{"hitProtection":0.25}},
   {"id":"overclocked_nerves","t":1,"c":18,"ic":"⚡","name":"Overclocked Nerves","desc":"+30% fire rate · -25% invulnerability duration after taking damage","look":"A tiny nerve stimulator clipped to the collar","add":{"atkSpd":0.3,"hitProtection":-0.25}},
   {"id":"capacitor","t":2,"c":32,"ic":"🔋","name":"Patience Capacitor","desc":"Release fire to charge · 1.5s for 2.5× next laser damage","look":"Copper capacitor with three amber charge windows on the gun","wv":{"s":"top","w":5}},
-  {"id":"tesla_helmet", "t":2, "c":28, "ic":"⚡", "name":"Electrode Helmet", "desc":"3 lightning damage · 3 targets · 110 radius · 1.5s cooldown", "look":"Silver wire cage helmet with copper electrodes and blue sparks"},
+  {
+    "id": "charge_capacitor",
+    "t": 2,
+    "c": 32,
+    "ic": "🔋",
+    "name": "Charge Capacitor",
+    "desc": "Hold fire, release to shoot · 1.5s: 3× laser damage, 3× width · replaces capacitor",
+    "look": "Blue capacitor with three cyan charge windows on the gun",
+    "wv": {
+      "s": "top",
+      "w": 5
+    }
+  },
+  {
+    "id": "rhythm_capacitor",
+    "t": 2,
+    "c": 32,
+    "ic": "🔋",
+    "name": "Rhythm Capacitor",
+    "desc": "Click + gun LED after a laser shot · tap within ±0.10s for a guaranteed critical · replaces capacitor",
+    "look": "Gun-mounted timing capacitor with a blinking green LED",
+    "wv": {
+      "s": "top",
+      "w": 5
+    }
+  },
+  {
+    "id": "strong_capacitor",
+    "t": 2,
+    "c": 32,
+    "ic": "🔋",
+    "name": "Strong Capacitor",
+    "desc": "+100% laser damage against full-health enemies · replaces capacitor",
+    "look": "Red capacitor with an illuminated plus sign",
+    "wv": {
+      "s": "top",
+      "w": 5
+    }
+  },
+  {
+    "id": "weak_capacitor",
+    "t": 2,
+    "c": 32,
+    "ic": "🔋",
+    "name": "Weak Capacitor",
+    "desc": "Laser damage grows with enemy missing health, up to +100% · replaces capacitor",
+    "look": "Violet capacitor with a descending health indicator",
+    "wv": {
+      "s": "top",
+      "w": 5
+    }
+  },
+  {
+    "id": "blood_power",
+    "t": 2,
+    "c": 28,
+    "ic": "🩸",
+    "name": "Blood Power",
+    "desc": "+30% blaster damage at 90% health or above",
+    "look": "A red power cell clipped to the blaster"
+  },
+  {
+    "id": "adrenaline_power",
+    "t": 2,
+    "c": 28,
+    "ic": "⚡",
+    "name": "Adrenaline Power",
+    "desc": "+30% blaster damage at 50% health or below",
+    "look": "An amber emergency power cell clipped to the blaster"
+  },
+  {
+    "id": "kinetic_power",
+    "t": 2,
+    "c": 28,
+    "ic": "🏃",
+    "name": "Kinetic Power",
+    "desc": "+30% blaster damage while moving",
+    "look": "A compact flywheel power unit"
+  },
+  {
+    "id": "isolated_power",
+    "t": 2,
+    "c": 28,
+    "ic": "🎯",
+    "name": "Isolated Power",
+    "desc": "+30% blaster damage while standing still",
+    "look": "A small stabilizing power unit"
+  },
+  {"id":"tesla_helmet","t":2,"c":28,"ic":"⚡","name":"Electrode Helmet","desc":"3 lightning damage · 3 targets · 110 radius · 1.5s cooldown","look":"Silver wire cage helmet with copper electrodes and blue sparks"},
   {
     "id": "bionic_arm",
     "t": 1,
     "c": 18,
     "ic": "🦾",
     "name": "Bionic Arm",
-    "desc": "Auto melee · opens secondary equipment offers",
+    "desc": "Mounts an off-hand gun or utility module",
     "look": "A metal arm with a glowing fist"
   },
   {
@@ -90,10 +266,10 @@
     "c": 12,
     "ic": "📯",
     "name": "Flared Muzzle",
-    "desc": "+100% shot width",
+    "desc": "+200% shot width",
     "look": "Wider muzzle cone",
     "add": {
-      "widthPct": 1.0
+      "widthPct": 2.0
     }
   },
   {
@@ -124,11 +300,11 @@
   {
     "id": "boots",
     "t": 1,
-    "c": 12,
-    "ic": "🚀",
-    "name": "Rocket Boots",
+    "c": 4,
+    "ic": "💊",
+    "name": "Rejuvenation Pills",
     "desc": "+12% move speed",
-    "look": "Red rocket boots with jets",
+    "look": "A small bottle of bright rejuvenation capsules clipped to the belt",
     "add": {
       "speedPct": 0.12
     }
@@ -430,7 +606,7 @@
   {
     "id": "overkill",
     "t": 2,
-    "c": 30,
+    "c": 16,
     "ic": "🔥",
     "name": "Overkill Charge",
     "desc": "+4 base damage, but cops are blown to bits: −15% loot drop chance",
@@ -678,11 +854,11 @@
     "c": 135,
     "ic": "🕳",
     "name": "Pocket Singularity",
-    "desc": "+60% damage, +150% width, +80 range",
+    "desc": "+60% damage, +300% width, +80 range",
     "look": "A black hole floats near you",
     "add": {
       "dmgPct": 0.6,
-      "widthPct": 1.5,
+      "widthPct": 3.0,
       "rangeAdd": 80
     },
     "wv": {
@@ -766,7 +942,7 @@
     "look": "Red proximity detonator on the bionic arm"
   },
   {"id":"seeker_rack","t":2,"c":48,"ic":"🚀","name":"Triple Seeker Rack","arm":"seeker_rack","desc":"3 homing rockets at nearby foes · 5s cooldown","look":"Three pink-tipped rocket tubes on the bionic forearm"},
-  {"id":"shrink_ray","t":2,"c":44,"ic":"🔮","name":"Shrink Ray","arm":"shrink_ray","desc":"Arm turret · auto-fires shrink bolts (no damage) · 3 hits shrink a cop · stomp shrunk cops for heavy damage","look":"A violet ray dish on the bionic wrist"},
+  {"id":"shrink_ray","t":2,"c":44,"ic":"🔮","name":"Shrink Ray","arm":"shrink_ray","desc":"Auto-fires area shrink bolts · 120 radius · 3 hits shrink nearby enemies · stomp shrunk enemies for heavy damage","look":"A violet ray dish on the bionic wrist"},
   {"id":"freeze_ray","t":2,"c":46,"ic":"🧊","name":"Freeze Ray","arm":"freeze_ray","desc":"Arm turret · auto-fires ice bolts (no damage) · 3 hits freeze a cop · kick frozen cops to shatter them into others","look":"A frosted cryo nozzle on the bionic wrist"},
   {"id":"knife","t":2,"c":36,"ic":"🔪","name":"Switchblade","arm":"knife","melee":{"reach":48,"arc":0.6,"swing":0.16,"cd":0.34,"dmg":6,"scale":0.3,"knock":40,"targets":1},"desc":"Auto stab · 48 reach · 0.34s cooldown · triggers on-hit effects","look":"A flick-out switchblade clipped to the bionic fist"},
   {"id":"whip","t":4,"c":44,"ic":"〰","name":"Shock Whip","arm":"whip","melee":{"reach":150,"arc":0.3,"swing":0.4,"cd":1.4,"dmg":11,"scale":0.4,"knock":0,"targets":99,"stun":0.5},"desc":"Auto lash · 150 reach · hits the whole line, stuns 0.5s · 1.4s cooldown","look":"A coiled electrified whip hanging from the bionic fist"},
@@ -781,23 +957,143 @@
   {"id":"uranium","t":2,"c":34,"ic":"☢","name":"Uranium Slugs","desc":"Shots irradiate cops: dose stacks to 12 (+0.5/sec each). Full dose melts down and irradiates nearby cops","look":"Glowing green slugs in a lead-lined hopper","add":{"rad":0.5}},
   {"id":"geiger","t":1,"c":14,"ic":"📟","name":"Geiger Amplifier","desc":"+30% radiation damage","look":"A clicking Geiger counter strapped to the stock","add":{"radMul":0.3}},
   {"id":"payraise","t":1,"c":14,"ic":"💵","name":"Henchman Pay Raise","desc":"+30% minion damage","look":"A wad of cash tucked in the coat pocket","add":{"minionMul":0.3}},
-  {"id":"kit_disguise","t":1,"c":30,"ic":"🥸","name":"Disguise Kit","consumable":"disguise","desc":"Supply · 3 disguises (X / Q): lose pursuit for 4s. Unlocks refills","look":"A fake moustache and tourist hat"},
-  {"id":"kit_grenade","t":1,"c":24,"ic":"💣","name":"Grenade Satchel","consumable":"grenade","desc":"Supply · 3 grenades (X / Q): thrown along your aim. Unlocks refills","look":"A canvas satchel of grenades"},
-  {"id":"kit_shrink_pill","t":1,"c":32,"ic":"💊","name":"Shrinking Pills","consumable":"shrink_pill","desc":"Supply · 3 pills (X / Q): 55% size and hitbox for 10s. Unlocks refills","look":"Violet shrinking capsules"},
-  {"id":"kit_enlarge_pill","t":2,"c":40,"ic":"💊","name":"Enlargement Pills","consumable":"enlarge_pill","desc":"Supply · 3 pills (X / Q): 160% size for 10s; walk over small ground enemies to stomp them. Unlocks refills","look":"Amber enlargement capsules"},
-  {"id":"kit_tesla_coil","t":2,"c":46,"ic":"⚡","name":"Portable Tesla Coils","consumable":"tesla_coil","desc":"Supply · 3 coils (X / Q): place for 15s; random lightning pulses shock enemies between you and the coil. Unlocks refills","look":"Copper coil with a silver discharge cap"},
+  {"id":"kit_disguise","t":1,"c":30,"ic":"🥸","name":"Disguise Kit","consumable":"disguise","desc":"Ability (X/Y) · lose pursuit for 4s · 16s cooldown","look":"A fake moustache and tourist hat"},
+  {"id":"kit_grenade","t":1,"c":24,"ic":"💣","name":"Grenade Satchel","consumable":"grenade","desc":"Ability (X/Y) · grenade thrown along your aim · 6s cooldown","look":"A canvas satchel of grenades"},
+  {"id":"kit_shrink_pill","t":1,"c":10.6666666667,"ic":"💊","name":"Shrinking Pills","consumable":"shrink_pill","desc":"Supply · 3 pills (X / Q): 55% size and hitbox for 10s. Refills to 3 for free after each wave","look":"Violet shrinking capsules","hidden":true},
+  {"id":"kit_enlarge_pill","t":2,"c":13.3333333333,"ic":"💊","name":"Enlargement Pills","consumable":"enlarge_pill","desc":"Supply · 3 pills (X / Q): 160% size for 10s; walk over small ground enemies to stomp them. Refills to 3 for free after each wave","look":"Amber enlargement capsules","hidden":true},
+  {"id":"kit_tesla_coil","t":2,"c":46,"ic":"⚡","name":"Portable Tesla Coil","consumable":"tesla_coil","desc":"Ability (X/Y) · place a coil for 15s; lightning shocks enemies between you and it · 20s cooldown","look":"Copper coil with a silver discharge cap"},
   {"id":"teleport","t":2,"c":40,"ic":"🌀","name":"Teleport Pads","action":"teleport","desc":"Y / F: drop a pad, press again to drop its partner; step on either pad to warp · 14s cooldown after each trip","look":"Two glowing purple floor pads clipped to the lab coat"},
   {"id":"vault_plating","t":2,"c":30,"ic":"🛡","name":"Vault Door Plating","bank":1,"desc":"+4 armor · +10 max HP","look":"Riveted steel slabs cut from a vault door","add":{"armor":4,"maxHp":10}},
   {"id":"money_counter","t":2,"c":34,"ic":"💸","name":"Money Counter Motor","bank":2,"desc":"+20% fire rate · +10% scrap","look":"A whirring bank-note counter feeding the breech","add":{"atkSpd":0.2,"scrapPct":0.1}},
   {"id":"dye_pack","t":3,"c":58,"ic":"🎨","name":"Exploding Dye Pack","bank":3,"desc":"+10% explode chance · +15% damage","look":"A red dye pack taped under the barrel","add":{"explode":0.1,"dmgPct":0.15}},
   {"id":"tumbler_scope","t":3,"c":62,"ic":"🔐","name":"Tumbler Lockpick Scope","bank":4,"desc":"+2 pierce · +15% crit chance","look":"A safecracker tumbler dial mounted as a sight","add":{"pierce":2,"crit":0.15}},
   {"id":"gold_reserve","t":4,"c":115,"ic":"🏦","name":"Federal Gold Reserve","bank":5,"desc":"+40% damage · +30% scrap · +20 max HP","look":"Gold bars stacked along the stock","add":{"dmgPct":0.4,"scrapPct":0.3,"maxHp":20}},
-  {"id":"zigzag","t":3,"c":62,"ic":"⚡","name":"Viper Zigzag","action":"zigzag","desc":"Y / F: three damaging dashes · 7s cooldown","look":"Pink speed coils at the ankles"},
+  {"id":"zigzag","t":3,"c":31,"ic":"⚡","name":"Viper Zigzag","action":"zigzag","desc":"Y / F: three damaging dashes · 7s cooldown","look":"Pink speed coils at the ankles"},
   {"id":"iron_slam","t":3,"c":68,"ic":"💥","name":"Ironclad Leap","action":"iron_slam","desc":"Y / F: leap and ground slam · 10s cooldown","look":"Gold impact pistons on the boots"},
   {"id":"bullion","t":2,"c":30,"ic":"🥇","name":"Gold Bullion Ballast","heist":1,"desc":"+2 armor · +15% scrap","look":"A stolen gold bar strapped under the barrel","add":{"armor":2,"scrapPct":0.15},"wv":{"s":"bot","w":5}},
   {"id":"rail_spike","t":2,"c":32,"ic":"🔩","name":"Rail Spike Bayonet","heist":2,"desc":"+1 pierce · +3 base damage","look":"An iron rail spike lashed under the muzzle","add":{"pierce":1,"dmg":3},"wv":{"s":"bot","w":6}},
   {"id":"steam_piston","t":3,"c":58,"ic":"♨","name":"Steam Piston Rings","heist":3,"desc":"+25% fire rate · +10% move speed","look":"Brass piston rings on the barrel that puff steam","add":{"atkSpd":0.25,"speedPct":0.1},"wv":{"s":"wrap","w":3}},
   {"id":"firebox","t":3,"c":64,"ic":"🚂","name":"Locomotive Firebox","heist":4,"desc":"Shots ignite cops (+4 burn/sec) · +15% damage","look":"A glowing coal firebox under the gun","add":{"burn":4,"dmgPct":0.15},"wv":{"s":"bot","w":5}},
   {"id":"headlamp","t":4,"c":110,"ic":"🔦","name":"Express Headlamp","heist":5,"desc":"+90 range · +12% crit · +25% damage","look":"A huge brass locomotive headlamp on top of the gun","add":{"rangeAdd":90,"crit":0.12,"dmgPct":0.25},"wv":{"s":"top","w":6}},
-  {"id":"ebola","t":2,"c":32,"ic":"🦠","name":"Ebola Ammo","desc":"Hits infect: 4 damage/sec per copy. Infected bodies infect enemies walking over them until the body fades.","look":"A sealed yellow biohazard magazine","add":{"ebola":1},"wv":{"s":"bot","w":3}}
+  {"id":"ebola","t":2,"c":32,"ic":"🦠","name":"Ebola Ammo","desc":"Hits infect: 4 damage/sec per copy. Infected bodies infect enemies walking over them until the body fades.","look":"A sealed yellow biohazard magazine","add":{"ebola":1},"wv":{"s":"bot","w":3}},
+  {
+    "id": "shove_burn",
+    "t": 2,
+    "c": 15,
+    "ic": "🔥",
+    "name": "Palm Igniter",
+    "desc": "Shove burns for 3 damage/sec for 3s · stacks with other coatings",
+    "look": "Igniter module fitted to the palm",
+    "add": {
+      "shoveBurn": 3
+    }
+  },
+  {
+    "id": "shove_poison",
+    "t": 2,
+    "c": 15,
+    "ic": "☠",
+    "name": "Palm Venom",
+    "desc": "Shove adds poison: 2 damage/sec per stack for 5s (8 stacks max) · stacks with other coatings",
+    "look": "Venom module fitted to the palm",
+    "add": {
+      "shovePoison": 2
+    }
+  },
+  {
+    "id": "shove_frost",
+    "t": 2,
+    "c": 15,
+    "ic": "❄",
+    "name": "Palm Cryocell",
+    "desc": "Shove adds 55% chill for 2s; repeated applications freeze · stacks with other coatings",
+    "look": "Cryocell module fitted to the palm",
+    "add": {
+      "shoveFrost": 0.55
+    }
+  },
+  {
+    "id": "shove_shock",
+    "t": 2,
+    "c": 17,
+    "ic": "⚡",
+    "name": "Palm Discharger",
+    "desc": "Shove deals 2 electric damage and stuns for 0.4s · stacks with other coatings",
+    "look": "Discharger module fitted to the palm",
+    "add": {
+      "shoveShock": 2
+    }
+  },
+  {
+    "id": "dash_burn",
+    "t": 2,
+    "c": 15,
+    "ic": "🔥",
+    "name": "Phase Igniter",
+    "desc": "Dash leaves a 1.5s trail that burns for 3 damage/sec for 3s · once per enemy per dash · stacks with other coatings",
+    "look": "Igniter module fitted to the phase boots",
+    "add": {
+      "dashBurn": 3
+    }
+  },
+  {
+    "id": "dash_poison",
+    "t": 2,
+    "c": 15,
+    "ic": "☠",
+    "name": "Phase Venom",
+    "desc": "Dash leaves a 1.5s trail that adds poison: 2 damage/sec per stack for 5s (8 stacks max) · once per enemy per dash · stacks with other coatings",
+    "look": "Venom module fitted to the phase boots",
+    "add": {
+      "dashPoison": 2
+    }
+  },
+  {
+    "id": "dash_frost",
+    "t": 2,
+    "c": 15,
+    "ic": "❄",
+    "name": "Phase Cryocell",
+    "desc": "Dash leaves a 1.5s trail that adds 55% chill for 2s; repeated applications freeze · once per enemy per dash · stacks with other coatings",
+    "look": "Cryocell module fitted to the phase boots",
+    "add": {
+      "dashFrost": 0.55
+    }
+  },
+  {
+    "id": "dash_shock",
+    "t": 2,
+    "c": 17,
+    "ic": "⚡",
+    "name": "Phase Discharger",
+    "desc": "Dash leaves a 1.5s trail that deals 2 electric damage and stuns for 0.4s · once per enemy per dash · stacks with other coatings",
+    "look": "Discharger module fitted to the phase boots",
+    "add": {
+      "dashShock": 2
+    }
+  },
+  {
+    "id": "shove_radiation",
+    "t": 2,
+    "c": 17,
+    "ic": "☢",
+    "name": "Palm Isotope Cell",
+    "desc": "Shove adds 1 radiation dose for 6s (0.5 damage/sec per dose); 12 doses trigger meltdown",
+    "look": "Lead-lined isotope cell on the palm",
+    "add": {
+      "shoveRadiation": 1
+    }
+  },
+  {
+    "id": "dash_radiation",
+    "t": 2,
+    "c": 17,
+    "ic": "☢",
+    "name": "Phase Isotope Cell",
+    "desc": "Dash leaves a 1.5s trail adding 1 radiation dose for 6s (0.5 damage/sec per dose); 12 doses trigger meltdown · once per enemy per dash",
+    "look": "Lead-lined isotope cell on the phase boots",
+    "add": {
+      "dashRadiation": 1
+    }
+  }
 ]

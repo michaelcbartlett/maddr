@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the ONE undercover officer in <Picture 1>, exactly as drawn.
+<Picture 2> is a calibration swatch only. Never render its object.
+
+summary:
+[reference generation] Solo joint-motion study: Dazed standing loop.
+
+retention_analysis:
+<Picture 1>: fully_preserved - exact brown hair, face and short stubble, ONE dark transit-emblem cap with two blue stripes, brown jacket, gray hood/shirt, hanging gold badge, navy jeans, brown boots, ONE compact dark semi-automatic pistol with rectangular slide and no cylinder, thick black outlines and chunky pixel palette.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+One full-body person in the original three-quarter SCREEN-RIGHT view, exactly two arms and two legs. Keep the pistol in the original foreground hand, with a closed natural grip; the other hand stays empty. Clothing, badge and weapon remain attached and retain their original shapes. The game supplies faster movement, projectile speed, targeting, damage and effects.
+Both boots planted, shoulders slack, head droops and gently sways, free hand hangs. Pistol is lowered safely but stays in the same hand. No floating symbols. Match loop phase.
+The scene contains only this character and his original required clothing/accessories/one pistol on uniform flat dark blue-gray. No extra object, other person, projectile, muzzle flash, smoke, shell casing, sparks, dust, floor ring, shadow, trail, blood, wound or gore. No second cap, floating symbol or extra limb. Keep the entire cap, coat, hands, muzzle, boots and fallen body within generous canvas margins. Fixed scale and root position. Locked camera: no zoom, pan, cut, orbit or perspective change. Crisp individual pixel-art frames, no blur, smoothing, ghosting or crossfade.
+
+overall_soundscape:
+Silent. No voice, music or effects.
+
+non_diegetic_music:
+N/A
