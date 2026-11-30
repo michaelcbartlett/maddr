@@ -31,7 +31,7 @@ const P := {
 	"capclick": [1800, .035, "square", .045, .12, true], # Rhythm Capacitor's one-shot timing cue
 	"shrink": [900, .22, "sine", .05, .3, true], "squish": [180, .12, "noise", .06, .35, true],   # Shrink Ray
 	"kick": [260, .1, "noise", .05, .5, true],   # Freeze Ray: booting an ice block
-	"logo": [110, .35, "saw", .08, .5, false], "logo2": [1760, .25, "tri", .05, .6, false],   # AngryRatGames name sting
+	"logo": [110, .35, "saw", .08, .5, false], "logo2": [1760, .25, "tri", .05, .6, false],   # studio name sting
 }
 
 ## Recorded or built weapon sounds: res://audio/weapons/<group>_1.wav (or .ogg) .. _N. Drop in replacements with
@@ -50,7 +50,7 @@ var _next := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in 16:
-		var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
+		var p := AudioStreamPlayer.new(); p.bus = "SFX"; add_child(p); _players.append(p)
 
 ## Source checkouts read replacement recordings directly. Builds use imported resources.
 static func recording(path: String) -> AudioStream:

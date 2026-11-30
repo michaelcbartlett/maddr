@@ -37,11 +37,20 @@ func _run() -> void:
 	_check(a.bullet_hits_player(Vector2(300,525),4.0) and a.bullet_hits_player(Vector2(300,550),4.0) and not a.bullet_hits_player(Vector2(300,485),4.0) and not a.bullet_hits_player(Vector2(300,562),4.0) and not a.bullet_hits_player(Vector2(318,530),4.0),"bullets strike his torso but not the air around him")
 	# cop: one shot from the starting blaster, then +2 per wave
 	run.new_run(); run.build.ammo = 0; run.build.frame = 0; run.recompute()
+	# Flat growth per wave, then accelerating past scaling.late_from (data/enemies.json).
+	var sc: Dictionary = run.SCALING
+	var expected := func(kind: String, wave: int) -> float:
+		var T: Dictionary = run.ET[kind]; var late := maxf(0.0, wave - float(sc.late_from))
+		return (float(T.hp) + float(T.hp_wave) * (wave - 1)) * (1.0 + float(sc.late_lin) * late + float(sc.late_quad) * late * late) * run.tough_mult()
 	for wave in [1,2,3,5,10]:
 		run.wave = wave; var e = a.make_enemy("cop",900,550)
-		_check(is_equal_approx(e.max_hp,(3.0+2.0*(wave-1))*run.tough_mult()),"cop health on wave %d (%.1f)" % [wave,e.max_hp])
+		_check(is_equal_approx(e.max_hp,expected.call("cop",wave)),"cop health on wave %d (%.1f)" % [wave,e.max_hp])
 		var d = a.make_enemy("det",900,550)
-		_check(is_equal_approx(d.max_hp,(8.0+1.0*(wave-1))*run.tough_mult()),"detective health on wave %d (%.1f)" % [wave,d.max_hp])
+		_check(is_equal_approx(d.max_hp,expected.call("det",wave)),"detective health on wave %d (%.1f)" % [wave,d.max_hp])
+	run.wave = 4
+	_check(a.make_enemy("cop",900,550).max_hp == (3.0+2.0*3.0)*run.tough_mult(),"waves 1-4 keep the original flat cop growth")
+	run.wave = 10
+	_check(a.make_enemy("cop",900,550).max_hp > (3.0+2.0*9.0)*run.tough_mult()*1.4,"wave 10 cops are well above the old flat curve")
 	for tier in range(1,run.DIFFICULTY.size()+1):
 		run.difficulty = tier; run.wave = 1
 		_check(a.make_enemy("cop",900,550).max_hp<=run.D.dmg,"the starter blaster one-shots a wave 1 cop on difficulty %d" % tier)

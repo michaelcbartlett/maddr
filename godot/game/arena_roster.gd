@@ -27,8 +27,8 @@ static func pick(a,wave: int) -> String:
 		if roll<=0.0:return row[0]
 	return "cop"
 static func boss_for(wave: int,difficulty: int) -> Variant:
-	if wave==5:return {"id":"ironclad","hp":1.2,"base_hp":600.0,"speed":1.75,"name":"CAPTAIN IRONCLAD","optional":true,"time_multiplier":2.0}
-	if wave==10:return {"id":"surge","hp":0.75,"base_hp":1100.0,"name":"STATIC SURGE"}
+	if wave==5:return {"id":"ironclad","hp":1.2,"base_hp":1800.0,"speed":1.75,"name":"CAPTAIN IRONCLAD","optional":false,"time_multiplier":2.0}
+	if wave==10:return {"id":"surge","hp":1.5,"base_hp":1300.0,"name":"STATIC SURGE"}
 	if wave==20:return {"id":"ironclad","hp":1.6,"base_hp":3200.0,"speed":2.0,"stage":2,"name":"CAPTAIN IRONCLAD — OVERDRIVE","optional":true,"time_multiplier":2.0}
 	if difficulty>1 and wave==15 and Edited.has("hero_witch","idle"):return {"id":"witch","hp":0.85,"base_hp":1800.0,"name":"DR. VIOLET HEX"}
 	return null

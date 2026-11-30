@@ -53,6 +53,7 @@ func requirement(part: String, id: String) -> String:
 		var tier: String = difficulty_names[level - 1] if level - 1 < difficulty_names.size() else "difficulty %d" % level
 		return "Open the bank vault on %s" % tier
 	if r.need.has("case"): return "Collect a blueprint from a shattered jewel case (wave 5+)"
+	if r.need.has("ironclad_damage_pct"): return "Deal %d%% of Captain Ironclad's health in one encounter" % roundi(float(r.need.ironclad_damage_pct)*100.0)
 	if r.need.has("boss"): return "Defeat the wave-%d boss" % int(r.need.boss)
 	return "Reach wave %d" % int(r.need.reach_wave)
 
@@ -115,9 +116,25 @@ func collect_blueprint(id: String) -> bool:
 	return true
 
 func note_wave(w: int) -> Array:
-	if w <= best_wave: return []
-	best_wave = w
+	best_wave = maxi(best_wave,w)
 	return _evaluate()
+
+## Boss damage milestones unlock depot modules without requiring a victory; modules must still be bought.
+## Call with the current encounter's damage fraction, never a sum across runs.
+func note_ironclad_progress(fraction: float) -> Array:
+	if not is_finite(fraction): return []
+	var got: Array=[]
+	for r in rules:
+		if r.part!="item" or not r.need.has("ironclad_damage_pct"):continue
+		var k:=key(r.part,r.id)
+		if not unlocked.has(k) and fraction+0.000001>=float(r.need.ironclad_damage_pct):
+			unlocked.append(k);got.append(k)
+	if got.is_empty():return []
+	if not save():
+		for k in got:unlocked.erase(k)
+		return []
+	fresh.append_array(got)
+	return got
 
 func note_boss(w: int) -> Array:
 	if bosses.has(w): return []

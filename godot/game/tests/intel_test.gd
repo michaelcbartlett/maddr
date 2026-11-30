@@ -95,11 +95,11 @@ func _run() -> void:
 	_check(dossiers.size() == int(rules.boss_drop), "a boss kill drops %d Intel dossiers" % int(rules.boss_drop))
 	for p in dossiers: p.x = a.P.x; p.y = a.P.y
 	a._process(1.0 / 60.0)
-	_check(run.intel.unspent == int(rules.boss_drop) and a.pickups.filter(func(p): return p.has("intel")).is_empty(), "walking over dossiers banks them")
+	_check(run.intel.unspent == 0 and run.intel.pending == int(rules.boss_drop) and a.pickups.filter(func(p): return p.has("intel")).is_empty(), "walking over dossiers carries them until the round is survived")
 	a.drop_intel(Vector2(a.P.x + 400, a.P.y + 300))
 	a.state = "clear"; a.clear_t = 0.01
 	a._process(1.0 / 60.0)
-	_check(run.intel.unspent == int(rules.boss_drop) + 1, "dossiers left at wave end are vacuumed up, never seized")
+	_check(run.intel.pending == 0 and run.intel.unspent == int(rules.boss_drop) + 1 + int(rules.wave_clear), "round clear banks carried and uncollected dossiers plus the clear reward")
 
 	# ---- RIG THE DEPOT from the Lab ----
 	scene._enter_lab(); scene.lab_s.weapon_bench.emit(); await process_frame

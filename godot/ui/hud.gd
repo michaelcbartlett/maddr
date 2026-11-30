@@ -22,94 +22,103 @@ func _txt(p: Vector2, s: String, size: int, col: Color, align := HORIZONTAL_ALIG
 	if shadow: draw_string(font, Vector2(x + 2, p.y + 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, col.a * 0.8))
 	draw_string(font, Vector2(x, p.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
-func _ability_text(slot: String) -> String:
-	var id := Run.ability_slot(slot)
-	if id == "": return "—"
-	var cd: float = A.ability_cooldown(id)
-	return Run.ability_name(id) + (" · READY" if cd <= 0.0 else " · %.1fs" % cd)
+## Instrument panels keep every figure readable against weather, reflections and combat effects.
+func _panel(rect: Rect2, accent := UiKit.LINE) -> void:
+	draw_rect(Rect2(rect.position + Vector2(0, 3), rect.size), Color(0, 0, 0, 0.28))
+	draw_rect(rect, Color(0.035, 0.065, 0.064, 0.94))
+	draw_rect(rect, Color(accent, 0.62), false, 1.0)
+	draw_line(rect.position, rect.position + Vector2(26, 0), accent, 2.0)
+
+func _binding(action: String) -> String:
+	if Controls.has_method("action_label"): return Controls.call("action_label", action).to_upper()
+	return "SPACE" if action == "detonate" else action.to_upper()
+
+func _fitted(text: String, width: float, point_size: int) -> String:
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, point_size).x <= width: return text
+	while text.length() > 1 and font.get_string_size(text + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, point_size).x > width: text = text.left(-1)
+	return text + "…"
 
 func _draw() -> void:
 	if A == null: return
 	if A.sandbox():
-		var text := "X / Q: %s   Y / F: %s   D-UP / E: swap X    B / SHIFT: dash, hold to sprint    1-4 / D-PAD: reactions    5 / BACK: time of day    LT / RMB: push    6 cop  7 detective  8 start waves" % [_ability_text("x"),_ability_text("y")]
-		_txt(Vector2(16,size.y-14),text,11,Color("#b8cad9"))
-		if A.P.size_t>0.0:
-			_txt(Vector2(16,size.y-32),"%s · %.1fs" % [Run.CONSUMABLE_NAMES[A.P.size_effect],A.P.size_t],12,Color("#c8abff"))
-		elif not A.consumables.coils.is_empty():
-			_txt(Vector2(16,size.y-32),"Tesla coils · %d"%A.consumables.coils.size(),12,Color("#8beaff"))
+		if A.P.size_t > 0.0: _txt(Vector2(16, 28), "%s · %.1fs" % [Run.CONSUMABLE_NAMES[A.P.size_effect], A.P.size_t], 12, Color("#c8abff"))
+		elif not A.consumables.coils.is_empty(): _txt(Vector2(16, 28), "Tesla coils · %d" % A.consumables.coils.size(), 12, Color("#8beaff"))
 		return
 	var W := size.x; var H := size.y; var pad := 14.0
 	var P := A.P; var D := Run.D
-	var f := clampf(P.hp / D.maxHp,0.0,1.0)
-	_danger(W, H, f)
-	_threats(W, H)
-	# HP
-	draw_rect(Rect2(pad - 3, pad - 3, 226, 26), Color("#0a0f0f")); draw_rect(Rect2(pad, pad, 220, 20), Color("#401818"))
-	var hp_col := Color("#e23a3a")
-	if f < LOW_HP and A.state == "play": hp_col = hp_col.lerp(Color("#ffb0a0"), 0.5 + 0.5 * sin(A.time * 9.0))
-	draw_rect(Rect2(pad, pad, 220 * f, 20), hp_col); draw_rect(Rect2(pad, pad, 220 * f, 4), Color(1, 1, 1, 0.2))
-	_txt(Vector2(pad + 8, pad + 15), "%d / %d" % [ceili(P.hp), D.maxHp], 13, Color.WHITE)
-	# scrap
-	var sp := Vector2(pad + 8, pad + 40)
-	draw_rect(Rect2(sp.x - 1, sp.y - 9, 18, 18), Color("#6a5a10")); draw_rect(Rect2(sp.x, sp.y - 8, 16, 16), UiKit.GOLD); draw_rect(Rect2(sp.x + 4, sp.y - 4, 8, 8), Color("#8a7a20"))
-	_txt(Vector2(pad + 30, pad + 47), str(Run.scrap), 18, UiKit.GOLD)
-	if A.mines.size() > 0: _txt(Vector2(pad, pad + 72), "📡 %d/8" % A.mines.size(), 12, Color("#ff6040"))
-	var arm_text = "ARM SLOT EMPTY" if Run.CNT.get("bionic_arm",0)>0 else ""
-	var arm_color = Color("#7defff")
-	if Run.build.off!=null:
-		var kind: String = Run.arm_off().get("kind","gun")
-		if kind=="gun": arm_text = "REAR GUN"
+	var health := clampf(P.hp / maxf(float(D.maxHp), 1.0), 0.0, 1.0)
+	_danger(W, H, health); _threats(W, H)
+	# Keep persistent information small so the city and combat remain the focus.
+	var hp_color := UiKit.BAD if health < LOW_HP else Color("#93e3ae")
+	if health < LOW_HP and A.state == "play": hp_color = hp_color.lerp(Color.WHITE, 0.15 + 0.15 * sin(A.time * 7.0))
+	_panel(Rect2(pad, pad, 160, 58), hp_color if health < LOW_HP else UiKit.LINE)
+	_txt(Vector2(pad + 10, pad + 17), "HP", 10, hp_color, HORIZONTAL_ALIGNMENT_LEFT, false)
+	_txt(Vector2(pad + 150, pad + 18), "%d / %d" % [ceili(P.hp), D.maxHp], 13, UiKit.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, false)
+	draw_rect(Rect2(pad + 10, pad + 25, 140, 6), Color("#263333"))
+	draw_rect(Rect2(pad + 10, pad + 25, 140 * health, 6), hp_color)
+	_txt(Vector2(pad + 10, pad + 48), "SCRAP", 10, UiKit.DIM, HORIZONTAL_ALIGNMENT_LEFT, false)
+	_txt(Vector2(pad + 150, pad + 48), str(Run.scrap), 14, UiKit.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, false)
+	var cx := W * 0.5
+	if A.opening_mission:
+		_txt(Vector2(cx, pad + 16), "MERCANTILE DISTRICT", 12, UiKit.NEON, HORIZONTAL_ALIGNMENT_CENTER)
+		_txt(Vector2(cx, pad + 39), _fitted(A.opening_mission.objective(), 300, 13), 13, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		_txt(Vector2(cx, pad + 17), "Wave %d" % Run.wave, 16, UiKit.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+		var seconds := maxi(0, ceili(A.wave_t))
+		var clock := "%d:%02d" % [seconds / 60, seconds % 60]
+		var overtime: bool = A.opening_boss_overtime() and A.state == "play"
+		_txt(Vector2(cx, pad + 44), "DEFEAT IRONCLAD" if overtime else clock, 13 if overtime else 22, BAD_if(A.wave_t <= 5 and A.state == "play"), HORIZONTAL_ALIGNMENT_CENTER)
+	# Arm equipment and temporary effects preserve all gameplay status feedback.
+	var statuses: Array = []
+	if Run.ability_required("reload"):
+		statuses.append(["RELOADING" if A.weapon_fire.reload_left>0.0 else "%d / 6 ROUNDS" % A.weapon_fire.rounds,UiKit.GOLD])
+	if not A.weapon_fire.active_discs(A,0).is_empty():statuses.append(["FIRE TO RECALL",Color("#7df9ff")])
+	if Run.intel.pending > 0: statuses.append(["INTEL %d · CLEAR TO BANK" % Run.intel.pending, Color("#ff6ad5")])
+	var arm_color := Color("#7defff")
+	if Run.build.off != null:
+		var kind: String = Run.arm_off().get("kind", "gun")
+		if kind == "gun": statuses.append(["REAR GUN EQUIPPED", arm_color])
 		else:
 			var melee := not Run.melee_spec().is_empty()
-			var cooldown: float = A.P.melee_cd if melee else float(Run.arm_cooldowns.get(kind,0.0))
-			arm_text = Run.arm_name(kind).to_upper()+ (" · READY" if cooldown<=0 else " · %.1fs" % cooldown)
-			arm_color = Color("#78dbff") if kind=="time_freeze" else (Color(A.MELEE_COLORS[kind]) if melee else Color("#ff9670"))
-	_txt(Vector2(pad,pad+92),arm_text,11,arm_color)
-	# Equipped abilities: X and Y, each with its own cooldown.
-	for k in 2:
-		var slot: String = ["x","y"][k]
-		if Run.ability_slot(slot) == "": continue
-		var ready := A.ability_cooldown(Run.ability_slot(slot)) <= 0.0
-		_txt(Vector2(pad,pad+110+k*16),("X / Q  " if slot=="x" else "Y / F  ")+_ability_text(slot).to_upper(),11,Color("#a4e8c4") if ready else Color("#7d958a"))
-	var status := ""
-	if A.consumables.pads.size() == 1: status = "PLACE SECOND PAD"
-	elif A.consumables.pads.size() == 2: status = "STEP ON A PAD · ONE TRIP"
-	elif P.disguise_t > 0.0: status = "DISGUISED · %.1fs" % P.disguise_t
-	if status != "": _txt(Vector2(pad,pad+144),status,10,Color("#bf9aff"))
-	if P.size_t>0.0: _txt(Vector2(pad+220,pad+110),"%s · %.1fs"%[Run.CONSUMABLE_NAMES[P.size_effect],P.size_t],11,Color("#c8abff"))
-	if Run.owned_abilities().size() > 2: _txt(Vector2(pad+220,pad+126),"D-UP / E  SWAP X",10,Color("#a8bcb2"))
-	# wave / timer
-	if A.opening_mission:
-		_txt(Vector2(W / 2, pad + 10), "MERCANTILE DISTRICT", 14, UiKit.NEON, HORIZONTAL_ALIGNMENT_CENTER)
-		_txt(Vector2(W / 2, pad + 38), A.opening_mission.objective(), 18, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		_txt(Vector2(W / 2, pad + 10), "WAVE %d / %d" % [Run.wave, int((A.WORLD_WAVES if A.studio_waves and not A.arena_run else int(Run.RULES.waves.last)))], 14, UiKit.NEON, HORIZONTAL_ALIGNMENT_CENTER)
-		_txt(Vector2(W / 2, pad + 42), str(ceili(A.wave_t)), 32, BAD_if(A.wave_t <= 5 and A.state == "play"), HORIZONTAL_ALIGNMENT_CENTER)
-	var b := A.boss
-	if b != null and not b.dead:
-		var bw := minf(420.0, W * 0.5)
-		draw_rect(Rect2(W / 2 - bw / 2 - 3, pad + 52, bw + 6, 18), Color("#0a0f0f")); draw_rect(Rect2(W / 2 - bw / 2, pad + 55, bw, 12), Color("#401818"))
-		draw_rect(Rect2(W / 2 - bw / 2, pad + 55, bw * maxf(0, b.hp / b.max_hp), 12), UiKit.GOLD)
-		_txt(Vector2(W / 2, pad + 84), b.hero_name, 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	if A.heist.active: _draw_heist(W, pad)
+			var cooldown: float = P.melee_cd if melee else float(Run.arm_cooldowns.get(kind, 0.0))
+			arm_color = Color("#78dbff") if kind == "time_freeze" else (Color(A.MELEE_COLORS[kind]) if melee else Color("#ff9670"))
+			statuses.append([Run.arm_name(kind).to_upper() + (" · READY" if cooldown <= 0 else " · %.1fs" % cooldown), arm_color])
+	elif Run.CNT.get("bionic_arm", 0) > 0: statuses.append(["BIONIC FIST", UiKit.NEON])
+	if P.poison_t > 0.0: statuses.append(["POISONED", Color("#a0e467")])
+	if P.burn_t > 0.0: statuses.append(["BURNING", Color("#ff9670")])
+	if P.disguise_t > 0.0: statuses.append(["DISGUISED · %.1fs" % P.disguise_t, Color("#bf9aff")])
+	if P.size_t > 0.0: statuses.append(["%s · %.1fs" % [Run.CONSUMABLE_NAMES[P.size_effect], P.size_t], Color("#c8abff")])
+	if A.consumables.pads.size() == 1: statuses.append(["PLACE SECOND PAD", Color("#bf9aff")])
+	elif A.consumables.pads.size() == 2: statuses.append(["STEP ON A PAD · ONE TRIP", Color("#bf9aff")])
+	if not A.consumables.coils.is_empty(): statuses.append(["TESLA COILS · %d" % A.consumables.coils.size(), Color("#8beaff")])
+	if not A.mines.is_empty(): statuses.append(["%s  DETONATE · %d/8 MINES" % [_binding("detonate"), A.mines.size()], Color("#ff9670")])
+	for i in statuses.size():
+		var label: String = _fitted(statuses[i][0], 200, 10)
+		var rect := Rect2(pad, pad + 65 + i * 23, minf(220, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 20), 21)
+		draw_rect(rect, Color(0.035, 0.065, 0.064, 0.90))
+		draw_rect(Rect2(rect.position, Vector2(2, 21)), statuses[i][1])
+		_txt(rect.position + Vector2(9, 14), label, 10, statuses[i][1], HORIZONTAL_ALIGNMENT_LEFT, false)
+	var boss := A.boss
+	if boss != null and not boss.dead:
+		var bw := minf(280.0, W * 0.35)
+		_panel(Rect2(cx - bw / 2, pad + 57, bw, 32), UiKit.GOLD)
+		_txt(Vector2(cx, pad + 72), boss.hero_name.to_upper(), 11, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, false)
+		draw_rect(Rect2(cx - bw / 2 + 10, pad + 79, bw - 20, 5), Color("#3a3520"))
+		draw_rect(Rect2(cx - bw / 2 + 10, pad + 79, (bw - 20) * clampf(boss.hp / boss.max_hp, 0.0, 1.0), 5), UiKit.GOLD)
+	if A.heist.active: _draw_heist(W, pad + 12)
 	if A.bank_vault.active or A.bank_vault.message_t > 0.0:
 		var bv = A.bank_vault
-		_txt(Vector2(W / 2, pad + 98), bv.objective(), 12, UiKit.GOLD if bv.opened else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		var oy := pad + (112 if boss != null and not boss.dead else 72)
+		_txt(Vector2(cx, oy), bv.objective(), 12, UiKit.GOLD if bv.opened else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 		if not bv.opened and Run.ITEM.has(Run.bank_reward()):
-			_txt(Vector2(W / 2, pad + 113), "VAULT REWARD: " + Run.ITEM[Run.bank_reward()].name.to_upper(), 10, Color(1, 0.86, 0.4, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
-	# Capacitor charge
-	if Run.CNT.get("capacitor",0)>0 and Run.has_laser():
-		var charge := maxf(A.laser_charge_display(),A.laser_charge_display(true))
-		var col := Color("#ffe7a0") if charge>=0.999 else Color("#bd9f70")
-		_txt(Vector2(pad,H-pad-24),"CAPACITOR %d%% · ×%.2f" % [roundi(charge*100),1.0+A.CAPACITOR_BONUS*charge],10,col)
-		draw_rect(Rect2(pad,H-pad-19,110,3),Color("#3d342b"))
-		draw_rect(Rect2(pad,H-pad-19,110*charge,3),col)
+			_txt(Vector2(cx, oy + 16), "VAULT REWARD: " + Run.ITEM[Run.bank_reward()].name.to_upper(), 10, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	if A.banner_t > 0:
-		var al := minf(1.0, A.banner_t * 2)
-		_txt(Vector2(W / 2, H * 0.32), A.banner_txt, 38, Color(UiKit.NEON, al), HORIZONTAL_ALIGNMENT_CENTER)
-	if A.ironclad_title_t>0.0:_draw_boss_title(W,H,"CAPTAIN IRONCLAD",A.ironclad_title_t)
-	if A.surge_title_t>0.0:_draw_boss_title(W,H,"STATIC SURGE",A.surge_title_t)
-	if A.P.poison_t>0.0:_txt(Vector2(pad,pad+75),"POISONED",11,Color("#a0e467"))
+		var alpha := minf(1.0, A.banner_t * 2)
+		var banner_width := minf(W - 80, font.get_string_size(A.banner_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 56)
+		draw_rect(Rect2(cx - banner_width / 2, H * 0.32 - 35, banner_width, 50), Color(0.02, 0.05, 0.04, 0.85 * alpha))
+		_txt(Vector2(cx, H * 0.32), _fitted(A.banner_txt, banner_width - 28, 28), 28, Color(UiKit.NEON, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+	if A.ironclad_title_t > 0.0: _draw_boss_title(W, H, "CAPTAIN IRONCLAD", A.ironclad_title_t)
+	if A.surge_title_t > 0.0: _draw_boss_title(W, H, "STATIC SURGE", A.surge_title_t)
 
 func _draw_boss_title(width: float,height: float,label: String,remaining: float) -> void:
 	var font=preload("res://fonts/bangers/Bangers-Regular.ttf")

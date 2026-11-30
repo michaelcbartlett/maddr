@@ -22,6 +22,7 @@ func _run() -> void:
 		if boss.action_phase=="fire_recover":break
 	check(boss.action_phase=="fire_recover" and not a.fire_trails.is_empty(),"physical fast runs leave fire and end in recovery")
 	check(boss.fire_cursor==4,"all three sides finish without sealing the fourth escape side")
+	check(a.ebul.size()>=5,"finishing the box fires a lightning fan at the villain")
 	var segment={"a":Vector2(900,500),"b":Vector2(900,600),"t":4.5,"dmg":5.0,"owner":boss}
 	a.fire_trails=[segment.duplicate()];a.P.x=1000;a.P.y=550;a.P.inv=0
 	var hp: float=a.P.hp

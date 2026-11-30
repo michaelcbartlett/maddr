@@ -25,22 +25,25 @@
       "EPIC",
       "LEGENDARY"
     ],
-    "_tier_weight": "t1 = 100; t2 = 8 + 6*wave; t3 = max(0, (wave-3)*5); t4 = max(0, (wave-6)*2.5)",
-    "t1": 100,
-    "t2_base": 8,
-    "t2_per_wave": 6,
-    "t3_from": 3,
-    "t3_per_wave": 5,
-    "t4_from": 6,
-    "t4_per_wave": 2.5,
-    "_price": "round(cost * (1 + 0.14*(wave-1)))",
+    "_rarity": "Completed shop wave; cumulative thresholds checked high to low. Actual chances: common=1-blue, rare=blue-purple, epic=purple-gold, legendary=gold. Intel weights eligible items within a tier only.",
+    "rarity": {
+      "2": {"min_wave": 2, "per_wave": 0.06, "cap": 0.60},
+      "3": {"min_wave": 4, "per_wave": 0.02, "cap": 0.25},
+      "4": {"min_wave": 8, "per_wave": 0.0023, "cap": 0.08}
+    },
+    "early_support_through": 3,
+    "early_support_ids": ["cell", "fins", "coat", "serum", "goggles", "monocle"],
+    "_early_support": "Shops 1-3 guarantee one foundational upgrade in the last unlocked slot, unless a locked offer already provides one. Fully locked shelves are left untouched.",
+    "_price": "max(1, round(cost * (1 + 0.14*(completed_wave-1)))); locked offers keep their quoted price",
     "price_growth": 0.14,
-    "_reroll": "starts at 1 + ceil(0.8*wave); each reroll adds ceil(wave/2)",
-    "reroll_base": 1,
-    "reroll_wave": 0.8
+    "_reroll": "floor(0.75*completed_wave) + max(1,floor(0.4*completed_wave)); each paid roll adds max(1,floor(0.4*completed_wave)). Buying all four offers grants a free restock without increasing the reroll cost.",
+    "reroll_wave": 0.75,
+    "reroll_step_wave": 0.4,
+    "purchase_reroll_discount": true
   },
   "intel": {
     "_note": "Villain Intel (game/intel.gd): a persistent meta currency. Each cop kill drops an Intel dossier with drop_chance (from min_wave on); bosses drop boss_drop dossiers. Points are assigned to modules on the RIG THE DEPOT screen (shop: Select/Back or the Intel button; Lab: the Intel button). A module's weight within its tier's offer pool is 1 + points*weight_per_point (unrigged modules weigh 1; points per module are capped at max_points_per_item, so max weight = 1 + cap*weight_per_point). Rigging changes the next roll (reroll or next shop).",
+    "wave_clear": 1,
     "drop_chance": 0.005,
     "min_wave": 3,
     "boss_drop": 1,
@@ -52,6 +55,11 @@
     "inv": 0.4,
     "armor_k": 15,
     "starting_hp": 30
+  },
+  "luck": {
+    "diminishing_scale": 100.0,
+    "tonic_points": 30.0,
+    "_note": "Luck changes eligible random reward chance p to 1-(1-p)^(1+luck/(100+luck)), approaching two effective rolls. It preserves zero/guaranteed rewards and rarity/unlock gates. Fortune Tonic is consumed on purchase, lasts through the next fight and following shop, and never stacks."
   },
   "economy": {
     "income_multiplier": 1.35,
@@ -66,8 +74,8 @@
   "parts": {
     "_note": "Shop offers that swap the MAIN gun's ammo or frame. t = shop tier (same weights as items), c = base price (wave-scaled like items). A slot becomes a part offer with probability `chance` (at most one per shop). Swapping trades in a bought part for the sell refund; a starting part is worth nothing.",
     "chance": 0.25,
-    "min_wave": 6,
-    "_min_wave": "No ammo/frame swaps in the shops before this wave (6 = the first shop after the wave-5 boss): early scrap goes to modules.",
+    "min_wave": 5,
+    "_min_wave": "First completed wave whose shop can offer ammo/frame swaps (5 = the first shop after the wave-5 boss): early scrap goes to modules.",
     "ammo": {
       "laser": {
         "t": 1,
@@ -85,6 +93,8 @@
         "t": 2,
         "c": 34
       },
+      "pulse": {"t": 2, "c": 28},
+      "recall_disc": {"t": 2, "c": 32},
       "knife": {
         "t": 2,
         "c": 36
@@ -114,12 +124,21 @@
       "repeater": {
         "t": 2,
         "c": 30
-      }
+      },
+      "revolver": {"t": 2, "c": 30}
     }
   },
   "heist": {"waves":[7, 8, 9], "duration":180, "rewards":["bullion", "rail_spike", "steam_piston", "firebox", "headlamp"]},
   "bank": {"rewards":["vault_plating", "money_counter", "dye_pack", "tumbler_scope", "gold_reserve"]},
+  "_finale": "Arena run chapters: 1-5 street, 6-10 bank, 11-15 street again, then waves 16-20 at the heist for the run's difficulty (index = stars-1).",
+  "finale": {"from":16, "to":20, "themes":["museum", "harbour", "rooftop", "police", "spyhq"], "names":["MUSEUM HEIST", "HARBOUR HEIST", "ROOFTOP HEIST", "POLICE HQ HEIST", "SPY HQ HEIST"]},
   "unlocks": [
+    {"part":"ammo","id":"pulse","need":{"reach_wave":2}},
+    {"part":"ammo","id":"recall_disc","need":{"reach_wave":4}},
+    {"part":"frame","id":"revolver","need":{"reach_wave":5}},
+    {"part":"item","id":"reinforced_clone","intel_cost":3,"need":{"reach_wave":5}},
+    {"part":"item","id":"focused_emitter","intel_cost":5,"need":{"ironclad_damage_pct":0.25}},
+    {"part":"item","id":"stabilized_clone","intel_cost":8,"need":{"ironclad_damage_pct":0.60}},
     {"part":"item", "id":"bullion", "need":{"heist":1}},
     {"part":"item", "id":"rail_spike", "need":{"heist":2}},
     {"part":"item", "id":"steam_piston", "need":{"heist":3}},

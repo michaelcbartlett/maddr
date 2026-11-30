@@ -1,5 +1,5 @@
 extends Control
-## Opening company logo: the AngryRatGames animation (62 frames, 12 fps, from an 8x8 sheet) with the studio name
+## Opening company logo: the existing rat animation (62 frames, 12 fps, from an 8x8 sheet) with the studio name
 ## in Shantell Sans popping in once the camera lands on the rat's face. Holds briefly, fades out, then `finished`.
 ## Any key, click or pad button skips it. main.gd never shows it in test runs.
 signal finished
@@ -32,7 +32,7 @@ func _ready() -> void:
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_picture)
-	_name.text = "AngryRatGames"
+	_name.text = "Carakal Games"
 	_name.add_theme_font_override("font", FONT)
 	_name.add_theme_font_size_override("font_size", 62)
 	_name.add_theme_color_override("font_color", Color.WHITE)

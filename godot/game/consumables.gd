@@ -1,5 +1,5 @@
 extends RefCounted
-## X / Q uses a charge; D-pad Up / E selects a carried consumable. Supplies last for this run.
+## Reusable kit abilities equipped on X / Q and Y / F, each with its own cooldown.
 var grenades: Array = []
 var pads: Array[Vector2] = []
 var pads_armed := false
@@ -53,7 +53,7 @@ func tick(a, dt: float, firing: bool) -> void:
 		else: grenade.position += move
 		grenade.velocity *= exp(-2.0 * dt)
 		if grenade.t <= 0.0:
-			a.explode(grenade.position.x, grenade.position.y, 38.0 + Run.D.dmg * 1.5, 95.0 * sqrt(Run.S.boomMul), Color("#ffb249"))
+			a.explode(grenade.position.x, grenade.position.y, Run.grenade_damage(), Run.grenade_radius(), Color("#ffb249"))
 	grenades = grenades.filter(func(g): return g.t > 0.0)
 	if pads.size() == 2:
 		var player := Vector2(a.P.x, a.P.y)
@@ -69,13 +69,14 @@ func tick(a, dt: float, firing: bool) -> void:
 				a.poof(exit.x, exit.y, Color("#b48bff"), 18, 120); a.snd("blink")
 				pads.clear(); pads_armed = false
 				a.action_cooldown = TELEPORT_COOLDOWN   # the long wait starts once the trip is used
+				cooldowns["teleport"] = TELEPORT_COOLDOWN
 				break
 
-## Teleport Pads (B action): first press drops a pad, the second drops its partner; stepping on either pad warps
+## Teleport Pads (equipped ability): first press drops a pad, the second drops its partner; stepping on either pad warps
 ## to the other once, then the action cooldown starts. Pads left at wave end are cleared and cost nothing.
 const TELEPORT_COOLDOWN := 14.0
 func place_pad(a) -> bool:
-	if a.state != "play" or use_cd > 0.0 or a.action_cooldown > 0.0: return false
+	if a.state != "play" or use_cd > 0.0 or cooldown("teleport") > 0.0: return false
 	var center := Vector2(a.P.x, a.P.y)
 	if pads.size() == 2:
 		a.add_num(center.x, center.y-52, "PADS READY", Color("#b48bff"), false); return false
@@ -84,7 +85,7 @@ func place_pad(a) -> bool:
 	if pads.size() == 1 and center.distance_to(pads[0]) < 90.0:
 		a.add_num(center.x, center.y-52, "MOVE FURTHER", Color("#b48bff"), false); return false
 	pads.append(center); pads_armed = false; use_cd = 0.35; a.snd("blink")
-	if pads.size() == 1: a.add_num(center.x, center.y-52, "B: SECOND PAD", Color("#b48bff"), false)
+	if pads.size() == 1: a.add_num(center.x, center.y-52, "PLACE SECOND PAD", Color("#b48bff"), false)
 	return true
 
 func cooldown(id: String) -> float: return float(cooldowns.get(id, 0.0))
@@ -157,7 +158,7 @@ func draw_ground(a, g: Node2D) -> void:
 			var d := Vector2.from_angle(n*PI/2.0)
 			g.draw_line(pads[i]+d*27,pads[i]+d*33,color,3.0)
 	for grenade in grenades:
-		g.draw_arc(grenade.position, 95.0, 0.0, TAU, 36, Color("#ffba53",0.25),1.0)
+		g.draw_arc(grenade.position, Run.grenade_radius(), 0.0, TAU, 36, Color("#ffba53",0.25),1.0)
 
 func draw_fx(a, g: Node2D) -> void:
 	for coil in coils:

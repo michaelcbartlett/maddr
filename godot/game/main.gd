@@ -15,6 +15,7 @@ var title_s: Control
 var game_select_s: Control
 var design_s: Control
 var shop_s: Control
+var ability_s: Control
 var difficulty_s: Control
 var pause_s: Control
 var over_s: Control
@@ -31,6 +32,10 @@ var loading_s: Control
 var _continue_screen := ""
 var _wave_checkpoint: Dictionary = {}
 var _shop_save_timer := 0.0
+var settings_s: Control
+var demo_s: Control
+var _settings_return := "title"
+var _settings_focus: Control
 
 # test hooks
 var _auto := -1.0
@@ -53,6 +58,7 @@ func _ready() -> void:
 		add_child(preload("res://fx/color_grade.gd").new())
 	# Temporary run track; continues through shops and pauses with the game.
 	level_music = AudioStreamPlayer.new()
+	level_music.bus = "Music"
 	level_music.volume_db = -10.0
 	level_music.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level_music)
@@ -70,12 +76,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit); _fit()
 	hud = preload("res://ui/hud.gd").new(); hud.A = arena; fit.add_child(hud)
 	_build_title(); _build_pause(); _build_over()
+	settings_s=preload("res://ui/settings_screen.gd").new();fit.add_child(settings_s);settings_s.hide()
+	settings_s.closed.connect(_close_settings)
+	demo_s=preload("res://ui/demo_end_screen.gd").new();fit.add_child(demo_s);demo_s.hide()
+	demo_s.replay.connect(_enter_lab);demo_s.title_requested.connect(_return_to_title);demo_s.wishlist.connect(_open_wishlist)
 	game_select_s=preload("res://ui/game_select.gd").new();fit.add_child(game_select_s)
 	game_select_s.chosen.connect(_select_game);game_select_s.back.connect(func(): _show("title"))
 	game_select_s.delete_requested.connect(_delete_game)
 	design_s = preload("res://ui/design_screen.gd").new(); design_s.hide(); design_s.begin.connect(_open_difficulty); fit.add_child(design_s)
 	shop_s = preload("res://ui/shop_screen.gd").new(); shop_s.hide(); shop_s.next_wave.connect(_start_wave); fit.add_child(shop_s)
 	difficulty_s = preload("res://ui/difficulty_screen.gd").new(); fit.add_child(difficulty_s); difficulty_s.chosen.connect(func(_l): _start_wave())
+	difficulty_s.back.connect(func():_show("design"))
 	lab_s=preload("res://ui/clone_lab.gd").new();lab_s.hide();fit.add_child(lab_s)
 	lab_s.launch.connect(_launch_from_lab)
 	lab_s.weapon_bench.connect(func():design_s.refresh();_show("design"))
@@ -83,6 +94,8 @@ func _ready() -> void:
 	relay_s=preload("res://ui/neural_relay.gd").new();fit.add_child(relay_s)
 	relay_s.completed.connect(_receive_clone)
 	loading_s=preload("res://ui/loading_screen.gd").new();fit.add_child(loading_s)
+	ability_s=preload("res://ui/ability_loadout_screen.gd").new();ability_s.arena=arena;fit.add_child(ability_s)
+	ability_s.closed.connect(_close_abilities)
 	var i := args.find("--autoplay"); if i >= 0: _auto = float(args[i + 1])
 	i = args.find("--shot"); if i >= 0: _shot = args[i + 1]
 	_show("title")
@@ -123,29 +136,36 @@ func is_playing() -> bool: return state == "play"
 
 # =============== SCREENS ===============
 func _build_title() -> void:
-	var s := UiKit.screen(700); title_s = s[0]; fit.add_child(title_s); var vb: VBoxContainer = s[1]
-	var pv := VillainPreview.new(3.0, Vector2(0, 220)); pv.aim_base = -0.25; vb.add_child(pv)
-	vb.add_child(UiKit.title("THE DIABOLICAL DOCTOR", 44))
-	continue_button = UiKit.button("Continue", _continue_game); vb.add_child(continue_button)
-	new_game_button = UiKit.button("Select Game", _open_game_select); vb.add_child(new_game_button)
-	var settings := UiKit.button("Settings", func(): pass); settings.disabled = true; settings.focus_mode = Control.FOCUS_NONE
-	settings.tooltip_text = "Settings will be added closer to release."; vb.add_child(settings)
-	title_message = UiKit.label("",12,UiKit.BAD,HORIZONTAL_ALIGNMENT_CENTER); vb.add_child(title_message)
-	title_s.set_meta("focus", new_game_button)
+	title_s=preload("res://ui/title_screen.gd").new();fit.add_child(title_s)
+	continue_button=title_s.continue_button;new_game_button=title_s.new_game_button;title_message=title_s.message
+	title_s.continued.connect(_continue_game);title_s.select_game.connect(_open_game_select)
+	title_s.settings.connect(_open_settings);title_s.wishlist.connect(_open_wishlist)
+	title_s.quit_requested.connect(func():get_tree().quit())
 
 func _build_pause() -> void:
-	var s := UiKit.screen(420); pause_s = s[0]; fit.add_child(pause_s); var vb: VBoxContainer = s[1]
+	var s := UiKit.screen(520); pause_s = s[0]; fit.add_child(pause_s); var vb: VBoxContainer = s[1]
 	vb.add_child(UiKit.title("PAUSED", 40))
-	vb.add_child(UiKit.label("Even villains need a coffee break.", 13, UiKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
-	var controls := UiKit.label("", 12, UiKit.DIM, HORIZONTAL_ALIGNMENT_CENTER); vb.add_child(controls); pause_s.set_meta("controls", controls)
 	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 12); vb.add_child(row)
 	var r := UiKit.button("Resume", _resume); row.add_child(r)
-	if character_studio: row.add_child(UiKit.button("Weapon Lab",_enter_lab))
-	else: row.add_child(UiKit.button("Give Up", func(): _game_over(false), true))
+	var second := UiKit.button("Weapon Lab",_enter_lab) if character_studio else UiKit.button("Give Up", func(): _game_over(false), true)
+	row.add_child(second)
+	var column: Array[Control] = [r]
+	var settings_button:=UiKit.button("Settings",_open_settings,true);vb.add_child(settings_button);column.append(settings_button)
 	if character_studio and OS.get_cmdline_user_args().has("--practice"):
 		for id in ["shrink_pill","enlarge_pill","tesla_coil"]:
-			vb.add_child(UiKit.button("Test "+Run.CONSUMABLE_NAMES[id],_studio_supply.bind(id)))
-	vb.add_child(UiKit.button("Title Screen",_return_to_title,true))
+			var test_b := UiKit.button("Test "+Run.CONSUMABLE_NAMES[id],_studio_supply.bind(id)); vb.add_child(test_b); column.append(test_b)
+	var title_b := UiKit.button("Title Screen",_return_to_title,true); vb.add_child(title_b); column.append(title_b)
+	# Explicit D-pad neighbours: the geometric guess sent Right from Resume down to the wide
+	# Title Screen button and nothing led back to Resume (playtest).
+	r.focus_neighbor_right = r.get_path_to(second); second.focus_neighbor_left = second.get_path_to(r)
+	r.focus_neighbor_left = r.get_path_to(r); second.focus_neighbor_right = second.get_path_to(second)
+	second.focus_neighbor_bottom = second.get_path_to(column[1])
+	second.focus_neighbor_top = second.get_path_to(second)
+	for i in column.size():
+		var c: Control = column[i]
+		c.focus_neighbor_top = c.get_path_to(column[i - 1] if i > 0 else c)
+		c.focus_neighbor_bottom = c.get_path_to(column[i + 1] if i + 1 < column.size() else c)
+		if i > 0: c.focus_neighbor_left = c.get_path_to(c); c.focus_neighbor_right = c.get_path_to(c)
 	pause_s.set_meta("focus", r)
 
 func _build_over() -> void:
@@ -157,38 +177,40 @@ func _build_over() -> void:
 
 func _show(st: String) -> void:
 	state = st
+	settings_s.visible=st=="settings";demo_s.visible=st=="demo_end"
 	loading_s.visible=st=="loading"
 	title_s.visible = st == "title"; design_s.visible = st == "design"; shop_s.visible = st == "shop"
 	difficulty_s.visible = st == "difficulty"
 	game_select_s.visible=st=="game_select"
 	lab_s.visible=st=="lab";relay_s.visible=st=="relay"
 	pause_s.visible = st == "paused"; over_s.visible = st == "over"
-	hud.visible = not arena.sandbox() and (st == "play" or st == "paused")
-	arena.visible = st in ["play", "paused"]
+	ability_s.visible = st == "abilities"
+	var combat_visible: bool=st in ["play","paused","abilities"] or (st=="settings" and _settings_return=="paused")
+	hud.visible = not arena.sandbox() and combat_visible
+	arena.visible = combat_visible
 	# A hidden arena must not keep fighting while the title or a menu is open.
-	arena.process_mode = Node.PROCESS_MODE_PAUSABLE if st in ["play","paused"] else Node.PROCESS_MODE_DISABLED
+	arena.process_mode = Node.PROCESS_MODE_PAUSABLE if combat_visible else Node.PROCESS_MODE_DISABLED
 	arena.fx_layer.visible = arena.visible
-	get_tree().paused = st == "paused"
+	get_tree().paused = st in ["paused", "abilities"] or (st=="settings" and _settings_return=="paused")
 	if st in ["play", "shop"]:
 		if level_music.stream==null:
 			level_music.stream=Sfx.recording("res://audio/doctor_diabolical_scratch.mp3")
 			if level_music.stream!=null:level_music.stream.loop=true
 		if level_music.stream!=null and not level_music.playing: level_music.play()
-	elif st != "paused":
+	elif st not in ["paused", "abilities"] and not (st=="settings" and _settings_return=="paused"):
 		level_music.stop()
-	if st == "paused":
-		var controls: Label = pause_s.get_meta("controls")
-		controls.text = "L / R sticks · Move / Aim\nRT · Fire    LT · Push / Arm\nB · Dash (hold to sprint)\nX / Y · Abilities (D-up swaps X)\nLB / RB · Detonate\nStart · Resume" if Controls.aim_src == "pad" else "WASD · Move    Mouse · Aim\nLMB · Fire    RMB · Push / Arm\nShift · Dash (hold to sprint)\nQ / F · Abilities (E swaps Q)\nSpace · Detonate    M · Mute\nEsc · Resume"
-		if Run.has_primary_melee():
-			controls.text = "L stick · Move    R stick · Swing\nLT · Rear gun (if equipped)\nSecondary melee swings automatically\nA · Highlighted button    Start · Resume" if Controls.aim_src == "pad" else "WASD · Move    Sweep mouse · Swing\nRMB · Rear gun (if equipped)\nSecondary melee swings automatically\nEsc · Resume"
 	match st:
 		"title":
+			title_s.refresh_edition(demo_enabled(),demo_last_wave(),not steam_url().is_empty())
 			continue_button.disabled = _continue_screen=="" and _saved_game().is_empty()
 			continue_button.focus_mode = Control.FOCUS_NONE if continue_button.disabled else Control.FOCUS_ALL
 			title_message.text=""
 			(continue_button if not continue_button.disabled else new_game_button).grab_focus()
 		"game_select": game_select_s.call_deferred("focus_default")
 		"paused": (pause_s.get_meta("focus") as Control).grab_focus()
+		"settings": settings_s.call_deferred("focus_default")
+		"demo_end": demo_s.call_deferred("focus_default")
+		"abilities": ability_s.call_deferred("focus_default")
 		"over": (over_s.get_meta("focus") as Control).grab_focus()
 		"design": design_s.call_deferred("focus_default")
 		"shop": shop_s.call_deferred("focus_default")
@@ -197,9 +219,43 @@ func _show(st: String) -> void:
 		"play": var f := get_viewport().gui_get_focus_owner(); if f: f.release_focus()
 
 # =============== FLOW ===============
+func _open_settings() -> void:
+	if state not in ["title","paused"]:return
+	_settings_return=state;_settings_focus=get_viewport().gui_get_focus_owner()
+	_show("settings");settings_s.open()
+
+func _close_settings() -> void:
+	if state!="settings":return
+	_show(_settings_return)
+	if is_instance_valid(_settings_focus):_settings_focus.call_deferred("grab_focus")
+
+func demo_enabled() -> bool:
+	var args:=OS.get_cmdline_user_args()
+	return bool(ProjectSettings.get_setting("game/demo_enabled",true)) and not args.has("--practice") and not args.has("--full-game")
+
+func demo_last_wave() -> int:
+	return clampi(int(ProjectSettings.get_setting("game/demo_last_wave",15)),1,int(Run.RULES.waves.last))
+
+func steam_url() -> String:
+	var url:=String(ProjectSettings.get_setting("game/steam_store_url","")).strip_edges()
+	if url.begins_with("https://store.steampowered.com/app/"):return url
+	var app_id:=String(ProjectSettings.get_setting("game/steam_app_id","")).strip_edges()
+	return "https://store.steampowered.com/app/%s/"%app_id if app_id.is_valid_int() and int(app_id)>0 else ""
+
+func _open_wishlist() -> void:
+	var url:=steam_url()
+	if not url.is_empty():OS.shell_open(url)
+
+func _complete_demo() -> void:
+	_continue_screen="";_wave_checkpoint.clear()
+	if not Run.save_slots.clear_resume():push_warning(Run.save_slots.error)
+	if not Run.save_slots.note_achievement("demo_complete"):push_warning(Run.save_slots.error)
+	_recorded_result=Run.run_serial;arena.state="over"
+	demo_s.refresh(demo_last_wave(),not steam_url().is_empty());Sfx.play("win");_show("demo_end")
+
 func _open_game_select() -> void:
 	if state=="loading":return
-	_show("loading");loading_s.message.text="Opening games…"
+	_show("loading")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	game_select_s.refresh();_show("game_select")
@@ -208,7 +264,7 @@ func _select_game(slot: int) -> void:
 	if state=="loading":return
 	if slot==Run.save_slots.active_slot and _continue_screen!="":
 		var screen:=_continue_screen;_continue_screen="";_show(screen);return
-	_show("loading");loading_s.message.text="Preparing your arrival…"
+	_show("loading")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var game:=_saved_game(slot)
@@ -268,8 +324,8 @@ func _delete_game(slot: int) -> void:
 	game_select_s.refresh();game_select_s.buttons[slot-1].grab_focus()
 
 func _return_to_title() -> void:
-	if Run.save_slots.active_slot>0 and not arena.sandbox() and state in ["play","paused","shop","design","difficulty","lab"]:
-		_continue_screen="play" if state=="paused" else state
+	if Run.save_slots.active_slot>0 and not arena.sandbox() and state in ["play","paused","abilities","shop","design","difficulty","lab"]:
+		_continue_screen="play" if state in ["paused", "abilities"] else state
 		if state=="shop":_save_checkpoint("shop")
 		if state=="lab":_save_checkpoint("lab")
 	_show("title")
@@ -290,7 +346,7 @@ func _continue_game() -> void:
 		var screen:=_continue_screen;_continue_screen="";_show(screen);return
 	var game:=_saved_game()
 	if game.is_empty():return
-	_show("loading");loading_s.message.text="Loading your game…"
+	_show("loading")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _preload_enemy_art(false,game.checkpoint)
@@ -306,6 +362,7 @@ func _restore_game(game: Dictionary) -> void:
 	character_studio=checkpoint.character_studio;arena.character_studio=character_studio
 	arena.arena_run=checkpoint.arena_run;arena.campaign_entry=checkpoint.campaign_entry
 	arena.studio_waves=character_studio
+	if checkpoint.screen!="lab" and demo_enabled() and Run.wave>demo_last_wave():_complete_demo();return
 	if checkpoint.screen=="lab":lab_s.begin();_show("lab")
 	elif checkpoint.screen=="shop":
 		arena.start_wave();shop_s.refresh();_show("shop")
@@ -340,11 +397,13 @@ func _open_difficulty() -> void:
 	difficulty_s.refresh(); _show("difficulty")
 
 func _start_wave() -> void:
+	# Older full-game checkpoints may have progressed beyond the demo boundary.
+	if demo_enabled() and Run.wave>demo_last_wave():_complete_demo();return
 	if Run.save_slots.active_slot>0:
 		if _recorded_run!=Run.run_serial:
 			Run.save_slots.note_run();_recorded_run=Run.run_serial
 		Run.save_slots.note_wave(Run.wave)
-	if not character_studio: Run.note_wave_reached(Run.wave)   # meta unlocks: "reach wave N"
+	if not character_studio or arena.arena_run: Run.note_wave_reached(Run.wave)   # meta unlocks: "reach wave N"
 	arena.start_wave()
 	_wave_checkpoint={"version":1,"screen":"play","run":Run.run_snapshot(),"character_studio":character_studio,"arena_run":arena.arena_run,"campaign_entry":arena.campaign_entry}
 	_save_checkpoint("play")
@@ -352,13 +411,17 @@ func _start_wave() -> void:
 	_show("play")
 
 func _on_cleared() -> void:
+	if state!="play":return
+	if demo_enabled() and Run.wave>=demo_last_wave():_complete_demo();return
 	if arena.opening_mission and _auto >= 0:
 		print("Opening mission cleared at %.1fs with %.1f HP" % [_t, arena.P.hp])
 	if Run.wave >= (Arena.WORLD_WAVES if character_studio and not arena.arena_run else int(Run.RULES.waves.last)): _game_over(true); return
 	Run.open_shop_for_next_wave(); shop_s.refresh(); _show("shop")
 	_save_checkpoint("shop")
 
-func _resume() -> void: _show("play")
+func _resume() -> void:
+	for action in ["dash","consume","boss_action","consume_cycle","detonate","fire","fire_off","shove"]:Input.action_release(action)
+	_show("play")
 
 func _studio_supply(id: String) -> void:
 	Run.consumables_owned[id] = true; Run.ability_slots.x = id
@@ -366,6 +429,7 @@ func _studio_supply(id: String) -> void:
 	_resume()
 
 func _game_over(win: bool) -> void:
+	if not win: Run.intel.discard_pending()
 	_continue_screen="";_wave_checkpoint={}
 	if not Run.save_slots.clear_resume():push_warning(Run.save_slots.error)
 	if _recorded_result!=Run.run_serial:
@@ -396,7 +460,29 @@ func _game_over(win: bool) -> void:
 		relay_s.begin(screen_head,frame);_show("relay")
 	else:_show("over")
 
+func _open_abilities() -> void:
+	if state != "play" or arena.state != "play": return
+	ability_s.refresh(); _show("abilities"); Sfx.play("ui")
+
+func _close_abilities() -> void:
+	if state != "abilities": return
+	# B is also Dash. Clearing combat presses prevents a close or a menu-time trigger
+	# from leaking into the first resumed frame; cooldowns and the wave stay untouched.
+	for action in ["dash", "consume", "boss_action", "consume_cycle", "detonate", "fire", "fire_off", "shove"]:
+		Input.action_release(action)
+	_show("play"); Sfx.play("ui")
+
+func _input(e: InputEvent) -> void:
+	# Tab normally moves native focus, so the modal closes before GUI consumes it.
+	if state == "abilities" and (e.is_action_pressed("ability_menu") or e.is_action_pressed("menu_back") or e.is_action_pressed("pause")):
+		_close_abilities(); get_viewport().set_input_as_handled()
+
 func _unhandled_input(e: InputEvent) -> void:
+	if state=="settings":return
+	if state=="demo_end" and (e.is_action_pressed("menu_back") or e.is_action_pressed("pause")):
+		_return_to_title();get_viewport().set_input_as_handled();return
+	if state == "play" and e.is_action_pressed("ability_menu"):
+		_open_abilities(); get_viewport().set_input_as_handled(); return
 	if (e.is_action_pressed("menu_back") or e.is_action_pressed("pause")) and state=="game_select":
 		_show("title");get_viewport().set_input_as_handled();return
 	if e.is_action_pressed("menu_back") and state in ["design","difficulty"]:

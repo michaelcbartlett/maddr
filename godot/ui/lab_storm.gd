@@ -15,8 +15,8 @@ var rng:=RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
-	rain=AudioStreamPlayer.new();rain.volume_db=-23.0;add_child(rain)
-	thunder=AudioStreamPlayer.new();thunder.volume_db=-17.0;add_child(thunder)
+	rain=AudioStreamPlayer.new();rain.bus="Ambience";rain.volume_db=-23.0;add_child(rain)
+	thunder=AudioStreamPlayer.new();thunder.bus="Ambience";thunder.volume_db=-17.0;add_child(thunder)
 	rain.stream=Sfx.recording(RAIN_PATH)
 	if rain.stream!=null:rain.stream.loop=true
 	thunder.stream=Sfx.recording(THUNDER_PATH)

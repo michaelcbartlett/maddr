@@ -65,6 +65,7 @@ const BossAbilities = preload("res://game/boss_abilities.gd")
 var boss_move: Dictionary = {}
 var dash = PhaseDash.new()   # B / Shift phase dash and sprint
 var shove = Shove.new()      # LT / right mouse palm shove while the off hand is empty
+var weapon_fire = preload("res://game/weapon_fire.gd").new()
 var action_cooldown := 0.0
 
 const SceneryDamage = preload("res://game/scenery_damage.gd")
@@ -242,10 +243,11 @@ func start_wave() -> void:
 	_arena_swat_spawned=false
 	roster_spawned.clear()
 	if teleport_arrival!=null:teleport_arrival.reset(self)
+	Run.begin_wave_luck()
 	Run.recompute()
 	# Uncollected blueprints survive wave changes, but never carry into a different run.
 	var carried := pickups.filter(func(p): return p.has("blueprint") and _pickup_run_serial == Run.run_serial)
-	if character_studio: carried.clear()
+	if character_studio and not arena_run: carried.clear()
 	if character_studio and not Run.is_test_process():
 		for kind in _studio_wait: EnemyArt.sheet(kind)   # load their art before the first one appears
 		if arena_female_cop_ready:EnemyArt.sheet("cop_female")
@@ -271,13 +273,14 @@ func start_wave() -> void:
 	fire_trails.clear()
 	witch_effects.clear();P.poison_t=0.0;P.poison_dps=0.0;P.poison_tick=0.0
 	blaster_fx.clear(); gun_cd = []; gun_flashes = []; _main_trigger_held = false; grapple.reset()
+	weapon_fire.reset()
 	laser_charge.clear()
 	rhythm_clock.clear();_charge_held.clear();_capacitor_mode=""
 	_primary_blade_previous = {}; _primary_hit_cooldowns.clear()
 	_primary_swing_sound_cd = 0.0
 	_secondary_blade_previous = {}; _secondary_swing_hits.clear()
 	for i in (S.guns as Array).size(): gun_cd.append(0.3 + i * 0.13); beam_tick.append(0.0); gun_flashes.append(0.0)
-	boss = null; wave_dur = Run.wave_len(Run.wave); wave_t = wave_dur; spawn_t = 0.8; crate_t = randf_range(8, 14); moon_t = 3.0; mine_t = 0.0
+	boss = null; wave_dur = Run.wave_len(Run.wave, not arena_run); wave_t = wave_dur; spawn_t = 0.8; crate_t = randf_range(8, 14); moon_t = 3.0; mine_t = 0.0
 	if arena_run and boss_spec()!=null:
 		wave_dur*=float(boss_spec().get("time_multiplier",1.0));wave_t=wave_dur
 	civ_t = randf_range(3, 6); heal_budget = 0.0
@@ -313,12 +316,15 @@ func _setup_level() -> void:
 	cam.limit_top = 0
 	opening_mission = OpeningMission.new() if campaign_entry and studio_waves and studio_outdoors and Run.wave == 1 else null
 	var bank_chapter: bool=character_studio and studio_outdoors and arena_run and arena_level.BankHall.active(Run.wave)
+	var finale_chapter: bool=character_studio and studio_outdoors and arena_run and Run.is_finale_wave(Run.wave)
 	if bank_chapter:level="bank_hall";arena_level.build_bank_hall()
+	elif finale_chapter:level="finale";arena_level.build_finale(Run.finale_theme(),Run.finale_name(),Run.wave)
 	elif character_studio and studio_outdoors: arena_level.build_rainy_street(opening_mission != null,Run.wave)
 	elif character_studio: arena_level.build_blank()
 	else: arena_level.build(level,Run.wave)
 	bg.visible = false
-	ambient.color = arena_level.STUDIO_TIMES[studio_time] if character_studio and not bank_chapter else arena_level.theme.ambient
+	ambient.color = arena_level.STUDIO_TIMES[studio_time] if character_studio and not bank_chapter and not finale_chapter else arena_level.theme.ambient
+	if finale_chapter and not arena_level.finale_outdoor():ambient.color=ambient.color.lerp(Color(0.88,0.87,0.83),0.55)   # even indoor light, as in the bank
 	ambient_fx.visible = not character_studio or studio_outdoors
 	if ambient_fx.visible: ambient_fx.reset(self, arena_level)
 	decals.clear(); gore.reset()
@@ -333,11 +339,13 @@ func _setup_level() -> void:
 func use_ability_slot(slot: String) -> bool:
 	var id := Run.ability_slot(slot)
 	if id == "": return false
+	if id=="reload":return weapon_fire.reload(self)
 	if Run.ABILITY_COOLDOWNS.has(id): return consumables.use_ability(self, id)
 	return BossAbilities.start_action(self, id)
 
 func ability_cooldown(id: String) -> float:
-	return consumables.cooldown(id) if Run.ABILITY_COOLDOWNS.has(id) else action_cooldown
+	if id=="reload":return weapon_fire.reload_left
+	return consumables.cooldown(id)
 
 func make_enemy(type: String, x: float, y: float) -> Enemy:
 	if sandbox() and not _studio_allow: return null
@@ -462,21 +470,23 @@ func studio_target(kind: String, health := 0.0, distance := 150.0) -> void:
 	if e != null and health > 0.0: e.hp = health; e.max_hp = health
 	if e != null: poof(at.x,at.y,Color("#b8c8e0"),8,70,3.0)
 
-## Studio previews: 1 hurt, 2 cackle, 3 burn, 4 tazed (D-pad left, right, down on a pad); 5 / Back: time of day.
+## Studio previews: 1 hurt, 2 cackle, 3 burn, 4 tazed (D-pad left, right, down on a pad); 5: time of day.
 func _unhandled_input(e: InputEvent) -> void:
 	if not character_studio or state != "play" or not e.is_pressed() or e.is_echo(): return
+	# Practice shortcuts must not share keys with a player's remapped gameplay inputs.
+	if arena_run or campaign_entry:return
 	var key: int = e.physical_keycode if e is InputEventKey else 0
 	var button: int = e.button_index if e is InputEventJoypadButton else -1
 	if key == KEY_8: studio_mode(not studio_waves); return
 	if key == KEY_9 and studio_waves: wave_t = 0.0; return
-	if studio_waves and key != KEY_5 and button != JOY_BUTTON_BACK: return
+	if studio_waves and key != KEY_5: return
 	if key == KEY_1 or button == JOY_BUTTON_DPAD_LEFT: P.flinch_t = FLINCH; P.inv = Run.hit_protection_duration(3.0)
 	elif key == KEY_2 or button == JOY_BUTTON_DPAD_RIGHT: P.cackle_t = 1.6
 	elif key == KEY_3 or button == JOY_BUTTON_DPAD_DOWN: ignite_player()
 	elif key == KEY_4: P.zap_t = 0.8
 	elif key == KEY_6: studio_target("cop")
 	elif key == KEY_7: studio_target("det")
-	elif key == KEY_5 or button == JOY_BUTTON_BACK:
+	elif key == KEY_5:
 		studio_time = (studio_time+1)%arena_level.STUDIO_TIMES.size(); ambient.color = arena_level.STUDIO_TIMES[studio_time]
 
 ## Waves start over from wave 1; free practice empties the street.
@@ -581,6 +591,7 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 		elif Run.CNT.get("weak_capacitor",0)>0:amt*=1.0+clampf(1.0-e.hp/maxf(1.0,e.max_hp),0.0,1.0)
 	if proc and (o.get("crit",false) or randf() < S.crit): amt *= 2.0; crit = true
 	e.hp -= amt; e.flash = 0.07
+	_note_ironclad_research(e)
 	gore.wound(e, amt, o, crit)
 	if not o.get("silent", false): add_num(e.x, EnemyView.head_y(e) - 10, roundi(amt), Color("#ffe14a") if crit else o.get("col", Color.WHITE), crit)
 	if S.lifesuck > 0 and heal_budget > 0:
@@ -798,22 +809,24 @@ func kill(e: Enemy, hit_options := {}) -> void:
 		for o in enemies:
 			if not o.dead and not o.ally and o != e and (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) < 70 * 70: o.sick_t = maxf(o.sick_t, 4)
 		poof(e.x, e.y, Color("#b0e040"), 10, 80, 5)
-	if e.civ:
+	var reward_allowed: bool = e.boss or not opening_boss_overtime()
+	if e.civ and reward_allowed:
 		var cash := (5.0 + Run.wave * 1.0) * e.rich
 		for i in 3: pickups.append({"x": e.x, "y": e.y, "v": cash / 3.0, "vx": randf_range(-90, 90), "vy": randf_range(-90, 90), "cash": 1})
 		add_num(e.x, e.y - 24, "$$$", Color("#5aff7a"), true)
 
-	elif e.boss or randf() < Run.drop_chance():   # Brotato-style loot roll (Run.drop_chance); bosses always drop
+	elif reward_allowed and (e.boss or randf() < Run.drop_chance()):   # bosses always drop
 		var v: float = 40.0 + Run.wave * 5.0 if e.boss else e.scrap * Run.kill_scrap_mult() * Run.drop_value_mult()
 		var n := 24 if e.boss else clampi(int(e.scrap), 1, 4)
 		for i in n: pickups.append({"x": e.x + randf_range(-8, 8), "y": e.y + randf_range(-8, 8), "v": v / n, "vx": randf_range(-60, 60), "vy": randf_range(-60, 60), "mag": false})
-	if not e.civ and not e.ally and not character_studio:
+	if reward_allowed and not e.civ and not e.ally and (not character_studio or arena_run):
 		for i in Run.intel_drops(e.boss, randf()): drop_intel(Vector2(e.x, e.y))
 	if e.boss:
-		var optional_iron: bool=arena_run and e.hero=="ironclad" and boss_spec()!=null and bool(boss_spec().get("optional",false))
+		var iron_encounter: bool=arena_run and e.hero=="ironclad" and boss_spec()!=null
+		var optional_iron: bool=iron_encounter and bool(boss_spec().get("optional",false))
 		var earned: bool=not optional_iron or wave_t>0.0
 		var achievement_unlocks: Array=[]
-		if optional_iron and earned:
+		if iron_encounter and earned:
 			Run.save_slots.note_achievement("ironclad_overdrive_defeated" if e.boss_stage==2 else "ironclad_defeated")
 			for id in ["boots","iron_slam"]:
 				if Run.unlocks.collect_blueprint(id):achievement_unlocks.append("item:"+id)
@@ -824,22 +837,21 @@ func kill(e: Enemy, hit_options := {}) -> void:
 			for b in ebul:
 				if b.get("seeker", false): Viper.destroy(self,b)
 		boss = null; shake = 14; explode(e.x, e.y, 0, 120, Color("#ffd23c")); banner_txt = e.hero_name + " DEFEATED!"; banner_t = 1.8
-		if optional_iron and earned:banner_txt="ACHIEVEMENT · "+e.hero_name+" DEFEATED!"
+		if iron_encounter and earned:banner_txt="ACHIEVEMENT · "+e.hero_name+" DEFEATED!"
 		Controls.rumble(0.8, 1.0, 500)
 		var got: Array = Run.note_boss_defeated(Run.wave) if earned else []
 		got.append_array(achievement_unlocks)
 		if not got.is_empty(): banner_txt += "  ·  🔓 UNLOCKED: " + ", ".join(got.map(Run.part_name))
 	snd("bosskill" if e.boss else "kill")
 
-## Villain Intel dossier (game/intel.gd): banks one persistent point when picked up; magnetised like scrap and
-## vacuumed up at wave end, never seized as evidence.
+## Intel is carried at risk until the round clears, then banked for this game slot.
 func drop_intel(pos: Vector2) -> void:
 	pickups.append({"x":pos.x + randf_range(-6, 6), "y":pos.y + randf_range(-6, 6), "v":0.0, "vx":randf_range(-70, 70), "vy":randf_range(-70, 70), "age":0.0, "mag":false, "intel":1})
 
 func _collect_intel(p: Dictionary) -> void:
 	if p.get("collected", false): return
 	p.collected = true
-	Run.intel.collect(int(p.intel))
+	Run.intel.collect_pending(int(p.intel))
 	add_num(p.x, p.y - 22, "+%d INTEL" % int(p.intel), Color("#ff6ad5"), false); snd("crate")
 
 func drop_blueprint(id: String, pos: Vector2) -> void:
@@ -898,7 +910,7 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 			var muzzle = _shot_muzzle(source,i); ox = muzzle.x; oy = muzzle.y
 		var a := ang + ((-spr / 2.0 + spr * i / (n - 1)) if n > 1 else 0.0) + (randf_range(-0.03, 0.03) if type != "laser" else 0.0)
 		var cx := cos(a); var sy := sin(a)
-		var color = Color("#ff4a4a") if type=="laser" else (Color("#ffd76a") if type=="bullet" else Color("#dfe6ec"))
+		var color = Color("#ff4a4a") if type=="laser" else (Color("#ffd76a") if type=="bullet" else (Color("#b98cff") if type=="pulse" else (Color("#7df9ff") if type=="recall_disc" else Color("#dfe6ec"))))
 		if charge>0.0: color = color.lerp(Color("#fff0b0"), charge * 0.8)
 		if wide:color=Color("#63dcff")
 		if timed_crit:color=Color("#aaff63")
@@ -948,12 +960,14 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 				part(x2 - cx * k, y2 - sy * k, randf_range(-30, 30), randf_range(-30, 30), 0.2, Color("#ff8a8a"), 2)
 		else:
 			var ptype := "bolt" if type == "laser" else type   # laser bolt: fastest projectile, red, no ricochet
-			var sp := 620.0 if type == "bullet" else (900.0 if ptype == "bolt" else 380.0)
+			var sp := 620.0 if type == "bullet" else (900.0 if ptype == "bolt" or type=="pulse" else (520.0 if type=="recall_disc" else 380.0))
 			var r := Run.shot_radius(type)*width_mult
 			var pr := {"type": ptype, "x": ox, "y": oy, "vx": cx * sp, "vy": sy * sp, "r": r, "dmg": dmg, "mul": mul, "pierce": int(S.pierce),
 				"life": D.range / sp * (1.6 if type == "razor" else 1.0), "hit": {}, "spin": 0.0, "bounces": 2 if type == "razor" else 0,
 				"trail":PackedVector2Array([Vector2(ox,oy)]),"color":color,"source":source,"shot":i}
 			pr["crit"]=timed_crit
+			if type=="recall_disc":
+				pr.life=10.0;pr.flight_left=D.range/sp;pr.returning=false;pr.pierce=1000000
 			# point-blank sweep: shoulder -> muzzle
 			var back := Vector2(ox - bx, oy - by).length()
 			var near := enemies.filter(func(e):
@@ -972,6 +986,8 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 			if pr.life > 0: projs.append(pr)
 	if sus != null:
 		if sus.tick: snd("hum")
+	elif type == "pulse": snd("capshot")
+	elif type == "recall_disc": snd("throw")
 	elif type == "laser": snd("las")
 	elif type == "bullet":
 		var frame: int = int(Run.build.off.get("frame",Run.build.frame)) if source == OFF_HAND and Run.build.off != null else int(Run.build.frame)
@@ -1044,6 +1060,7 @@ func laser_charge_display(off := false) -> float:
 	return charge
 
 func _fire_weapons(dt: float, firing: bool, firing_off: bool, blocked := false) -> void:
+	weapon_fire.begin_frame(self,dt)
 	var events: Array = []
 	var guns: Array = Run.S.guns
 	var mode:=Run.capacitor_id()
@@ -1065,6 +1082,14 @@ func _fire_weapons(dt: float, firing: bool, firing_off: bool, blocked := false) 
 	for i in guns.size():
 		if i == 0 and Run.has_primary_melee(): continue
 		gun_cd[i] -= dt; gun_flashes[i] = maxf(0.0,gun_flashes[i]-dt)
+		if guns[i]=="recall_disc":
+			if firing and weapon_fire.main_pressed and not blocked:
+				if weapon_fire.active_discs(self,i).is_empty():
+					if gun_cd[i]<=0.0 and (i!=0 or weapon_fire.primary_ready(Run)):gun_cd[i]=Run.D.cd;events.append({"source":i,"type":"recall_disc","mul":1.0 if i==0 else 0.7,"sustain":null})
+				else:weapon_fire.recall(self,i)
+			continue
+		if i==0 and not weapon_fire.primary_ready(Run):continue
+		if guns[i]=="pulse" and not weapon_fire.main_pressed:continue
 		if guns[i]=="hook": continue   # the grapple is driven by game/grapple.gd below
 		if charging and guns[i]=="laser":
 			if firing and not blocked:laser_charge[i]=minf(CAPACITOR_TIME,float(laser_charge.get(i,0.0))+dt)
@@ -1093,14 +1118,19 @@ func _fire_weapons(dt: float, firing: bool, firing_off: bool, blocked := false) 
 			Controls.rumble(0.0,0.18,40)
 	if Run.build.off!=null and Run.build.off.get("kind","gun")=="gun":
 		P.off_cd -= dt
-		if charging and Run.ammo_id(Run.build.off.ammo)=="laser":
+		if Run.ammo_id(Run.build.off.ammo)=="recall_disc":
+			if firing_off and weapon_fire.off_pressed and not blocked:
+				if weapon_fire.active_discs(self,OFF_HAND).is_empty():
+					if P.off_cd<=0.0:P.off_cd=Run.D.cd*1.15;events.append({"source":OFF_HAND,"type":"recall_disc","mul":0.7,"sustain":null})
+				else:weapon_fire.recall(self,OFF_HAND)
+		elif charging and Run.ammo_id(Run.build.off.ammo)=="laser":
 			if firing_off and not blocked:laser_charge[OFF_HAND]=minf(CAPACITOR_TIME,float(laser_charge.get(OFF_HAND,0.0))+dt)
 			elif not blocked and _charge_held.get(OFF_HAND,false) and P.off_cd<=0.0:
 				P.off_cd=Run.D.cd*1.15;P.recoil2=1.0;P.flash_t2=0.06
 				events.append({"source":OFF_HAND,"type":"laser","mul":0.7,"sustain":null})
 			elif not firing_off:laser_charge[OFF_HAND]=0.0
 			_charge_held[OFF_HAND]=firing_off and not blocked
-		elif firing_off and P.off_cd<=0.0:
+		elif firing_off and P.off_cd<=0.0 and (Run.ammo_id(Run.build.off.ammo)!="pulse" or weapon_fire.off_pressed):
 			P.off_cd = Run.D.cd*1.15; P.recoil2 = 1.0; P.flash_t2 = 0.06
 			events.append({"source":OFF_HAND,"type":Run.ammo_id(Run.build.off.ammo),"mul":0.7,"sustain":null})
 			Controls.rumble(0.12,0.0,40)
@@ -1112,6 +1142,7 @@ func _fire_weapons(dt: float, firing: bool, firing_off: bool, blocked := false) 
 		elif hook_event=="bite": Controls.rumble(0.25,0.35,90)
 	elif grapple.is_out(): grapple.reset()
 	for event in events:
+		if event.source==0 and (event.sustain==null or event.sustain.tick):weapon_fire.spent_primary(Run)
 		var fresh: bool=not _charge_held.get("rear_trigger",false) if event.source==OFF_HAND else not _main_trigger_held
 		var timed_crit: bool=rhythm and event.type=="laser" and fresh and rhythm_ready(event.source)
 		var origin = _shot_muzzle(event.source)
@@ -1156,9 +1187,10 @@ func _update_melee(dt: float) -> void:
 			_melee_strike(spec,origin)
 		P.melee_t = remaining
 	elif P.melee_cd<=0.0:
-		var target = _melee_target(origin,float(spec.reach)+14.0)
+		var bare_fist := not spec.has("kind")
+		var target = _melee_target(origin,float(spec.reach)+14.0,bare_fist)
 		if target!=null:
-			P.melee_aim = (Vector2(target.x,target.y)-origin).angle()
+			P.melee_aim = (_melee_target_point(target,origin,bare_fist)-origin).angle()
 			P.melee_swing = float(spec.swing); P.melee_arc = float(spec.arc) if spec.has("kind") else 0.0
 			P.melee_t = P.melee_swing; P.melee_cd = float(spec.cd); P.melee_hit = false
 			_secondary_swing_hits.clear()
@@ -1225,12 +1257,22 @@ func _sweep_melee_damage(spec: Dictionary, samples: Array, struck: Dictionary, p
 		blaster_fx.impact(point,(origin-point).normalized(),color)
 	if not victims.is_empty(): snd("thud"); Controls.rumble(0.2,0.1,50)
 
-func _melee_target(origin: Vector2, max_d: float) -> Enemy:
+## The raised fist reaches the visible body, rather than aiming below it at the enemy's feet.
+func _melee_target_point(enemy: Enemy, origin: Vector2, body: bool) -> Vector2:
+	if not body: return Vector2(enemy.x,enemy.y)
+	var shape := EnemyView.hurt_shape(enemy)
+	return Geometry2D.get_closest_point_to_segment(origin,shape.high,shape.low)
+
+func _melee_target(origin: Vector2, max_d: float, body := false) -> Enemy:
 	var best: Enemy = null; var best_d := max_d*max_d
 	for e in enemies:
 		if e.dead or e.ally or e.civ: continue
-		var d := origin.distance_squared_to(Vector2(e.x,e.y))
-		if d<best_d: best_d = d; best = e
+		var point := _melee_target_point(e,origin,body)
+		var d := origin.distance_squared_to(point)
+		if d>=best_d: continue
+		var delta := point-origin; var distance := sqrt(d)
+		if ray_len(origin.x,origin.y,delta.normalized().x,delta.normalized().y,distance)<distance-0.01: continue
+		best_d = d; best = e
 	return best
 
 func _melee_strike(spec: Dictionary, origin: Vector2) -> void:
@@ -1239,9 +1281,12 @@ func _melee_strike(spec: Dictionary, origin: Vector2) -> void:
 	var victims: Array = []
 	for enemy in live_foes():
 		if enemy.civ: continue
-		var delta = Vector2(enemy.x,enemy.y)-origin; var distance: float = delta.length()
-		if distance>reach+enemy.r: continue
-		var tolerance = float(spec.arc)*0.5 + asin(minf(1.0,enemy.r/maxf(distance,1.0)))
+		var body := not spec.has("kind")
+		var point := _melee_target_point(enemy,origin,body)
+		var radius: float = EnemyView.hurt_shape(enemy).r if body else enemy.r
+		var delta := point-origin; var distance: float = delta.length()
+		if distance>reach+radius: continue
+		var tolerance = float(spec.arc)*0.5 + asin(minf(1.0,radius/maxf(distance,1.0)))
 		if absf(wrapf(delta.angle()-P.melee_aim,-PI,PI))>tolerance: continue
 		if ray_len(origin.x,origin.y,delta.normalized().x,delta.normalized().y,distance)<distance-0.01: continue
 		victims.append([distance,enemy])
@@ -1433,7 +1478,10 @@ func _process(dt: float) -> void:
 				if p.has("intel"): _collect_intel(p)
 				elif not p.has("blueprint"): gain_scrap(p.v)
 			for c in crates: gain_scrap(c.v)
-			pickups = pickups.filter(func(p): return p.has("blueprint")); crates.clear(); state = "done"; cleared.emit()
+			pickups = pickups.filter(func(p): return p.has("blueprint")); crates.clear()
+			if not Run.intel.bank_pending(int(Run.RULES.intel.get("wave_clear", 1))):
+				push_warning("Could not bank this round's Intel.")
+			state = "done"; cleared.emit()
 		return
 	if state != "play": return
 	_update_play(dt)
@@ -1586,7 +1634,7 @@ func _update_play(dt: float) -> void:
 				poof(m.x, m.y, Color("#4a6ad8"), 6, 60)
 		markers = markers.filter(func(m): return m.t > 0)
 	# ---- plutonium crates ----
-	if not sandbox() and not opening_mission:
+	if not sandbox() and not opening_mission and not opening_boss_overtime():
 		crate_t -= dt
 		if crate_t <= 0:
 			crate_t = randf_range(10, 16); var x := 0.0; var y := 0.0; var tr := 0
@@ -1647,6 +1695,14 @@ func _update_play(dt: float) -> void:
 			else: gain_scrap(p.v); p.v = 0.0; snd("cash" if p.has("cash") else "pick")
 	pickups = pickups.filter(func(p): return not p.get("collected", false) and (p.has("blueprint") or p.has("intel") or p.v>0))
 
+## The required boss may outlive the wave clock; overtime must not become an endless loot farm.
+func opening_boss_overtime() -> bool:
+	return arena_run and Run.wave == 5 and P.boss_spawned and wave_t <= 0.0
+
+func _note_ironclad_research(e: Enemy) -> void:
+	if arena_run and Run.wave == 5 and e.boss and e.hero == "ironclad":
+		Run.note_ironclad_progress(1.0 - maxf(0.0, e.hp) / maxf(1.0, e.max_hp))
+
 func _update_enemies(dt: float) -> void:
 	for e in enemies.duplicate():
 		if e.dead: continue
@@ -1655,6 +1711,7 @@ func _update_enemies(dt: float) -> void:
 		if not e.boss and not e.ally and Vector2(e.x-P.x,e.y-P.y).length_squared()>1800.0*1800.0:
 			e.dead = true; continue
 		e.tick(dt)
+		_note_ironclad_research(e)
 		if state != "play": return
 	# separation
 	var list := enemies
@@ -1678,6 +1735,7 @@ func _update_enemies(dt: float) -> void:
 const WALL_SHOT_R := 6.0     # wide shots still slip past cars and lamps
 func _update_projs(dt: float) -> void:
 	for projectile in projs:
+		if projectile.type=="recall_disc":weapon_fire.update_disc(self,projectile,dt);continue
 		if projectile.type == "rocket": BossAbilities.update_rocket(self,projectile,dt); continue
 		projectile.life -= dt; projectile.spin += dt*25.0
 		if projectile.life<=0.0: continue
@@ -1844,7 +1902,7 @@ func _add_lights() -> void:
 	# theme lamps (only the ones near the camera)
 	for lamp in arena_level.lamps:
 		if lamp.distance_squared_to(Vector2(P.x,P.y)) < 900.0 * 900.0:
-			if level=="bank_hall":continue   # even overhead lighting comes from the brighter ambient, not pooled lamps
+			if level=="bank_hall" or (level=="finale" and not arena_level.finale_outdoor()):continue   # even overhead lighting comes from the brighter ambient, not pooled lamps
 			if character_studio:
 				if studio_outdoors:
 					lights.add_downlight(lamp+arena_level.STUDIO_LAMP_BULB,arena_level.theme.lamp,2.4,300,24)
@@ -1910,7 +1968,7 @@ func _add_lights() -> void:
 	# worn glows: isotope pack, reactor
 	var core := Run.worn_core()
 	if core == "isotope": lights.add(villain.anchor("backpack"), Color("#7dff3a"), 0.8 + sin(time * 3) * 0.2, 46, 20)
-	if Run.CNT.has("reactor"): lights.add(villain.anchor("chest"), Color("#7dff3a"), 0.9 + sin(time * 5) * 0.25, 40, 20)
+	if Run.CNT.has("reactor") or Run.CNT.has("reactor_mk2"): lights.add(villain.anchor("chest"), Color("#7dff3a"), 0.9 + sin(time * 5) * 0.25, 40, 20)
 # =============== DRAW ===============
 func _draw_mission_ground(g: Node2D) -> void:
 	if opening_mission:
@@ -2134,6 +2192,15 @@ func _draw_fx_top(g: Node2D) -> void:
 			g.draw_rect(Rect2(o.x - 6, o.y - 6, 12, 12), Color("#b4ff3c")); g.draw_rect(Rect2(o.x - 3, o.y - 3, 6, 6), Color("#f0ffd0"))
 	for p in projs:
 		if p.type == "rocket": Viper.draw_missile(g,p,true)
+		elif p.type=="recall_disc":
+			var center:=Vector2(p.x,p.y)
+			if p.trail.size()>1:g.draw_polyline(p.trail,Color("#7df9ff",0.5),maxf(1.5,p.r))
+			g.draw_arc(center,maxf(6.0,p.r*1.8),p.spin,p.spin+TAU,20,p.color,2.0,true)
+			g.draw_line(center+Vector2.from_angle(p.spin)*7,center-Vector2.from_angle(p.spin)*7,Color.WHITE,2.0)
+		elif p.type=="pulse":
+			var head:=Vector2(p.x,p.y);var direction:=Vector2(p.vx,p.vy).normalized()
+			EnergyStroke.capsule(g,head-direction*24.0,head,p.r*1.5,Color("#b98cff",0.65))
+			g.draw_circle(head,p.r,Color("#f1e5ff"))
 		elif p.type == "bullet":
 			if p.trail.size()>1: g.draw_polyline(p.trail,Color(1,0.84,0.42,0.7),maxf(1.0,p.r*0.7))
 			g.draw_rect(Rect2(p.x - p.r * 0.8, p.y - p.r * 0.8, p.r * 1.6, p.r * 1.6), Color("#ffe9a0"))

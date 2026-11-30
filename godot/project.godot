@@ -22,10 +22,15 @@ clay_ready=false
 [game]
 
 melee_enabled=false
+demo_enabled=true
+demo_last_wave=15
+steam_app_id=""
+steam_store_url=""
 
 [autoload]
 
 Run="*res://game/run.gd"
+Settings="*res://game/settings.gd"
 Controls="*res://game/controls.gd"
 Sfx="*res://fx/sfx.gd"
 

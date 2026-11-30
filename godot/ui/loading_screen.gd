@@ -18,7 +18,6 @@ class Activity extends Control:
 		for i in 3:
 			var phase:=clock*3.5-i*0.8
 			draw_circle(center+Vector2((i-1)*16,82),3.0+maxf(0.0,sin(phase))*1.5,Color(UiKit.NEON,0.3+0.7*maxf(0.0,sin(phase))))
-var message: Label
 var elapsed:=0.0
 var activity: Activity
 func _ready() -> void:
@@ -30,7 +29,6 @@ func _ready() -> void:
 	var column:=VBoxContainer.new();column.custom_minimum_size=Vector2(480,0);column.add_theme_constant_override("separation",20);center.add_child(column)
 	activity=Activity.new();activity.custom_minimum_size=Vector2(480,190);column.add_child(activity)
 	column.add_child(UiKit.title("LOADING",40))
-	message=UiKit.label("Preparing your arrival…",16,UiKit.TEXT,HORIZONTAL_ALIGNMENT_CENTER);column.add_child(message)
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():return
 	elapsed+=dt;activity.clock=elapsed;activity.queue_redraw()

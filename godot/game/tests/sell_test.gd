@@ -1,5 +1,5 @@
 extends SceneTree
-## Shop selling: 45% refund of the wave-scaled price, one copy at a time, arm-slot consistency,
+## Shop selling: 25% refund of the completed-wave price, one copy at a time, arm-slot consistency,
 ## the Bionic Arm can't be sold while something is mounted on it, and the two-press controller flow.
 const MAIN = "res://game/main.tscn"
 var failures := 0
@@ -20,8 +20,8 @@ func _run() -> void:
 	# ---- price and refund ----
 	run.new_run(); run.wave = 5; run.scrap = 0
 	run.build.items = ["coat", "coat", "fins"]; run.recompute()
-	var exp: int = roundi(run.ITEM.coat.c * (1.0 + run.RULES.shop.price_growth * 4) * 0.45)
-	_check(run.sell_price("coat") == exp, "sell price is 45%% of the wave-scaled price (%d)" % exp)
+	var exp: int = floori(run.wave_price(run.ITEM.coat.c) * 0.25)
+	_check(run.sell_price("coat") == exp, "sell price is 25%% of the completed-wave price (%d)" % exp)
 	var hp_before: int = run.D.maxHp
 	_check(run.sell("coat") == exp and run.scrap == exp, "selling refunds scrap")
 	_check(run.CNT.get("coat", 0) == 1 and run.D.maxHp == hp_before - 15, "selling removes exactly one copy and recomputes stats")
@@ -62,7 +62,7 @@ func _run() -> void:
 			if c is Button and c.text.begins_with("SELL "): confirm = c
 		_check(confirm != null, "confirm button is shown")
 		if confirm: confirm.pressed.emit()
-		_check(not run.CNT.has("boots") and run.scrap == run.sell_price("coat") * 0 + roundi(run.ITEM.boots.c * (1.0 + run.RULES.shop.price_growth * 2) * 0.45), "second press sells")
+		_check(not run.CNT.has("boots") and run.scrap == maxi(1, floori(run.wave_price(run.ITEM.boots.c) * 0.25)), "second press sells")
 		await process_frame; await process_frame
 		var f = root.get_viewport().gui_get_focus_owner()
 		_check(f != null and f.get_parent() == scene.shop_s.owned_box, "focus stays on the owned list after selling")

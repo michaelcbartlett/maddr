@@ -169,6 +169,62 @@ func build_bank_hall() -> void:
 	water_texture=null
 	BankHall.furnish(self);navigation.configure(walls,size);queue_redraw()
 
+## Arena-run finale (waves 16–20): one of the old wave themes rebuilt at the street's 3200x2200 footprint,
+## twice the old arena, so the last chapter keeps the street's escape room and enemy density. Floor pixels
+## are doubled to match the studio's 2x character scale; props keep the old layout at double size.
+const FINALE_SCALE := 2
+func build_finale(id: String, title := "", wave := 16) -> void:
+	if _floor_sprite == null: _ready()
+	theme_id = id if THEMES.has(id) and id != "train" else "museum"; theme = THEMES[theme_id].duplicate()
+	if title != "": theme.name = title
+	size = Vector2(AW, AH) * FINALE_SCALE; spawn = Levels.SPAWN * FINALE_SCALE; water_texture = null
+	walls.clear(); props.clear(); lamps.clear()
+	for node in prop_nodes: node.queue_free()
+	prop_nodes.clear()
+	var key := "finale_" + theme_id
+	if not _floors.has(key):
+		decor.clear()
+		var image := _make_floor(theme_id)
+		image.resize(int(size.x), int(size.y), Image.INTERPOLATE_NEAREST)
+		var textures: Array = []
+		for x in range(0, image.get_width(), FLOOR_TILE_WIDTH):
+			textures.append(ImageTexture.create_from_image(image.get_region(Rect2i(x,0,mini(FLOOR_TILE_WIDTH,image.get_width()-x),image.get_height()))))
+		var scaled: Array = []
+		for d in decor:
+			var copy: Dictionary = d.duplicate(); copy.pos = d.pos * FINALE_SCALE; scaled.append(copy)
+		_floors[key] = {"tiles":textures, "decor":scaled}
+	var tiles: Array = _floors[key].tiles
+	decor = _floors[key].decor.duplicate()
+	while _floor_tiles.size() < tiles.size():
+		var tile := Sprite2D.new(); tile.centered = false; tile.z_index = -10; add_child(tile); _floor_tiles.append(tile)
+	for i in _floor_tiles.size():
+		var tile: Sprite2D = _floor_tiles[i]; tile.visible = i < tiles.size(); tile.scale = Vector2.ONE
+		if not tile.visible: continue
+		tile.texture = tiles[i]; tile.position = Vector2(i * FLOOR_TILE_WIDTH, 0)
+		var material := ShaderMaterial.new(); material.shader = FLOOR_SHADER; tile.material = material
+	var prop_size: Vector2 = PROP_SIZE[theme.prop] * FINALE_SCALE
+	var rng := RandomNumberGenerator.new(); rng.seed = hash(theme_id) + wave * 37
+	for i in SOLID_SLOTS.size():
+		var c: Vector2 = SOLID_SLOTS[i] * FINALE_SCALE
+		var s := prop_size
+		if i >= 4 and theme.prop == "container": s = Vector2(prop_size.y, prop_size.x)   # the north/south pair is turned
+		var rect := Rect2(c - s / 2.0, s)
+		var p := {"rect": rect, "kind": theme.prop, "color": _prop_color(rng), "h": PROP_H[theme.prop] * FINALE_SCALE, "flip": rng.randf() < 0.5, "variant": i}
+		var durability: Dictionary = PROP_DAMAGE[p.kind]
+		p.merge({"hp":durability.hp, "max_hp":durability.hp, "material":durability.material, "flammable":durability.flammable,
+			"broken":false, "marks":[], "burn_t":0.0, "burn_dps":0.0, "fuse":-1.0, "char":0.0, "flash":0.0, "wreck_t":0.0})
+		walls.append({"rect":rect, "shot_rect":Rect2(rect.position-Vector2(0,p.h),rect.size+Vector2(0,p.h)), "open":false, "prop_index":props.size()})
+		props.append(p); _spawn_prop(p)
+	# Indoors the even overhead light comes from the ambient (no pools without a visible source); the dock keeps posts.
+	if finale_outdoor():
+		for slot in LAMP_SLOTS:
+			var post: Vector2 = slot * FINALE_SCALE
+			lamps.append(post); _spawn_streetlight(post, STUDIO_LAMP_SCALE)
+	navigation.configure(walls, size); _update_floor_material(); queue_redraw()
+
+## Finale themes that show lamp posts and get pooled street lighting.
+func finale_outdoor() -> bool: return theme.floor == "planks"
+
 func build_rainy_street(mission := false, wave := 1) -> void:
 	if _floor_sprite == null: _ready()
 	for tile in _floor_tiles:tile.scale=Vector2.ONE

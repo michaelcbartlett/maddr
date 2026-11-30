@@ -1220,6 +1220,9 @@ func render_weapon(bend = WBEND0, spec = null, off = false, include_arm: bool = 
 	var n = func(id = null):
 		return (getv(getv(X, "cnt"), id) if truth(getv(getv(X, "cnt"), id)) else 0)
 	var ammo = getv(AMMO, getv(X, "ammo"))
+	if getv(ammo,"id") in ["pulse","recall_disc"]:
+		ammo=ammo.duplicate()
+		ammo.id="laser" if ammo.id=="pulse" else "razor"
 	var fr = getv(getv(FRAMES, getv(X, "frame")), "id")
 	var anims = []
 	var gold = (n.call("greed") > 0)

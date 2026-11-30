@@ -1,6 +1,7 @@
 extends RefCounted
 ## Villain Intel: a meta currency that outlives runs (like game/unlocks.gd). Cops sometimes drop an Intel dossier;
-## collected dossiers bank as points. Points can be assigned to shop modules to "rig the depot": every point on a
+## collected dossiers remain at risk until the round is survived. Banked points can fund discovered blueprints
+## or be assigned to shop modules to "rig the depot": every assigned point on a
 ## module raises its weight whenever offers are rolled. Points can be moved freely: removing one returns it to the
 ## unspent pool. Rules live in data/rules.json "intel"; progress is saved to user://intel.json.
 ##
@@ -15,13 +16,45 @@ var rules: Dictionary = {}
 var unspent := 0                  # unassigned points
 var alloc: Dictionary = {}     # item id -> points assigned (> 0 only)
 var earned_run := 0            # points collected during the current run (cleared by begin_run)
+var pending := 0               # carried this round; banked only by surviving the round, never saved
+var investments: Dictionary = {}   # permanent blueprint funding, paid from banked unspent Intel
 
 func _init(intel_rules: Dictionary = {}, test_mode := false) -> void:
 	rules = intel_rules
 	if test_mode: persist = false
 	else: load_save()
 
-func begin_run() -> void: earned_run = 0
+func begin_run() -> void: earned_run = 0; pending = 0
+
+func collect_pending(n := 1) -> void: pending += maxi(0,n)
+func discard_pending() -> void: pending = 0
+
+## One successful clear banks its carried dossiers and guaranteed clear reward in one save.
+## If saving fails, keep the pending Intel for a retry without granting spendable credit.
+func bank_pending(clear_bonus := 0) -> bool:
+	var amount := pending + maxi(0,clear_bonus)
+	if amount <= 0:return true
+	var before := unspent;var earned_before := earned_run;var carried := pending
+	unspent += amount;earned_run += amount;pending=0
+	if save():return true
+	unspent=before;earned_run=earned_before;pending=carried
+	return false
+
+func investment(id: String) -> int:return int(investments.get(id,0))
+func blueprint_funded(id: String,cost: int) -> bool:return cost<=0 or investment(id)>=cost
+
+## Debit and permanent progress share a single JSON transaction; funding never equips the item.
+func invest(id: String,amount: int,cost: int) -> bool:
+	if id=="" or amount<=0 or cost<=0:return false
+	var before := investment(id)
+	var paid := mini(amount,mini(unspent,maxi(0,cost-before)))
+	if paid<=0:return false
+	unspent-=paid;investments[id]=before+paid
+	if save():return true
+	unspent+=paid
+	if before>0:investments[id]=before
+	else:investments.erase(id)
+	return false
 
 func per_point() -> float: return float(rules.get("weight_per_point", 0.25))
 func max_per_item() -> int: return maxi(1, int(rules.get("max_points_per_item", 8)))
@@ -68,19 +101,19 @@ func clear_all() -> bool:
 	return true
 
 func reset() -> void:
-	unspent = 0; alloc = {}; earned_run = 0
+	unspent = 0; alloc = {}; earned_run = 0; pending=0;investments={}
 	save()
 
 func save() -> bool:
 	if not persist: return true
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null: push_warning("intel: can't write " + path); return false
-	f.store_string(JSON.stringify({"version": VERSION, "unspent": unspent, "alloc": alloc}, "  "))
+	f.store_string(JSON.stringify({"version": VERSION, "unspent": unspent, "alloc": alloc, "investments":investments}, "  "))
 	f.flush()
 	return f.get_error() == OK
 
 func load_save() -> void:
-	unspent = 0; alloc = {}; earned_run = 0
+	unspent = 0; alloc = {}; earned_run = 0; pending=0;investments={}
 	if not FileAccess.file_exists(path): return
 	var j := JSON.new()
 	if j.parse(FileAccess.get_file_as_string(path)) != OK or not (j.data is Dictionary):
@@ -95,3 +128,9 @@ func load_save() -> void:
 			var kept := mini(n, max_per_item())
 			unspent += n - kept
 			if k is String and kept > 0: alloc[k] = kept
+	var funded: Variant=v.get("investments",{})
+	if funded is Dictionary:
+		for id in funded:
+			var value: Variant=funded[id]
+			if id is String and typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) and float(value)>0.0:
+				investments[id]=int(value)

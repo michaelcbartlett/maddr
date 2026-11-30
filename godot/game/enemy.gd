@@ -151,7 +151,11 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 	var hp_m: float = 1.0 + sc.hp_lin * w + sc.hp_quad * w * w
 	hp = T.hp * hp_m
 	# Flat growth ("hp_wave") keeps fodder one-shot early on, like a Brotato Baby Alien: base + n per wave.
-	if T.has("hp_wave"): hp = float(T.hp) + float(T.hp_wave) * w
+	if T.has("hp_wave"):
+		hp = float(T.hp) + float(T.hp_wave) * w
+		# ...then accelerate past the early waves so damage upgrades and medic heals keep mattering.
+		var late := maxf(0.0, float(Run.wave) - float(sc.get("late_from", 1.0e9)))
+		hp *= 1.0 + float(sc.get("late_lin", 0.0)) * late + float(sc.get("late_quad", 0.0)) * late * late
 	if T.get("boss", 0): hp = T.hp * hp_m * (Run.wave / 5.0) * float((A.boss_spec() if A.boss_spec() != null else Run.BOSSES[20]).get("hp", 1.0))
 	if T.get("boss",0) and A.arena_run and A.boss_spec()!=null:hp=float(A.boss_spec().base_hp)
 	hp *= Run.tough_mult()
@@ -584,7 +588,7 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 			if preload("res://game/surge_fire.gd").tick(self,dt):return
 			blink_cd -= dt
 			if blink_cd <= 0.0:
-				var rage := hp < max_hp * 0.5; blink_cd = 2.1 if rage else 3.1
+				var rage := hp < max_hp * 0.5; blink_cd = 1.5 if rage else 2.3
 				var nx := 0.0; var ny := 0.0; var tr := 0
 				while true:
 					var a := randf() * TAU; var rr := randf_range(170, 260)
@@ -592,14 +596,11 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 					if not A.in_wall(nx, ny, 24) or tr >= 15: break
 				A.poof(x, y, Color("#fff36b"), 14, 160); A.arcs.append({"x1": x, "y1": y, "x2": nx, "y2": ny, "t": 0.25})
 				x = nx; y = ny; A.poof(x, y, Color("#fff36b"), 14, 160); A.snd("blink")
-				var a0 := atan2(P.y - y, P.x - x)
-				for i in range(-1, 2):
-					var a := a0 + i * 0.18
-					A.ebul.append({"x": x, "y": y - 10, "vx": cos(a) * 330, "vy": sin(a) * 330, "r": 5.0, "dmg": dmg * 0.6, "t": 3.0, "col": Color("#fff36b"), "zap": true})
+				preload("res://game/surge_fire.gd").volley(self, 5, 0.16, 380.0)
 				if rage:
-					for i in 12:
-						var a := i * 0.5236
-						A.ebul.append({"x": x, "y": y, "vx": cos(a) * 200, "vy": sin(a) * 200, "r": 5.0, "dmg": dmg * 0.5, "t": 3.0, "col": Color("#fff36b"), "zap": true})
+					for i in 16:
+						var a := i * TAU / 16.0
+						A.ebul.append({"x": x, "y": y, "vx": cos(a) * 230, "vy": sin(a) * 230, "r": 5.0, "dmg": dmg * 0.5, "t": 3.0, "col": Color("#fff36b"), "zap": true})
 			else:
 				var want := 1.0 if d > 230 else (-1.0 if d < 170 else 0.0)
 				_move((dx / d * want - dy / d * 0.8) * sp * dt, (dy / d * want + dx / d * 0.8) * sp * dt)

@@ -16,7 +16,11 @@ func _run() -> void:
 	var scene=scene_new()
 	var settings=scene.title_s.find_children("*","Button",true,false).filter(func(b):return b.text=="Settings")
 	check(scene.continue_button.disabled and root.gui_get_focus_owner()==scene.new_game_button,"fresh menu focuses New Game and disables Continue")
-	check(settings.size()==1 and settings[0].disabled,"Settings is a disabled placeholder")
+	check(settings.size()==1 and not settings[0].disabled,"Settings is available from the title")
+	settings[0].grab_focus();settings[0].pressed.emit();await process_frame
+	check(scene.state=="settings" and not paused,"title Settings opens without pausing the menu")
+	scene.settings_s.closed.emit();await process_frame
+	check(scene.state=="title" and settings[0].has_focus(),"closing Settings restores the title and its focused button")
 	scene.new_game_button.pressed.emit()
 	check(scene.state=="loading" and scene.loading_s.visible,"New Game paints loading before opening the picker")
 	for i in 4:await process_frame

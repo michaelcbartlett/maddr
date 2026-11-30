@@ -1,5 +1,90 @@
 [
   {
+    "id": "repulsor_rings", "t": 1, "c": 12, "ic": "◉",
+    "name": "Repulsor Rings",
+    "desc": "+60° push width",
+    "look": "Concentric repulsor rings around the pushing wrist",
+    "max_count": 5, "add": {"shoveArcAdd": 60}
+  },
+  {
+    "id": "reinforced_clone", "t": 1, "c": 20, "ic": "🛡",
+    "name": "Reinforced Clone",
+    "desc": "+10 max HP · +2 armor · unique",
+    "look": "A reinforced coat insert learned from the Ironclad encounter",
+    "max_count": 1, "add": {"maxHp": 10, "armor": 2}
+  },
+  {
+    "id": "focused_emitter", "t": 2, "c": 24, "ic": "✦",
+    "name": "Focused Emitter",
+    "desc": "+3 base damage · +15% fire rate · unique",
+    "look": "A focused barrel emitter built from Ironclad combat data",
+    "max_count": 1, "add": {"dmg": 3, "atkSpd": 0.15}
+  },
+  {
+    "id": "stabilized_clone", "t": 2, "c": 22, "ic": "♥",
+    "name": "Stabilized Clone",
+    "desc": "+0.5 HP regen/sec · +25% hit protection · unique",
+    "look": "A stabilizing collar refined from Ironclad combat data",
+    "max_count": 1, "add": {"regen": 0.5, "hitProtection": 0.25}
+  },
+  {
+    "id": "pocket_clover", "t": 1, "c": 12, "ic": "☘",
+    "name": "Pocket Clover",
+    "desc": "+10 Luck · better scrap drops, random unlock drops and shop rarity",
+    "look": "A four-leaf clover tucked into the coat pocket",
+    "add": {"luck": 10}
+  },
+  {
+    "id": "fortune_tonic", "t": 1, "c": 8, "ic": "⚗",
+    "name": "Fortune Tonic",
+    "desc": "Drink now: +30 Luck through the next wave and its following shop · does not stack",
+    "look": "A single-use green tonic bottle",
+    "luck_dose": 30
+  },
+  {
+    "id": "trauma_rig", "t": 3, "c": 54, "ic": "🛡",
+    "name": "Emergency Life Support",
+    "desc": "+20 max HP · +1 HP regen/sec · +3 armor · unique",
+    "look": "A compact emergency pump clipped inside the coat",
+    "min_wave": 6, "max_count": 1,
+    "add": {"maxHp": 20, "regen": 1.0, "armor": 3}
+  },
+  {
+    "id": "venom_refinery", "t": 3, "c": 54, "ic": "☠",
+    "name": "Venom Refinery",
+    "desc": "+75% poison damage · +1 poison damage/sec per stack · requires poison · unique",
+    "look": "A violet distillation coil feeding the toxin canister",
+    "min_wave": 8, "max_count": 1, "requires_effect": "poison",
+    "mul": {"poisonMul": 1.75}, "add": {"poison": 1.0}
+  },
+  {
+    "id": "isotope_cyclotron", "t": 3, "c": 54, "ic": "☢",
+    "name": "Isotope Cyclotron",
+    "desc": "+75% radiation damage · +15% blaster damage · requires radiation · unique",
+    "look": "A shielded isotope loop clipped around the reactor pack",
+    "min_wave": 8, "max_count": 1, "requires_effect": "radiation",
+    "mul": {"radMul": 1.75}, "add": {"dmgPct": 0.15}
+  },
+  {
+    "id": "hemorrhage_engine", "t": 3, "c": 46, "ic": "🩸",
+    "name": "Hemorrhage Engine",
+    "desc": "+1.2 bleed damage/sec per stack · +15% critical chance · requires bleed · unique",
+    "look": "A blood-red pressure chamber under the barrel",
+    "min_wave": 8, "max_count": 1, "requires_effect": "bleed",
+    "add": {"bleed": 1.2, "crit": 0.15}
+  },
+  {
+    "id": "reroll_voucher",
+    "t": 2,
+    "c": 24,
+    "ic": "☎",
+    "name": "Insider Hotline",
+    "desc": "1 free reroll every shop · gain one now · unique",
+    "look": "A stolen depot hotline clipped to the belt",
+    "shop_rerolls": 1,
+    "max_count": 1
+  },
+  {
     "id": "phase_extender",
     "t": 1,
     "c": 9,
@@ -87,7 +172,7 @@
       "dashCooldownPct": 0.15
     }
   },
-  {"id":"shock_buffer","t":1,"c":18,"ic":"🛡","name":"Shock Buffer","desc":"+25% invulnerability duration after taking damage","look":"A padded copper shock absorber clipped inside the lab coat","add":{"hitProtection":0.25}},
+  {"id":"shock_buffer","t":1,"c":12,"ic":"🛡","name":"Shock Buffer","desc":"+25% invulnerability duration after taking damage","look":"A padded copper shock absorber clipped inside the lab coat","add":{"hitProtection":0.25}},
   {"id":"overclocked_nerves","t":1,"c":18,"ic":"⚡","name":"Overclocked Nerves","desc":"+30% fire rate · -25% invulnerability duration after taking damage","look":"A tiny nerve stimulator clipped to the collar","add":{"atkSpd":0.3,"hitProtection":-0.25}},
   {"id":"capacitor","t":2,"c":32,"ic":"🔋","name":"Patience Capacitor","desc":"Release fire to charge · 1.5s for 2.5× next laser damage","look":"Copper capacitor with three amber charge windows on the gun","wv":{"s":"top","w":5}},
   {
@@ -185,7 +270,7 @@
     "c": 18,
     "ic": "🦾",
     "name": "Bionic Arm",
-    "desc": "Mounts an off-hand gun or utility module",
+    "desc": "Auto punches nearby foes when empty · mounts an off-hand gun or utility module",
     "look": "A metal arm with a glowing fist"
   },
   {
@@ -223,7 +308,7 @@
   {
     "id": "telescope",
     "t": 1,
-    "c": 14,
+    "c": 8,
     "ic": "🔎",
     "name": "Telescoping Monocle",
     "desc": "Aim guide. Buy a second for an upgraded crosshair.",
@@ -234,8 +319,8 @@
   },
   {
     "id": "monocle",
-    "t": 2,
-    "c": 26,
+    "t": 1,
+    "c": 14,
     "ic": "🧐",
     "name": "Monocle of Disdain",
     "desc": "+10% critical hit chance",
@@ -247,7 +332,7 @@
   {
     "id": "scope",
     "t": 1,
-    "c": 12,
+    "c": 10,
     "ic": "🔭",
     "name": "Targeting Scope",
     "desc": "+60 range",
@@ -384,7 +469,7 @@
   {
     "id": "napalm",
     "t": 1,
-    "c": 16,
+    "c": 12,
     "ic": "🧨",
     "name": "Napalm Gel",
     "desc": "+40% fire spread/sec",
@@ -396,7 +481,7 @@
   {
     "id": "spores",
     "t": 1,
-    "c": 16,
+    "c": 12,
     "ic": "🍄",
     "name": "Toxic Spores",
     "desc": "+40% poison spread/sec",
@@ -456,7 +541,7 @@
   {
     "id": "auto",
     "t": 2,
-    "c": 32,
+    "c": 24,
     "ic": "🔁",
     "name": "Hair Trigger",
     "desc": "+30% fire rate, −5% damage",
@@ -581,8 +666,8 @@
   },
   {
     "id": "goggles",
-    "t": 2,
-    "c": 28,
+    "t": 1,
+    "c": 16,
     "ic": "🥽",
     "name": "Blast Goggles",
     "desc": "+3 armor",
@@ -619,7 +704,7 @@
   {
     "id": "greed",
     "t": 2,
-    "c": 30,
+    "c": 24,
     "ic": "💰",
     "name": "Greed Gland",
     "desc": "+20% scrap from all sources",
@@ -643,7 +728,7 @@
   {
     "id": "sustain",
     "t": 2,
-    "c": 44,
+    "c": 28,
     "ic": "〰",
     "name": "Sustained Beam Emitter",
     "desc": "Continuous laser · +15% DPS per stack",
@@ -671,7 +756,7 @@
   {
     "id": "offhand",
     "t": 2,
-    "c": 52,
+    "c": 42,
     "ic": "🤲",
     "name": "Bionic Weapon Mount",
     "desc": "Rear gun · 70% damage",
@@ -713,7 +798,7 @@
   {
     "id": "disint",
     "t": 3,
-    "c": 68,
+    "c": 52,
     "ic": "💀",
     "name": "Disintegration Lens",
     "desc": "Instantly vaporize cops below 12% HP. +10% damage",
@@ -730,7 +815,7 @@
   {
     "id": "reactor",
     "t": 3,
-    "c": 72,
+    "c": 64,
     "ic": "☢",
     "name": "Doomsday Reactor",
     "desc": "+35% damage, +20% fire rate, −10 max HP",
@@ -787,7 +872,7 @@
   {
     "id": "storm",
     "t": 3,
-    "c": 64,
+    "c": 52,
     "ic": "🌩",
     "name": "Storm Generator",
     "desc": "+2 chain jumps, chain lightning +20% damage",
@@ -804,7 +889,7 @@
   {
     "id": "nuke",
     "t": 3,
-    "c": 70,
+    "c": 64,
     "ic": "☣",
     "name": "Mini Nuke Payload",
     "desc": "Explosions get +60% radius and damage. +6% explode chance",
@@ -851,7 +936,7 @@
   {
     "id": "singular",
     "t": 4,
-    "c": 135,
+    "c": 112,
     "ic": "🕳",
     "name": "Pocket Singularity",
     "desc": "+60% damage, +300% width, +80 range",
@@ -869,7 +954,7 @@
   {
     "id": "core_isotope",
     "t": 2,
-    "c": 34,
+    "c": 24,
     "ic": "☢",
     "core": 1,
     "name": "Unstable Isotope Pack",
@@ -883,7 +968,7 @@
   {
     "id": "core_hamster",
     "t": 2,
-    "c": 34,
+    "c": 28,
     "ic": "🐹",
     "core": 1,
     "name": "Hamster Wheel Pack",
@@ -897,7 +982,7 @@
   {
     "id": "core_battery",
     "t": 2,
-    "c": 34,
+    "c": 24,
     "ic": "🔋",
     "core": 1,
     "name": "Stolen Car Battery",
@@ -943,7 +1028,7 @@
   },
   {"id":"seeker_rack","t":2,"c":48,"ic":"🚀","name":"Triple Seeker Rack","arm":"seeker_rack","desc":"3 homing rockets at nearby foes · 5s cooldown","look":"Three pink-tipped rocket tubes on the bionic forearm"},
   {"id":"shrink_ray","t":2,"c":44,"ic":"🔮","name":"Shrink Ray","arm":"shrink_ray","desc":"Auto-fires area shrink bolts · 120 radius · 3 hits shrink nearby enemies · stomp shrunk enemies for heavy damage","look":"A violet ray dish on the bionic wrist"},
-  {"id":"freeze_ray","t":2,"c":46,"ic":"🧊","name":"Freeze Ray","arm":"freeze_ray","desc":"Arm turret · auto-fires ice bolts (no damage) · 3 hits freeze a cop · kick frozen cops to shatter them into others","look":"A frosted cryo nozzle on the bionic wrist"},
+  {"id":"freeze_ray","t":2,"c":38,"ic":"🧊","name":"Freeze Ray","arm":"freeze_ray","desc":"Arm turret · auto-fires ice bolts (no damage) · 3 hits freeze a cop · kick frozen cops to shatter them into others","look":"A frosted cryo nozzle on the bionic wrist"},
   {"id":"knife","t":2,"c":36,"ic":"🔪","name":"Switchblade","arm":"knife","melee":{"reach":48,"arc":0.6,"swing":0.16,"cd":0.34,"dmg":6,"scale":0.3,"knock":40,"targets":1},"desc":"Auto stab · 48 reach · 0.34s cooldown · triggers on-hit effects","look":"A flick-out switchblade clipped to the bionic fist"},
   {"id":"whip","t":4,"c":44,"ic":"〰","name":"Shock Whip","arm":"whip","melee":{"reach":150,"arc":0.3,"swing":0.4,"cd":1.4,"dmg":11,"scale":0.4,"knock":0,"targets":99,"stun":0.5},"desc":"Auto lash · 150 reach · hits the whole line, stuns 0.5s · 1.4s cooldown","look":"A coiled electrified whip hanging from the bionic fist"},
   {"id":"katana","t":3,"c":62,"ic":"🗡","name":"Mad Katana","arm":"katana","melee":{"reach":84,"arc":2.4,"swing":0.3,"cd":0.95,"dmg":20,"scale":0.7,"knock":90,"targets":99},"desc":"Auto slash · 84 reach · hits every foe in a wide arc · 0.95s cooldown","look":"A long glowing katana gripped in the bionic fist"},
@@ -957,24 +1042,26 @@
   {"id":"uranium","t":2,"c":34,"ic":"☢","name":"Uranium Slugs","desc":"Shots irradiate cops: dose stacks to 12 (+0.5/sec each). Full dose melts down and irradiates nearby cops","look":"Glowing green slugs in a lead-lined hopper","add":{"rad":0.5}},
   {"id":"geiger","t":1,"c":14,"ic":"📟","name":"Geiger Amplifier","desc":"+30% radiation damage","look":"A clicking Geiger counter strapped to the stock","add":{"radMul":0.3}},
   {"id":"payraise","t":1,"c":14,"ic":"💵","name":"Henchman Pay Raise","desc":"+30% minion damage","look":"A wad of cash tucked in the coat pocket","add":{"minionMul":0.3}},
-  {"id":"kit_disguise","t":1,"c":30,"ic":"🥸","name":"Disguise Kit","consumable":"disguise","desc":"Ability (X/Y) · lose pursuit for 4s · 16s cooldown","look":"A fake moustache and tourist hat"},
+  {"id":"kit_disguise","t":1,"c":22,"ic":"🥸","name":"Disguise Kit","consumable":"disguise","desc":"Ability (X/Y) · lose pursuit for 4s · 16s cooldown","look":"A fake moustache and tourist hat"},
   {"id":"kit_grenade","t":1,"c":24,"ic":"💣","name":"Grenade Satchel","consumable":"grenade","desc":"Ability (X/Y) · grenade thrown along your aim · 6s cooldown","look":"A canvas satchel of grenades"},
+  {"id":"grenade_shrapnel","t":1,"c":12,"ic":"🧨","name":"Shrapnel Casing","desc":"+35% grenade damage (Grenade Satchel)","look":"Notched steel casings clipped to the grenade satchel","add":{"grenadeDmgPct":0.35}},
+  {"id":"grenade_wide","t":1,"c":12,"ic":"💥","name":"Wide-Blast Charge","desc":"+25% grenade blast radius (Grenade Satchel)","look":"Fat yellow blast charges in the grenade satchel","add":{"grenadeRadiusPct":0.25}},
   {"id":"kit_shrink_pill","t":1,"c":10.6666666667,"ic":"💊","name":"Shrinking Pills","consumable":"shrink_pill","desc":"Supply · 3 pills (X / Q): 55% size and hitbox for 10s. Refills to 3 for free after each wave","look":"Violet shrinking capsules","hidden":true},
   {"id":"kit_enlarge_pill","t":2,"c":13.3333333333,"ic":"💊","name":"Enlargement Pills","consumable":"enlarge_pill","desc":"Supply · 3 pills (X / Q): 160% size for 10s; walk over small ground enemies to stomp them. Refills to 3 for free after each wave","look":"Amber enlargement capsules","hidden":true},
-  {"id":"kit_tesla_coil","t":2,"c":46,"ic":"⚡","name":"Portable Tesla Coil","consumable":"tesla_coil","desc":"Ability (X/Y) · place a coil for 15s; lightning shocks enemies between you and it · 20s cooldown","look":"Copper coil with a silver discharge cap"},
-  {"id":"teleport","t":2,"c":40,"ic":"🌀","name":"Teleport Pads","action":"teleport","desc":"Y / F: drop a pad, press again to drop its partner; step on either pad to warp · 14s cooldown after each trip","look":"Two glowing purple floor pads clipped to the lab coat"},
+  {"id":"kit_tesla_coil","t":2,"c":38,"ic":"⚡","name":"Portable Tesla Coil","consumable":"tesla_coil","desc":"Ability (X/Y) · place a coil for 15s; lightning shocks enemies between you and it · 20s cooldown","look":"Copper coil with a silver discharge cap"},
+  {"id":"teleport","t":2,"c":30,"ic":"🌀","name":"Teleport Pads","action":"teleport","desc":"Ability (X/Y) · place two pads; step on either to warp · 14s cooldown after each trip","look":"Two glowing purple floor pads clipped to the lab coat"},
   {"id":"vault_plating","t":2,"c":30,"ic":"🛡","name":"Vault Door Plating","bank":1,"desc":"+4 armor · +10 max HP","look":"Riveted steel slabs cut from a vault door","add":{"armor":4,"maxHp":10}},
   {"id":"money_counter","t":2,"c":34,"ic":"💸","name":"Money Counter Motor","bank":2,"desc":"+20% fire rate · +10% scrap","look":"A whirring bank-note counter feeding the breech","add":{"atkSpd":0.2,"scrapPct":0.1}},
-  {"id":"dye_pack","t":3,"c":58,"ic":"🎨","name":"Exploding Dye Pack","bank":3,"desc":"+10% explode chance · +15% damage","look":"A red dye pack taped under the barrel","add":{"explode":0.1,"dmgPct":0.15}},
-  {"id":"tumbler_scope","t":3,"c":62,"ic":"🔐","name":"Tumbler Lockpick Scope","bank":4,"desc":"+2 pierce · +15% crit chance","look":"A safecracker tumbler dial mounted as a sight","add":{"pierce":2,"crit":0.15}},
+  {"id":"dye_pack","t":3,"c":52,"ic":"🎨","name":"Exploding Dye Pack","bank":3,"desc":"+10% explode chance · +15% damage","look":"A red dye pack taped under the barrel","add":{"explode":0.1,"dmgPct":0.15}},
+  {"id":"tumbler_scope","t":3,"c":52,"ic":"🔐","name":"Tumbler Lockpick Scope","bank":4,"desc":"+2 pierce · +15% crit chance","look":"A safecracker tumbler dial mounted as a sight","add":{"pierce":2,"crit":0.15}},
   {"id":"gold_reserve","t":4,"c":115,"ic":"🏦","name":"Federal Gold Reserve","bank":5,"desc":"+40% damage · +30% scrap · +20 max HP","look":"Gold bars stacked along the stock","add":{"dmgPct":0.4,"scrapPct":0.3,"maxHp":20}},
-  {"id":"zigzag","t":3,"c":31,"ic":"⚡","name":"Viper Zigzag","action":"zigzag","desc":"Y / F: three damaging dashes · 7s cooldown","look":"Pink speed coils at the ankles"},
-  {"id":"iron_slam","t":3,"c":68,"ic":"💥","name":"Ironclad Leap","action":"iron_slam","desc":"Y / F: leap and ground slam · 10s cooldown","look":"Gold impact pistons on the boots"},
+  {"id":"zigzag","t":3,"c":31,"ic":"⚡","name":"Viper Zigzag","action":"zigzag","desc":"Ability (X/Y) · three damaging dashes · 7s cooldown","look":"Pink speed coils at the ankles"},
+  {"id":"iron_slam","t":3,"c":68,"ic":"💥","name":"Ironclad Leap","action":"iron_slam","desc":"Ability (X/Y) · leap and ground slam · 10s cooldown","look":"Gold impact pistons on the boots"},
   {"id":"bullion","t":2,"c":30,"ic":"🥇","name":"Gold Bullion Ballast","heist":1,"desc":"+2 armor · +15% scrap","look":"A stolen gold bar strapped under the barrel","add":{"armor":2,"scrapPct":0.15},"wv":{"s":"bot","w":5}},
   {"id":"rail_spike","t":2,"c":32,"ic":"🔩","name":"Rail Spike Bayonet","heist":2,"desc":"+1 pierce · +3 base damage","look":"An iron rail spike lashed under the muzzle","add":{"pierce":1,"dmg":3},"wv":{"s":"bot","w":6}},
-  {"id":"steam_piston","t":3,"c":58,"ic":"♨","name":"Steam Piston Rings","heist":3,"desc":"+25% fire rate · +10% move speed","look":"Brass piston rings on the barrel that puff steam","add":{"atkSpd":0.25,"speedPct":0.1},"wv":{"s":"wrap","w":3}},
-  {"id":"firebox","t":3,"c":64,"ic":"🚂","name":"Locomotive Firebox","heist":4,"desc":"Shots ignite cops (+4 burn/sec) · +15% damage","look":"A glowing coal firebox under the gun","add":{"burn":4,"dmgPct":0.15},"wv":{"s":"bot","w":5}},
-  {"id":"headlamp","t":4,"c":110,"ic":"🔦","name":"Express Headlamp","heist":5,"desc":"+90 range · +12% crit · +25% damage","look":"A huge brass locomotive headlamp on top of the gun","add":{"rangeAdd":90,"crit":0.12,"dmgPct":0.25},"wv":{"s":"top","w":6}},
+  {"id":"steam_piston","t":3,"c":48,"ic":"♨","name":"Steam Piston Rings","heist":3,"desc":"+25% fire rate · +10% move speed","look":"Brass piston rings on the barrel that puff steam","add":{"atkSpd":0.25,"speedPct":0.1},"wv":{"s":"wrap","w":3}},
+  {"id":"firebox","t":3,"c":52,"ic":"🚂","name":"Locomotive Firebox","heist":4,"desc":"Shots ignite cops (+4 burn/sec) · +15% damage","look":"A glowing coal firebox under the gun","add":{"burn":4,"dmgPct":0.15},"wv":{"s":"bot","w":5}},
+  {"id":"headlamp","t":3,"c":72,"ic":"🔦","name":"Express Headlamp","heist":5,"desc":"+90 range · +12% crit · +25% damage","look":"A huge brass locomotive headlamp on top of the gun","add":{"rangeAdd":90,"crit":0.12,"dmgPct":0.25},"wv":{"s":"top","w":6}},
   {"id":"ebola","t":2,"c":32,"ic":"🦠","name":"Ebola Ammo","desc":"Hits infect: 4 damage/sec per copy. Infected bodies infect enemies walking over them until the body fades.","look":"A sealed yellow biohazard magazine","add":{"ebola":1},"wv":{"s":"bot","w":3}},
   {
     "id": "shove_burn",
@@ -1095,5 +1182,13 @@
     "add": {
       "dashRadiation": 1
     }
-  }
+  },
+  {"id": "phase_governor_mk2", "t": 2, "c": 16, "ic": "⚡", "name": "Phase Governor Mk II", "desc": "-20% dash cooldown", "look": "A compact cyan phase regulator on the belt", "add": {"dashCooldownPct": -0.2}, "min_wave": 10},
+  {"id": "phase_stimulant_mk2", "t": 2, "c": 14, "ic": "💊", "name": "Phase Stimulant Mk II", "desc": "-15% dash cooldown", "look": "A cyan capsule bottle on the belt", "add": {"dashCooldownPct": -0.15}, "min_wave": 10},
+  {"id": "overclocked_nerves_mk2", "t": 2, "c": 32, "ic": "⚡", "name": "Overclocked Nerves Mk II", "desc": "+30% fire rate", "look": "A tiny nerve stimulator clipped to the collar", "add": {"atkSpd": 0.3}, "min_wave": 10},
+  {"id": "auto_mk2", "t": 3, "c": 40, "ic": "🔁", "name": "Hair Trigger Mk II", "desc": "+30% fire rate", "look": "Ammo feed belt", "add": {"atkSpd": 0.3}, "wv": {"s": "bot", "w": 5}, "min_wave": 10},
+  {"id": "split_mk2", "t": 3, "c": 62, "ic": "🔱", "name": "Splitter Nozzle Mk II", "desc": "+1 shot per fire", "look": "Another nozzle on the muzzle", "add": {"shots": 1}, "min_wave": 10},
+  {"id": "overkill_mk2", "t": 3, "c": 28, "ic": "🔥", "name": "Overkill Charge Mk II", "desc": "+4 base damage", "look": "A smoking over-volted charge cell", "add": {"dmg": 4}, "min_wave": 10},
+  {"id": "reactor_mk2", "t": 4, "c": 104, "ic": "☢", "name": "Doomsday Reactor Mk II", "desc": "+35% damage, +20% fire rate", "look": "Reactor on the gun and glowing in your chest", "add": {"dmgPct": 0.35, "atkSpd": 0.2}, "wv": {"s": "bot", "w": 5}, "min_wave": 10},
+  {"id": "core_isotope_mk2", "t": 3, "c": 42, "ic": "☢", "core": 1, "name": "Stabilized Isotope Pack", "desc": "+30% damage", "look": "Bubbling green isotope tank on your back", "add": {"dmgPct": 0.3}, "min_wave": 10}
 ]

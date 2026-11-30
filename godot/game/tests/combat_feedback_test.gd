@@ -6,6 +6,7 @@ func check(ok: bool,label: String):
 	checks+=1
 	if not ok:failures+=1;push_error(label)
 func _run():
+	ProjectSettings.set_setting("game/demo_enabled",false)   # exercise both full-run Ironclad encounters
 	var run=root.get_node("Run");run.save_slots=load("res://game/save_slots.gd").new(true);run._slot_memory.clear()
 	var scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
 	scene.set_process(false);var a=scene.arena;a.set_process(false);scene.character_studio=true;a.character_studio=true
@@ -14,8 +15,27 @@ func _run():
 		run.wave=wave;scene._start_wave();a.teleport_arrival.reset(a)
 		check(is_equal_approx(a.wave_dur,run.wave_len(wave)*2.0),"Ironclad wave %d doubles the time"%wave)
 		var iron=a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.wave_t=0.01;a._update_play(0.02)
-		check(a.state=="clear" and iron.hp>0,"surviving Ironclad %d advances without requiring a kill"%wave)
+		check(a.state==("play" if wave==5 else "clear") and iron.hp>0,"first Ironclad requires defeat; Overdrive can be survived")
 		check(not run.unlocks.bosses.has(wave),"timeout grants no boss-defeat unlock")
+		if wave==5:
+			var original_intel: float=run.RULES.intel.drop_chance
+			var original_scrap: float=run.RULES.economy.drop_chance
+			run.RULES.intel.drop_chance=1.0;run.RULES.economy.drop_chance=1.0
+			a.pickups.clear();a.crates.clear()
+			var overtime_foe=a.make_enemy("cop",a.P.x+300,a.P.y);a.hit(overtime_foe,1e9)
+			check(a.pickups.is_empty(),"ordinary enemies cannot farm scrap or Intel during opening boss overtime")
+			a.crate_t=0.0;a._update_play(0.02)
+			check(a.crates.is_empty(),"opening boss overtime spawns no new scrap crates")
+			run.RULES.intel.drop_chance=original_intel;run.RULES.economy.drop_chance=original_scrap
+			# Clock expiry is not a missed reward deadline for this mandatory encounter.
+			iron.arrival_t=0;a.P.inv=100;a.hit(iron,1e9)
+			check(a.pickups.any(func(p):return p.get("v",0.0)>0.0) and a.pickups.any(func(p):return p.has("intel")),"mandatory boss still drops scrap and Intel after the deadline")
+			check(run.unlocks.bosses.has(5) and run.save_slots.summary(1).story_flags.get("ironclad_defeated",false),"mandatory Ironclad kill after the clock expires records defeat and achievement")
+			check(run.unlocks.is_unlocked("frame","blunder") and run.unlocks.is_unlocked("item","boots") and run.unlocks.is_unlocked("item","iron_slam"),"mandatory kill after timeout grants all original boss rewards")
+			a._process(1.0/30.0)
+			check(a.state=="clear","defeating the mandatory boss releases the timer-zero gate")
+			for tick in 55:a._process(1.0/30.0)
+			check(scene.state=="shop" and run.wave==6 and not run.offers.is_empty(),"late Ironclad victory advances to the real wave-six depot")
 	run.wave=5;scene._start_wave();a.teleport_arrival.reset(a);a.wave_t=20
 	var iron=a.make_enemy("boss",1000,550);iron.arrival_t=0;a.hit(iron,1e9)
 	check(run.unlocks.bosses.has(5) and run.save_slots.summary(1).story_flags.get("ironclad_defeated",false),"timed defeat records its persistent achievement")
@@ -55,5 +75,13 @@ func _run():
 	check(iron.slam==null and is_equal_approx(iron.x,1100) and a.booms.any(func(b):return is_equal_approx(b.x,iron.x) and is_equal_approx(b.y,iron.y)),"landing body and area damage share the actual landing point")
 	var safe: Vector2=a.safe_landing(Vector2(940,550),iron.r,Vector2(800,550))
 	check(not a.in_wall(safe.x,safe.y,iron.r),"landing selection avoids an occupied car footprint")
+	# Damage-over-time can cross a research milestone without a direct follow-up shot or victory.
+	run.unlocks.reset();run.new_run();run.wave=5;scene._start_wave();a.teleport_arrival.reset(a);a.P.inv=100
+	iron=a.make_enemy("boss",a.P.x+400,a.P.y);iron.arrival_t=0
+	a.hit(iron,iron.max_hp*0.24,{"silent":true})
+	check(not run.unlocks.is_unlocked("item","focused_emitter"),"less than quarter-health damage leaves emitter module locked")
+	iron.burn_t=2.0;iron.burn_dps=iron.max_hp*0.08;a._update_enemies(0.5)
+	check(not iron.dead and run.unlocks.is_unlocked("item","focused_emitter"),"partial damage-over-time unlocks the depot module before defeating Ironclad")
 	for e in a.enemies:e.gfx.skip_corpse=true
-	scene.free();print("COMBAT FEEDBACK: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)
+	await process_frame;scene.free();await process_frame
+	print("COMBAT FEEDBACK: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

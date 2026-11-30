@@ -3,6 +3,7 @@ extends Control
 ## Opened as an overlay from the shop (Select/Back button or the Intel button) and the Lab (Intel button).
 ## Controller: D-pad up/down picks a module, right / A adds a point, left / X removes one, Y clears the module,
 ## B closes. Mouse: left-click adds, right-click removes. Points move freely: removing one returns it to the pool.
+## Browse filters expose locked module goals and starting-part requirements without spending Intel.
 
 signal closed
 
@@ -13,6 +14,10 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var clear_btn: Button
 var done_btn: Button
+var catalog_filter: OptionButton
+var catalog_l: Label
+var invest_one: Button
+var invest_rest: Button
 var _rows := {}           # item id -> Button
 var _focused_id := ""
 
@@ -21,21 +26,29 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var s := UiKit.screen(900); add_child(s[0]); var vb: VBoxContainer = s[1]
+	vb.add_theme_constant_override("separation", 6)
 	var top := HBoxContainer.new(); vb.add_child(top)
 	var h := UiKit.label("🗂 RIG THE DEPOT", 20, UiKit.NEON); h.autowrap_mode = TextServer.AUTOWRAP_OFF
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(h)
 	free_l = UiKit.label("", 16, INTEL); free_l.autowrap_mode = TextServer.AUTOWRAP_OFF; top.add_child(free_l)
-	vb.add_child(UiKit.label("Cops sometimes drop Intel dossiers. Banked Intel stays between runs: assign it to modules to make them show up more often in the Evil Supply Depot. Move points whenever you like.", 11, UiKit.DIM))
+	var filters := HBoxContainer.new(); vb.add_child(filters)
+	catalog_filter = OptionButton.new(); catalog_filter.add_theme_font_size_override("font_size", 12)
+	for title in ["Rig Modules", "Locked Modules", "Starting Parts"]: catalog_filter.add_item(title)
+	catalog_filter.item_selected.connect(_on_catalog_filter); filters.add_child(catalog_filter)
+	catalog_l = UiKit.label("", 11, UiKit.DIM); catalog_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; filters.add_child(catalog_l)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); vb.add_child(row)
-	scroll = ScrollContainer.new(); scroll.custom_minimum_size = Vector2(520, 300)
+	scroll = ScrollContainer.new(); scroll.custom_minimum_size = Vector2(500, 250)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scroll.follow_focus = true; row.add_child(scroll)
 	list = VBoxContainer.new(); list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 3); scroll.add_child(list)
 	var side := VBoxContainer.new(); side.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(side)
 	info_l = UiKit.label("", 12, UiKit.TEXT); side.add_child(info_l)
 	odds_l = UiKit.label("", 12, UiKit.GOLD); side.add_child(odds_l)
+	var funding := HBoxContainer.new(); side.add_child(funding)
+	invest_one=UiKit.button("Invest 1 Intel",_invest.bind(1),true);invest_one.add_theme_font_size_override("font_size",11);funding.add_child(invest_one)
+	invest_rest=UiKit.button("Fund remaining",_invest.bind(2147483647),true);invest_rest.add_theme_font_size_override("font_size",11);funding.add_child(invest_rest)
+	invest_one.hide();invest_rest.hide()
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; side.add_child(sp)
-	side.add_child(UiKit.label("→ / A add · ← / X remove\nY clear module · B back\nMouse: click add, right-click remove", 10, UiKit.DIM))
 	var btns := HBoxContainer.new(); vb.add_child(btns)
 	clear_btn = UiKit.button("Refund All", _on_clear_all, true); btns.add_child(clear_btn)
 	var sp2 := Control.new(); sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL; btns.add_child(sp2)
@@ -60,7 +73,7 @@ func rig_ids() -> Array:
 	var ids: Array = []
 	for it in Run.ITEMS:
 		if not Run.item_enabled(it):continue
-		if Run.unlocks.is_unlocked("item", it.id): ids.append(it.id)
+		if Run.module_unlocked(it.id): ids.append(it.id)
 	ids.sort_custom(func(a, b):
 		var ta := int(Run.ITEM[a].t); var tb := int(Run.ITEM[b].t)
 		return ta < tb or (ta == tb and String(Run.ITEM[a].name) < String(Run.ITEM[b].name)))
@@ -69,10 +82,41 @@ func rig_ids() -> Array:
 		if not ids.has(id) and Run.ITEM.has(id): ids.append(id)
 	return ids
 
+func _is_part(id: String) -> bool:
+	return id.begins_with("ammo:") or id.begins_with("frame:")
+
+func _definition(id: String) -> Dictionary:
+	if not _is_part(id): return Run.ITEM[id]
+	var part: String = id.get_slice(":", 0)
+	var table: Array = Run.AMMO if part == "ammo" else Run.FRAMES
+	for definition in table:
+		if definition.id == id.get_slice(":", 1): return definition
+	return {}
+
+func catalog_ids() -> Array:
+	if catalog_filter.selected == 0: return rig_ids()
+	var ids: Array = []
+	if catalog_filter.selected == 1:
+		for it in Run.ITEMS:
+			if Run.item_enabled(it) and not Run.module_unlocked(it.id): ids.append(it.id)
+		ids.sort_custom(func(a, b): return String(Run.ITEM[a].name) < String(Run.ITEM[b].name))
+	else:
+		for part in ["ammo", "frame"]:
+			var table: Array = Run.AMMO if part == "ammo" else Run.FRAMES
+			for definition in table:
+				if definition.get("no_start", false) or (definition.has("melee") and not Run.melee_enabled()): continue
+				ids.append(part + ":" + String(definition.id))
+	return ids
+
+func _on_catalog_filter(_index: int) -> void:
+	_focused_id = ""
+	_build()
+	_focus_later(list.get_child(0) if list.get_child_count() > 0 else catalog_filter)
+
 func _build() -> void:
 	for c in list.get_children(): list.remove_child(c); c.queue_free()
 	_rows = {}
-	for id in rig_ids():
+	for id in catalog_ids():
 		var b := Button.new(); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 12)
 		b.add_theme_stylebox_override("normal", UiKit.box(Color("#141d1c"), UiKit.LINE, 2, 5))
@@ -88,8 +132,14 @@ func _build() -> void:
 	_refresh_rows()
 
 func _row_text(id: String) -> String:
-	var it: Dictionary = Run.ITEM[id]
+	var it := _definition(id)
+	if _is_part(id):
+		var part: String = id.get_slice(":", 0)
+		return "%s %s · %s" % ["✓" if Run.unlocks.is_unlocked(part, it.id) else "🔒", it.name, "AMMO" if part == "ammo" else "FRAME"]
 	var n: int = Run.intel.points(id); var cap: int = Run.intel.max_per_item()
+	if Run.unlock_cost(id)>0 and not Run.module_unlocked(id) and Run.unlocks.is_unlocked("item",id):
+		return "🗂 %s · %d / %d Intel" % [it.name,Run.intel.investment(id),Run.unlock_cost(id)]
+	if not Run.unlocks.is_unlocked("item", id): return "🔒 %s · %s%s" % [it.name, Run.RULES.shop.tier_names[int(it.t)], " · %d Intel to refund" % n if n > 0 else ""]
 	var pips := "◆".repeat(n) + "◇".repeat(maxi(0, cap - n))
 	return "%s %-24s %s  ×%.1f" % [it.ic, String(it.name).left(24), pips, Run.intel.weight(id)]
 
@@ -97,42 +147,112 @@ func _refresh_rows() -> void:
 	for id in _rows:
 		var b: Button = _rows[id]
 		b.text = _row_text(id)
-		var col: Color = INTEL if Run.intel.points(id) > 0 else UiKit.TIER[int(Run.ITEM[id].t)]
+		var col: Color = UiKit.TEXT if _is_part(id) else (INTEL if Run.intel.points(id) > 0 else UiKit.TIER[int(Run.ITEM[id].t)])
 		b.add_theme_color_override("font_color", col); b.add_theme_color_override("font_hover_color", col)
 		b.add_theme_color_override("font_focus_color", Color.WHITE)
 	free_l.text = "INTEL %d free · %d total" % [Run.intel.unspent, Run.intel.total()]
+	var total := 0; var unlocked := 0
+	if catalog_filter.selected == 2:
+		for id in catalog_ids():
+			total += 1
+			if Run.unlocks.is_unlocked(id.get_slice(":", 0), id.get_slice(":", 1)): unlocked += 1
+	else:
+		for it in Run.ITEMS:
+			if not Run.item_enabled(it): continue
+			total += 1
+			if Run.module_unlocked(it.id): unlocked += 1
+	catalog_l.text = "%d / %d unlocked · %d locked" % [unlocked, total, total - unlocked]
 	clear_btn.disabled = Run.intel.alloc.is_empty()
 	if _focused_id != "": _show_info(_focused_id)
 	elif _rows.is_empty():
-		info_l.text = "No modules unlocked yet."; odds_l.text = ""
+		invest_one.hide();invest_rest.hide()
+		info_l.text = "All available modules unlocked." if catalog_filter.selected == 1 else "No modules to display."
+		odds_l.text = ""
 
 func _on_focus(id: String) -> void:
 	_focused_id = id; _show_info(id)
 
-## Tier pool the module competes in when the shop rolls its tier (unlocked modules of the same tier).
+## Conditional pool before slot exclusions: only enabled modules eligible for the current build.
 func _tier_pool(id: String) -> Array:
 	var t := int(Run.ITEM[id].t)
-	return Run.ITEMS.filter(func(it): return int(it.t) == t and Run.unlocks.is_unlocked("item", it.id))
+	return Run.ITEMS.filter(func(it): return int(it.t) == t and Run.item_available(it))
+
+func _availability(id: String) -> String:
+	var it: Dictionary = Run.ITEM[id]
+	if not Run.item_enabled(it): return "Archived module. Assigned Intel can be refunded."
+	if not Run.unlocks.is_unlocked("item", id): return "Unlock: " + Run.unlocks.requirement("item", id)
+	if not Run.module_unlocked(id):return "Blueprint discovered · invest %d / %d Intel to unlock depot stock." % [Run.intel.investment(id),Run.unlock_cost(id)]
+	if it.has("max_count") and int(Run.CNT.get(id, 0)) >= int(it.max_count): return "Installed limit reached (%d)." % int(it.max_count)
+	if Run.shop_wave() < int(it.get("min_wave", 1)): return "Available from Shop %d." % int(it.min_wave)
+	match String(it.get("requires_effect", "")):
+		"poison":
+			if not (Run.S.poison or Run.S.shovePoison or Run.S.dashPoison): return "Add poison to your weapon, shove or dash first."
+		"radiation":
+			if not (Run.S.rad or Run.S.shoveRadiation or Run.S.dashRadiation): return "Add radiation to your weapon, shove or dash first."
+		"bleed":
+			if not Run.S.bleed: return "Add bleeding to your weapon first."
+	var rule: Dictionary = Run.unlocks.rule_for("item", id)
+	if Run.wave < int(rule.get("min_wave", 1)): return "Available from wave %d." % int(rule.min_wave)
+	if Run.item_available(it):
+		if float(Run.shop_tier_chances()[int(it.t)]) <= 0.0:
+			var rarity: Dictionary = Run.RULES.shop.get("rarity", {}).get(str(int(it.t)), {})
+			return "Unlocked · this rarity appears from Shop %d." % int(rarity.get("min_wave", 1))
+		return "Unlocked · eligible for this build."
+	if (id == "offhand" or it.has("arm") or it.has("needs_arm")) and Run.CNT.get("bionic_arm", 0) == 0:
+		return "Install a Bionic Arm to use this equipment."
+	if id in Run.CAPACITORS and not Run.has_laser(): return "Equip a laser to use this capacitor."
+	if id in ["napalm", "bellows"]: return "Add fire to your weapon, shove or dash first."
+	if id in ["spores", "venom"]: return "Add poison to your weapon, shove or dash first."
+	if id == "geiger": return "Add radiation to your weapon, shove or dash first."
+	if id == "windings": return "Add an electrical weapon or effect first."
+	if id == "payraise": return "Install hypnosis first."
+	if it.has("consumable") or Run.CNT.get(id, 0) > 0: return "Already owned, or the installed limit has been reached."
+	return "Requires a compatible weapon or supporting module."
 
 func _show_info(id: String) -> void:
-	var it: Dictionary = Run.ITEM[id]
+	_focused_id=id
+	invest_one.hide();invest_rest.hide()
+	var it := _definition(id)
+	if _is_part(id):
+		var part: String = id.get_slice(":", 0)
+		var unlocked: bool = Run.unlocks.is_unlocked(part, it.id)
+		info_l.text = "%s · STARTING %s\n%s" % [it.name, part.to_upper(), it.desc]
+		odds_l.text = "Unlocked" if unlocked else "Unlock: " + Run.unlocks.requirement(part, it.id)
+		return
 	var tier_name: String = Run.RULES.shop.tier_names[int(it.t)]
-	info_l.text = "%s %s · %s\n%s" % [it.ic, it.name, tier_name, it.desc]
+	info_l.text = "%s %s · %s\nBase ⚙ %d · now ⚙ %d\n%s\n\n%s" % [it.ic, it.name, tier_name, int(it.c), Run.wave_price(float(it.c)), it.desc, _availability(id)]
+	var cost: int=Run.unlock_cost(id)
+	if cost>0 and not Run.module_unlocked(id):
+		var found: bool=Run.unlocks.is_unlocked("item",id)
+		odds_l.text="Blueprint funding: %d / %d Intel\nOnce funded, buy this upgrade with scrap each run." % [Run.intel.investment(id),cost]
+		if found:
+			invest_one.show();invest_rest.show();invest_one.disabled=Run.intel.unspent<=0;invest_rest.disabled=Run.intel.unspent<=0
+			if _rows.has(id): invest_one.focus_neighbor_left = _rows[id].get_path()
+			invest_one.focus_neighbor_right = invest_rest.get_path()
+			invest_rest.focus_neighbor_left = invest_one.get_path()
+		else:odds_l.text+="\nDiscover the blueprint before investing."
+		return
 	var pool := _tier_pool(id)
 	var share: float = Run.pick_share(pool, id)
 	var base: float = 1.0 / pool.size() if pool.has(it) and pool.size() > 0 else 0.0
 	var n: int = Run.intel.points(id)
-	odds_l.text = "%d / %d points · weight ×%.1f\n%.1f%% of %s slots (base %.1f%%)" % [n, Run.intel.max_per_item(), Run.intel.weight(id), share * 100.0, tier_name, base * 100.0]
+	var tier_chance: float = Run.shop_tier_chances()[int(it.t)]
+	odds_l.text = "%d / %d Intel · weight ×%.1f\nShop %d: %.2f%% %s rolls\n%.1f%% of eligible same-tier modules (base %.1f%%)" % [n, Run.intel.max_per_item(), Run.intel.weight(id), Run.shop_wave(), tier_chance * 100.0, tier_name, share * 100.0, base * 100.0]
 
 ## +1 / −1 point on a module. Feedback on refusals (no free points, cap reached, nothing to remove).
 func _adjust(id: String, delta: int) -> void:
+	if _is_part(id): _show_info(id); return
+	if delta > 0 and (not Run.item_enabled(Run.ITEM[id]) or not Run.module_unlocked(id)):
+		Sfx.play("ui"); _show_info(id)
+		if invest_one.visible and not invest_one.disabled: _focus_later(invest_one)
+		return
 	if Run.intel.assign(id, delta):
 		Sfx.play("select" if delta > 0 else "reroll")
 		_refresh_rows()
 	else:
 		Sfx.play("ui")
 		if delta > 0:
-			odds_l.text = ("Max %d points per module." % Run.intel.max_per_item()) if Run.intel.points(id) >= Run.intel.max_per_item() else "No free Intel. Remove points from another module, or collect more dossiers."
+			odds_l.text = ("Max %d points per module." % Run.intel.max_per_item()) if Run.intel.points(id) >= Run.intel.max_per_item() else "No free Intel."
 		else: odds_l.text = "No points on this module."
 
 func _row_input(e: InputEvent, id: String) -> void:
@@ -140,12 +260,21 @@ func _row_input(e: InputEvent, id: String) -> void:
 	elif e.is_action_pressed("ui_left"): _adjust(id, -1); accept_event()
 	elif e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_X: _adjust(id, -1); accept_event()
 	elif e.is_action_pressed("reroll"):
-		if Run.intel.clear(id): Sfx.play("reroll"); _refresh_rows()
+		if not _is_part(id) and Run.intel.clear(id): Sfx.play("reroll"); _refresh_rows()
 		accept_event()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT: _adjust(id, -1); accept_event()
 
 func _on_clear_all() -> void:
 	if Run.intel.clear_all(): _refresh_rows()
+
+func _invest(amount: int) -> void:
+	var id:=_focused_id
+	if id=="" or _is_part(id):return
+	if Run.invest_unlock(id,amount):
+		Sfx.play("select");_build();_show_info(id)
+		_focus_later(_rows.get(id,catalog_filter))
+	else:
+		Sfx.play("ui");_show_info(id)
 
 func _focus_later(c: Control) -> void:
 	var f := func():

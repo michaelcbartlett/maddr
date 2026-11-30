@@ -153,7 +153,7 @@ func _marker(parent: Node, node_name: String) -> Marker2D:
 	return marker
 
 func set_items(p_items: Array, p_ammo: String = "laser", p_frame: String = "pistol", p_off_spec = null) -> void:
-	items.assign(p_items.duplicate()); ammo = p_ammo; frame_id = p_frame
+	items.assign(p_items.map(func(id): return String(id).trim_suffix("_mk2"))); ammo = p_ammo; frame_id = p_frame
 	off_spec = p_off_spec.duplicate(true) if p_off_spec is Dictionary else null
 	arm_mode = str(off_spec.get("kind","gun")) if off_spec!=null else "fist"
 	has_bionic = items.has("bionic_arm") or off_spec!=null

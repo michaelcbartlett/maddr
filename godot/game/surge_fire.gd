@@ -3,6 +3,7 @@ extends RefCounted
 const LIFE := 4.5
 const WIDTH := 10.0
 const SPEED := 760.0
+const CYCLE := 6.0   # was 7.5: playtest found Surge far too easy
 
 static func begin(e) -> bool:
 	var a=e.A
@@ -21,7 +22,7 @@ static func tick(e,dt: float) -> bool:
 	if not e.action_phase.begins_with("fire_"):
 		e.fire_cd-=dt
 		if e.fire_cd>0.0:return false
-		e.fire_cd=7.5
+		e.fire_cd=CYCLE
 		if not begin(e):return false
 	if e.action_phase=="fire_brace":
 		e.action_t-=dt
@@ -38,11 +39,21 @@ static func tick(e,dt: float) -> bool:
 			e.A.fire_trails.append({"a":start,"b":finish,"t":LIFE,"dmg":e.dmg*0.65,"owner":e})
 		if finish.distance_to(goal)<0.1:
 			e.fire_cursor+=1
-			if e.fire_cursor>=e.fire_points.size():e.action_phase="fire_recover";e.action_t=0.7
+			if e.fire_cursor>=e.fire_points.size():
+				e.action_phase="fire_recover";e.action_t=0.7
+				volley(e,5,0.16,380.0)   # standing safe inside the box is not an answer: leave through the open side or dash
 	else:
 		e.action_t-=dt
-		if e.action_t<=0.0:e.action_phase="";e.fire_cd=7.5;e.blink_cd=maxf(e.blink_cd,0.8)
+		if e.action_t<=0.0:e.action_phase="";e.fire_cd=CYCLE;e.blink_cd=maxf(e.blink_cd,0.8)
 	return true
+
+## A fan of lightning bolts aimed at the villain.
+static func volley(e,count: int,step: float,speed: float) -> void:
+	var a0:=atan2(e.A.P.y-e.y,e.A.P.x-e.x)
+	for i in count:
+		var ang:=a0+(i-(count-1)*0.5)*step
+		e.A.ebul.append({"x":e.x,"y":e.y-10,"vx":cos(ang)*speed,"vy":sin(ang)*speed,"r":5.0,"dmg":e.dmg*0.6,"t":3.0,"col":Color("#fff36b"),"zap":true})
+	e.A.snd("blink")
 
 static func crossing(from: Vector2,to: Vector2,start: Vector2,finish: Vector2,radius: float) -> bool:
 	if Geometry2D.segment_intersects_segment(from,to,start,finish)!=null:return true

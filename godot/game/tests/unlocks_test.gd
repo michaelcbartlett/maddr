@@ -23,7 +23,7 @@ func _run() -> void:
 	_check(run.unlocks.path == UnlocksT.SAVE_PATH, "real save path is user://unlocks.json")
 	# ---- rules ----
 	var ids: Array = rules.map(func(r): return r.part + ":" + r.id)
-	var start_rules := rules.filter(func(r): return r.part != "item").size()
+	var start_rules := rules.filter(func(r): return r.part in ["ammo", "frame"]).size()
 	var ranged_count: int = run.AMMO.filter(func(def): return not def.has("melee")).size()
 	_check(start_rules == ranged_count + run.FRAMES.size() - 2, "alternative ranged starting parts have unlock rules; melee starts are available immediately")
 	for k in ["ammo:bullet", "ammo:razor", "frame:blunder", "frame:rifle", "frame:repeater", "item:lens"]:
@@ -34,8 +34,9 @@ func _run() -> void:
 	var u = UnlocksT.new(rules, true); u.path = TEST_SAVE; u.persist = true
 	_check(u.is_unlocked("ammo", "laser") and not u.is_unlocked("ammo", "bullet"), "fresh profile: only the defaults")
 	_check(u.requirement("ammo", "bullet") == "Reach wave 4" and u.requirement("frame", "blunder") == "Defeat the wave-5 boss", "requirement text")
-	_check(u.note_wave(3).is_empty(), "wave 3 unlocks nothing")
-	_check(u.note_wave(4) == ["ammo:bullet"], "reaching wave 4 unlocks Bullets")
+	_check(u.note_wave(3)==["ammo:pulse"], "reaching wave 2 earns the Pulse Blaster even when progress is recorded later")
+	var wave_four: Array=u.note_wave(4)
+	_check(wave_four.size()==2 and wave_four.has("ammo:bullet") and wave_four.has("ammo:recall_disc"), "reaching wave 4 unlocks Bullets and Recall Disc")
 	_check(u.note_wave(4).is_empty() and u.note_wave(2).is_empty(), "the same wave never unlocks twice")
 	_check(u.note_boss(5) == ["frame:blunder"], "beating the wave-5 boss unlocks the Blunderbuss")
 	_check(FileAccess.file_exists(TEST_SAVE), "progress is written to the save file")
@@ -78,7 +79,7 @@ func _run() -> void:
 	_check(scene.over_text.text.contains("Bullets") and scene.over_text.text.contains("Blunderbuss"), "game over lists new unlocks")
 	scene._enter_lab();scene.lab_s.weapon_bench.emit(); await process_frame
 	_check(run.ammo_id() == "laser" and run.build.frame == 0, "unlocks don't change the default start")
-	_check(_locked_cards(scene.design_s) == start_rules - 2, "two fewer locked parts after unlocking two")
+	_check(_locked_cards(scene.design_s) == start_rules - 5, "wave-five progress and boss victory unlock five alternative starting parts")
 	_check(run.unlocks.is_unlocked("item", "lens") and run.item_available(run.ITEM.lens), "reaching wave 5 puts the Focusing Lens in the shop pool")
 	var bullet_card: Button = scene.design_s.ammo_box.get_child(1)
 	_check(not bullet_card.disabled, "unlocked card is selectable")

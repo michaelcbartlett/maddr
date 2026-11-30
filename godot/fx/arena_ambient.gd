@@ -69,7 +69,7 @@ func _spawn(dt: float) -> void:
 		"train":   # the countryside streams past the moving train (west, away from the engine)
 			if randf() < dt * 30.0: _add("wind", Vector2(view.end.x, randf_range(view.position.y, view.end.y)), Vector2(randf_range(-900, -700), 0), 2.0)
 		"planks":
-			if randf() < dt * 4.0: _add("mist", Vector2(randf_range(view.position.x, view.end.x), randf_range(Levels.AH - 90, Levels.AH - 30)), Vector2(randf_range(8, 20), 0), randf_range(5, 8))
+			if randf() < dt * 4.0: _add("mist", Vector2(randf_range(view.position.x, view.end.x), randf_range(_level.size.y - 90, _level.size.y - 30)), Vector2(randf_range(8, 20), 0), randf_range(5, 8))
 			if gulls.size() < 3 and randf() < dt * 0.15:
 				var y := randf_range(view.position.y + 40, view.end.y - 40)
 				gulls.append({"p": Vector2(view.position.x - 40, y), "v": Vector2(randf_range(90, 130), randf_range(-15, 15)), "ph": randf() * TAU})
@@ -77,7 +77,8 @@ func _spawn(dt: float) -> void:
 			if randf() < dt * 22.0: _add("holo", _rand_in_view(), Vector2(0, randf_range(-30, -12)), randf_range(1.5, 3.0))
 	if floor_kind in ["marble", "tile", "parquet"]:
 		if randf() < dt * 18.0:
-			var lamp: Vector2 = _level.lamps[randi() % _level.lamps.size()]
+			# Dust drifts under the lamps, or anywhere in view when the light is an even overhead ambient (finale heists).
+			var lamp: Vector2 = _level.lamps[randi() % _level.lamps.size()] if not _level.lamps.is_empty() else _rand_in_view()
 			_add("mote", lamp + Vector2(randf_range(-110, 110), randf_range(-110, 110)), Vector2(randf_range(-4, 4), randf_range(-6, 2)), randf_range(4, 8))
 	for g in gulls: g.p += g.v * dt
 	gulls = gulls.filter(func(g): return g.p.x < view.end.x + 80)
@@ -118,7 +119,7 @@ func _draw_glow() -> void:
 		var flick := 1.0
 		if theme == "street" and _level.lamps.size()>2 and l == _level.lamps[2]: flick = 0.25 if fmod(time, 5.3) < 0.2 or (fmod(time, 5.3) > 0.3 and fmod(time, 5.3) < 0.36) else 1.0
 		if floor_kind in ["street", "planks"]:
-			var scale_factor: float = _level.STUDIO_LAMP_SCALE if theme=="rainy_street" else 1.0
+			var scale_factor: float = _level.STUDIO_LAMP_SCALE if _level.size.x > 1600.0 else 1.0   # studio-scale maps (rainy street, finale dock)
 			var head: Vector2 = l + _level.StreetlightArt.BULB_OFFSET*scale_factor
 			var mouth: float = _level.StreetlightArt.HOOD_HALF_WIDTH*scale_factor
 			g.draw_polygon(PackedVector2Array([head + Vector2(-mouth, 0), head + Vector2(mouth, 0), Vector2(head.x+52*scale_factor,l.y+10*scale_factor), Vector2(head.x-52*scale_factor,l.y+10*scale_factor)]),

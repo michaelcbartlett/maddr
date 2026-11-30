@@ -38,14 +38,14 @@ func _run() -> void:
 	var chance: float = run.RULES.parts.chance
 	run.RULES.parts.chance = 1.0
 	var min_wave := int(run.RULES.parts.get("min_wave", 1))
-	_check(min_wave > 5, "no part offers until the wave-5 boss is behind you")
-	run.wave = min_wave - 1
+	_check(min_wave == 5, "part offers begin in the shop after the wave-5 boss")
+	run.wave = min_wave
 	var early := false
 	for n in 50:
 		run.gen_offers()
 		if run.offers.any(func(o): return o.it.has("swap")): early = true
 	_check(not early, "shops before wave %d never offer ammo/frame swaps" % min_wave)
-	run.wave = min_wave
+	run.wave = min_wave + 1
 	var seen := {}
 	for n in 200:
 		run.gen_offers()
@@ -80,7 +80,7 @@ func _run() -> void:
 	_check(not run.buy(0), "a sold offer can't be bought twice")
 	# ---- trade-in: replacing a bought part refunds it towards the price ----
 	var back: int = run.part_trade_in("ammo")
-	_check(back == roundi(run.wave_price(18) * 0.45) and back == run.sell_price("part:ammo"), "trade-in is the 45%% sell refund (%d)" % back)
+	_check(back == floori(run.wave_price(18) * 0.25) and back == run.sell_price("part:ammo"), "trade-in is the 25%% sell refund (%d)" % back)
 	run.scrap = 0
 	run.offers = [_offer("part_ammo_razor", back + 5)]
 	_check(not run.buy(0), "trade-in alone can't cover a pricier part")
@@ -133,7 +133,7 @@ func _run() -> void:
 		_check(scene.shop_s._confirm_id == "part:frame", "first press asks to confirm the part sale")
 		var confirm := _chip(scene.shop_s, "SELL ")
 		if confirm: confirm.pressed.emit()
-		_check(run.FRAMES[run.build.frame].id == "pistol" and run.scrap == before + roundi(run.wave_price(20) * 0.45), "second press sells the part back")
+		_check(run.FRAMES[run.build.frame].id == "pistol" and run.scrap == before + floori(run.wave_price(20) * 0.25), "second press sells the part back")
 	# swap offer with a trade-in shows the net price
 	run.offers = [_offer("part_frame_blunder")]
 	var b2: Dictionary = run.offers[0].it

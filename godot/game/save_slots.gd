@@ -30,11 +30,14 @@ func _object(path: String) -> Dictionary:
 			return {"error":"Save data could not be read."}
 	for key in ["endings","bosses","unlocked","heists","banks"]:
 		if value.has(key) and not value[key] is Array:return {"error":"Save data could not be read."}
-	for key in ["story_flags","alloc"]:
+	for key in ["story_flags","alloc","investments"]:
 		if value.has(key) and not value[key] is Dictionary:return {"error":"Save data could not be read."}
 	if value.has("alloc"):
 		for n in value.alloc.values():
 			if typeof(n) not in [TYPE_INT,TYPE_FLOAT]:return {"error":"Save data could not be read."}
+	if value.has("investments"):
+		for n in value.investments.values():
+			if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(n)) or n<0:return {"error":"Save data could not be read."}
 	return value
 
 func summary(slot: int) -> Dictionary:

@@ -22,7 +22,7 @@
   "det": {
    "size_class": "small",
    "hp": 8,
-   "hp_wave": 1.0,
+   "hp_wave": 2.0,
    "spd": 132,
    "dmg": 5,
    "r": 11,
@@ -248,7 +248,7 @@
   "medic": {
    "size_class": "small",
    "hp": 12,
-   "hp_wave": 2,
+   "hp_wave": 3,
    "spd": 135,
    "dmg": 0,
    "r": 11,
@@ -409,6 +409,10 @@
   "hp_quad": 0.02,
   "spd": 0.01,
   "dmg": 0.12,
-  "boss_dmg": 0.06
+  "boss_dmg": 0.06,
+  "_late": "Flat-growth (hp_wave) enemies keep waves 1-4 one-shot, then grow by 1 + late_lin*n + late_quad*n^2 where n = waves past late_from (playtest 2026-11-29: damage was outgrowing fodder).",
+  "late_from": 4,
+  "late_lin": 0.06,
+  "late_quad": 0.004
  }
 }

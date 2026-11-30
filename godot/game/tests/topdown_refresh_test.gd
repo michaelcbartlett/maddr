@@ -16,11 +16,11 @@ func _run() -> void:
 	for wave in [1,8,20]:
 		run.wave=wave
 		for pair in [["boots",12.0],["kit_shrink_pill",32.0],["kit_enlarge_pill",40.0]]:
-			var expected:=roundi((float(pair[1])/3.0)*(1.0+float(run.RULES.shop.price_growth)*(wave-1)))
+			var expected:=roundi((float(pair[1])/3.0)*(1.0+float(run.RULES.shop.price_growth)*(run.shop_wave()-1)))
 			check(run.wave_price(run.ITEM[pair[0]].c)==expected,"pill offer is one third before wave scaling: "+pair[0])
 		for pair in [["shrink_pill",14.0],["enlarge_pill",18.0]]:
 			var id: String=pair[0]
-			var expected:=roundi((float(pair[1])/3.0)*(1.0+float(run.RULES.shop.price_growth)*(wave-1)))
+			var expected:=roundi((float(pair[1])/3.0)*(1.0+float(run.RULES.shop.price_growth)*(run.shop_wave()-1)))
 			run.consumables_owned[id]=true;run.consumable_charges[id]=0;run.scrap=expected
 			check(run.buy_consumable(id) and run.scrap==0 and run.consumable_charges[id]==1,"pill refill pays the reduced displayed price: "+id)
 	check(run.CONSUMABLE_PRICES.grenade==10 and run.CONSUMABLE_PRICES.disguise==14,"other consumable prices stay intact")

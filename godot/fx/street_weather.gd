@@ -21,8 +21,8 @@ var litter_clock := 0.0
 var thunder_events := 0
 
 func _ready() -> void:
-	rain=AudioStreamPlayer.new();rain.volume_db=-60.0;add_child(rain)
-	thunder=AudioStreamPlayer.new();thunder.volume_db=THUNDER_DB;add_child(thunder)
+	rain=AudioStreamPlayer.new();rain.bus="Ambience";rain.volume_db=-60.0;add_child(rain)
+	thunder=AudioStreamPlayer.new();thunder.bus="Ambience";thunder.volume_db=THUNDER_DB;add_child(thunder)
 
 func configure(owner_arena, level) -> void:
 	arena=owner_arena;outdoors=level.theme.floor=="street"

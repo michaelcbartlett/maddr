@@ -3,18 +3,46 @@
 Open `project.godot` in **Godot 4.7** and press **F5**. The main scene is `game/main.tscn`.
 The game runs entirely in Godot: no browser, JavaScript runtime, sprite exporter, or local server is needed.
 
+The depot now uses completed-wave rarity gates (Rare 2+, Epic 4+, Legendary 8+),
+guarantees a foundational upgrade in the first three shops, and lets you lock any
+offer and its price across rerolls and waves. Buying an offer reduces this shelf's
+reroll price by one quarter, rounded up; buying all four grants an automatic free
+restock. **Insider Hotline** is a unique Rare module (24 base scrap) that grants one
+free reroll immediately and renews it each wave. Free rerolls do not raise the paid
+reroll price. Recycling returns 25% of the current shop price. The Intel overlay
+also catalogs locked modules, their goals, and starting-part unlocks.
+[Shop balance notes](SHOP_BALANCE.md) explain the rarity, economy and item tuning.
+[Playtest report](PLAYTEST_REPORT.md) records the larger difficulty/progression
+sample. [Progression research](PROGRESSION_RESEARCH.md) compares Hades, Dead Cells
+and Brotato and distinguishes their permanent-power and content-unlock systems.
+
+Pulse Blaster fires a heavy shot once per trigger press. Recall Disc launches on
+one press and returns on the next, hitting once in each direction. Revolver holds
+six rounds and brings a required Reload action that can occupy X or Y; moving it
+between slots swaps the other assignment. It cannot be discarded while the weapon
+is equipped. These weapon starts unlock at reached waves 2, 4 and 5 respectively;
+normal part offers and scrap prices apply in shops. Their values are prototypes
+added after the archived balance baseline, with separate mechanic tests.
+
 Waves **6–10** take place in Northstar Bank: polished ivory marble with brass
 inlays, live character/furniture and weapon-light reflections, carved oak teller
 counters and wall panels, leather couches, coffee tables, water coolers and marble
 pilasters. Furniture has shared collision/navigation footprints and destructible
 materials. Indoor lighting replaces the street weather. Wave 5 adds the bank facade
 along the north frontage, with a little northward camera look-ahead on approach.
-Wave 10 retains Static Surge; wave 11 returns outdoors. [Bank art and prompts](art/bank/README.md)
+Wave 10 retains Static Surge; waves 11–15 return to the street. Waves 16–20 are the
+run's final heist, chosen by difficulty (`rules.json` `finale`): Petty Crook robs the
+museum, Nuisance the harbour, Menace the rooftop, Supervillain police HQ and
+Arch-Nemesis the spy HQ. These reuse the older wave themes rebuilt at the street's
+3200x2200 footprint, with even indoor light (the harbour keeps its lamp posts).
+`game/tests/finale_chapter_preview.gd` saves screenshots to `.local/finale-chapter/`. [Bank art and prompts](art/bank/README.md)
 record the generated source art and import process.
 
-Player melee weapons are currently disabled: no melee starts, shop weapons,
-dedicated upgrades or automatic bionic fist. The arm still mounts ranged and utility
-equipment. Restoring an old melee build equips the Laser, removes retired melee
+Player melee weapons are currently disabled: no melee starts, shop weapons or
+dedicated upgrades. An empty Bionic Arm automatically punches nearby enemies,
+including dogs approaching a stationary Doctor. Its targeting and contact use the
+visible body hurt shape and respect solid cover. Mounting ranged or utility
+equipment replaces that punch. Restoring an old melee build equips the Laser, removes retired melee
 modules, reimburses their current wave-scaled cost once and returns their assigned
 Intel. Data indices and archived art remain for save compatibility. The archived
 melee regression opts into its old mechanics explicitly; the normal game disables
@@ -35,9 +63,10 @@ explain the decisions; the gallery preserves the live roster and original assets
 The lab window has soft layered rain, drifting clouds and brief lightning strikes
 with delayed recorded thunder. The painted strike is removed from the sky between
 flashes; window structure, castle, moon and foreground machinery remain in place.
-Weather audio stops when leaving the lab. Buy a consumable kit once per run:
-every completed wave replenishes all owned supplies to three charges for free.
-The shop displays the automatic refill rather than charging for replacements.
+Weather audio stops when leaving the lab. Buy an ability kit once per run and
+equip it on **X / Q** or **Y / F**. Each ability recharges on its own cooldown.
+**Select/View / Tab** opens the paused loadout screen during a wave; changing
+slots preserves cooldowns. The shop also offers X and Y assignment buttons.
 Pill packs and Rejuvenation Pills cost one-third of their former base prices,
 with normal wave scaling and whole-scrap rounding. Shop ammo offers exclude
 types already carried by the primary, extra barrels or the off-hand gun.
@@ -47,7 +76,12 @@ formats, clone wake-ups, walkable lab, successive endings and the one-time perce
 title with Continue, Select Game and Settings. Continue loads directly; Select Game opens
 the four game slots. Occupied slots load their saved progress; empty slots start fresh.
 Y on a controller, Y/Delete on a keyboard, or the Delete button opens a Yes/No confirmation
-for the highlighted save, with No selected by default. Settings is a disabled placeholder for later release work. Each slot keeps its own unlocks, Intel and mission summary in
+for the highlighted save, with No selected by default. Settings is available from
+the title and pause menus, with independent master, music, effects and ambience
+volumes, mute, and separate keyboard/mouse and controller gameplay mappings.
+Preferences persist in `user://settings.cfg`, independently of game slots. Binding
+conflicts are explained before changing controls; menu navigation stays available.
+Each slot keeps its own unlocks, Intel and mission summary in
 `user://games/slot_1` through `slot_4`; Game 1 copies existing flat saves when first selected and
 leaves the originals intact. Deleting Game 1 prevents those originals from being reimported.
 Selecting an occupied slot resumes its saved run;
@@ -61,6 +95,21 @@ Disguise consumables choose randomly among police, bowler/cane, potted plant and
 
 Loading uses an animated energy relay. Sprite preparation runs on a worker so the
 animation remains responsive during the initial atlas load.
+
+The default build is a **15-wave demo**. Clearing wave 15 opens a debrief with run
+stats, replay and title actions, and a Steam wishlist button. It records demo
+completion separately from a full-game victory and clears the completed run's
+Continue checkpoint. Configure `game/steam_app_id` or `game/steam_store_url` in
+`project.godot` when the store page exists; until then the button is disabled with
+a coming-soon message. Set `game/demo_enabled=false` or launch with `--full-game`
+to play the preserved 20-wave progression. `--practice` also bypasses the demo cap.
+The title, pause, save picker, difficulty cards, settings, action loadout and HUD
+share the dark laboratory palette. The persistent HUD shows compact health/scrap,
+the current wave and the timer. Menus use concise labels without taglines,
+navigation footers or repeated rules; control mappings are listed in Settings.
+`game/tests/ui_pass_preview.gd -- --character-studio` renders the main screens into
+`.local/ui-pass/`. Player-facing copy is cataloged in the repository's `Game Text.csv`;
+use its `Your edit` column to propose replacements without losing the current text.
 
 Arena progression introduces dogs on wave 2, shield chargers on 3, detectives on 4,
 brutes on 8, pursuer drones on 11, FBI agents on 14, undercover officers on 15 and
@@ -79,9 +128,40 @@ and bleed to ten; burn refreshes its timer and retains the stronger damage rate.
 Ordinary freeze and stun do not stop those damage ticks, while time lock pauses
 the target's status clocks. Enemy resistances and immunities still apply.
 Ironclad guards wave 5, Surge wave 10, and Overdrive Ironclad wave 20; the witch is
-reserved for later difficulties. Ironclad's encounters last twice as long and advance
-on timeout. Defeating him in time records an achievement and unlocks his rewards;
-Surge and the witch retain their required-defeat gates.
+reserved for later difficulties. The first Ironclad is a required-defeat gate with
+1,800 base HP (1,530 on Petty Crook). His clock runs for twice the usual duration;
+combat continues after it expires, and the HUD says DEFEAT IRONCLAD. Overtime
+reinforcements grant no scrap or Intel and new supply crates stop, preventing
+unlimited farming. Overdrive on wave 20 still permits survival until timeout.
+Defeating the first Ironclad, including during overtime, records his achievement
+and unlocks his original rewards. Surge and the witch also require defeat.
+
+The intended first-attempt wall is Captain Ironclad: roughly 80% of new players
+should lose there. This is a design target awaiting human testing. Reaching wave 5
+discovers **Reinforced Clone**; removing 25% of his HP in one encounter discovers
+**Focused Emitter**, and removing 60% discovers **Stabilized Clone**. Fund those
+blueprints with 3, 5 and 8 banked Intel respectively to add them to the depot pool.
+Partial funding persists between runs. Each offered module still costs scrap and
+its effects last for that run. Every new Doctor starts at 30 HP and 8 damage.
+The lab and Intel catalog show these projects and their requirements. Intel picked
+up during combat stays at risk until the round clears; defeat loses that round's
+carried Intel. Clearing a round banks the carried Intel plus one guaranteed point
+in the selected game slot. Banked Intel and blueprint investments survive death.
+Intel spent rigging offers can be refunded; blueprint funding is a permanent spend.
+Current arena runs now
+award reach-wave unlocks and ordinary Intel, and carry uncollected blueprints into
+the following wave of the same run.
+
+**Luck** improves scrap-drop chances, random Intel/blueprint drops and eligible
+shop rarity, with diminishing returns. Pocket Clover costs 12 base scrap for
++10 Luck. Fortune Tonic costs 8 base scrap and is consumed on purchase for +30
+Luck through the upcoming wave and its following shop; refreshing extends its
+duration without stacking doses. Rarity gates and guaranteed rewards stay intact.
+The shop displays Luck, its updated rarity odds, and a Drink button for the tonic.
+Repulsor Rings add 60° of push coverage per purchase, stacking to a full 360°
+shockwave. At full coverage, regular enemies on every side are pushed outward.
+Cover, range, heavy resistance and boss displacement immunity still apply;
+purchased push coatings affect caught targets normally. The depot shows Push arc.
 Shop upgrades can independently coat shove or a lingering dash trail with fire,
 poison, frost, electricity or radiation. Immunities and the actual fatal damage
 type determine damage and death effects.
@@ -189,7 +269,7 @@ walking contacts, walking around the base and dash blocking. The graphical
 actual normal-mapped body pixels without a sprite tint.
 
 The pause menu also provides **Test Shrinking Pill**, **Test Enlargement Pill**, and **Test Tesla
-Coil**, granting preview charges without enabling enemy spawns. Pills last 10 seconds: shrinking
+Coil**, granting preview abilities without enabling enemy spawns. Pills last 10 seconds: shrinking
 uses 55% size and collision radius; enlargement uses 160% and allows walking over enemies explicitly
 classified `small` in `data/enemies.json` to stomp them. Flying enemies, civilians, vehicles and
 ordinary medium/large targets are excluded. Pills replace the opposite effect and refresh rather
@@ -197,7 +277,8 @@ than multiply. Expiry restores the original size, hitbox and ground contact.
 The Tesla Coil stays planted for 15 seconds. Its random 0.25–0.65-second pulses damage enemies
 between it and the player only while the player is within **240 world units** and the connection
 is clear of walls. Leaving range stops the link; re-entering reconnects while its lifetime remains.
-All three supplies also have normal depot kits and free wave-end refills in combat mode.
+Tesla Coil has a normal depot ability kit. The two size-pill kits remain hidden
+from the shop while their practice previews are available.
 
 The player uses the new scientist art from `character/art/scientist_h3`: native 128px layers,
 32 idle frames and a 34-frame walk at 24fps. Completed studies 37/38 supply the straight-arm aim
@@ -254,15 +335,19 @@ Tanks have 248-pixel tracks and span about 310 pixels including the gun, with a 
 Moving vehicles keep the same raised-roof perspective as parked cars at every heading, with round rubber
 tyres and metal hubs. Cars and tanks spawn only in City Streets and Harbour, never indoors or on rooftops.
 
-The depot has a dedicated consumable shelf: **Disguise** (14 scrap), **Grenade** (10), and **Teleport Pair**
-(18), with the normal wave price scaling. Carry up to three of each, independently of weapons and arm
-equipment. **X / Q** uses the selected supply; **D-pad Up / E** switches supplies. Y rerolls in the shop.
+The depot sells reusable abilities: **Disguise Kit** (22 base scrap), **Grenade Satchel** (24),
+**Portable Tesla Coil** (38), and **Teleport Pads** (30), with normal wave price scaling.
+Buy each once per run and assign it to **X / Q** or **Y / F**. Disguise recharges in
+16 seconds, Grenade in 6, Tesla Coil in 20, and Teleport Pads in 14 after a trip.
+**Select/View / Tab** pauses the wave to change either slot; each ability retains
+its remaining cooldown when moved or unequipped. Y rerolls only while in the shop.
 Disguise replaces the scientist with an overcoat, hat and sunglasses for four seconds, breaking enemy and
 boss pursuit and cancelling their committed attacks. Firing or throwing a grenade reveals you; shots
 already in flight remain dangerous. Grenades fly along your aim and burst after 0.85 seconds. One teleport
-kit pays for two pads: press Y once to place each, leave the pad, then enter either for one trip. Both pads
-vanish after that trip. An unused deployed kit is returned at wave end. Carried supplies survive waves;
-a fresh run clears them. Interaction checks and optional captures: `game/tests/reinforcements_test.gd`.
+ability places two pads: press its assigned button once for each, leave the pad,
+then enter either for one trip. Both pads vanish after that trip. Owned abilities
+survive waves; a fresh run clears them. Interaction checks and optional captures:
+`game/tests/reinforcements_test.gd`.
 
 **Flow:** An empty Select Game slot teleports directly into world one, skipping the lab. Waves lead to shops as before. On death, brainwaves upload to the satellite and return to a clone in the gothic lab. The 6.4-second return sequence transfers memories, drains a back vat, slides its two glass doors apart, and lets the clone tumble onto the tiles. A full black cut conceals dressing; the scientist returns in his lab coat, ready to walk to the weapon bench or teleport chamber. Continue can restore a living lab checkpoint without replaying the sequence.
 
@@ -400,8 +485,8 @@ sold while a Sustained Beam is installed. The other ammo (Bullets, Razor Blades,
   and a wave-1 income of 40–55 scrap can afford one. Parts never go into `build.items`. `build.ammo` / `build.frame`
   change, and `build.swapped[part]` marks the part as bought.
 - *Swapping and selling:* the gun's ammo and frame are listed with the installed modules in the shop. A **bought**
-  part sells for the usual 45% refund, and the run's **starting** part goes back on. Buying another part of
-  the same kind **trades in** the bought one for that 45% refund, which counts towards the price (the card shows
+  part sells for the usual 25% refund, and the run's **starting** part goes back on. Buying another part of
+  the same kind **trades in** the bought one for that 25% refund, which counts towards the price (the card shows
   "Trade in X: −⚙ n" and the net price). A starting part can't be sold and is worth nothing as a trade-in. The run's
   current and starting parts are never offered. The automatic weapon name follows swaps unless you renamed it.
 - *Across runs (Dead Cells-style):* going further unlocks parts as alternative **starting** picks in the Lab
@@ -462,7 +547,7 @@ damage and wrecks reset with the next wave. Run `game/tests/scenery_test.gd` for
 **Economy.** Cops drop scrap gears, civilians drop cash when hit (and escape at the edges), and plutonium crates
 pay scrap and heal 15%. The magnet range is the pickup stat. Starting health is **30 HP**. Income is the
 prototype's rate plus 10% (`data/rules.json` `economy.income_multiplier` = 1.1). In the **shop**, owned modules can be
-**sold** for 45% of their current price: select one, then press A or click again to confirm. The Bionic
+**sold** for 25% of their current price: select one, then press A or click again to confirm. The Bionic
 Arm can't be sold while a weapon or utility is mounted on it.
 
 **Fire and poison spread.** Burning and poisoned cops can pass the effect on, like Sickness. Each second a burning
@@ -566,7 +651,7 @@ Arch-Nemesis "died" (HP refilled) in most waves after wave 3.
   and wave 20 pays 15%. Kill counts grow about 15× over a run while prices only double, so before this the bot banked
   1,000–24,000 unspent scrap by mid-run. Crates, civilian cash and boss drops are unaffected.
 - Civilian cash is `(5 + wave)·rich` (was `6 + 2·wave`). Plutonium crates pay `4 + wave` (was `4 + 2·wave`).
-- Shop price growth is 14% per wave (was 11%). The sell refund stays at 45%.
+- Shop price growth is 14% per completed wave after the first (was 11%). The current recycling refund is 25%.
 - Result: about 40–55 scrap from wave 1, about 100–200 per wave by wave 5, and 300–1,200 per wave late. A bot
   that buys and rerolls holds about 0–100 between shops.
 
@@ -587,7 +672,7 @@ was 12%); per-hero `hp` factor)
   outlasted their waves. Contact damage on wave 20 is now 18 / 37 / 51 (Petty / Menace / Arch) where it was 52 / 60 / 68,
   so one touch no longer wipes a 30–60 HP bar.
 
-**Not changed:** controls, arena layout, art, the sell rate (45%), frame stats, and Bullets and Razor damage.
+**Not changed by that pass:** controls, arena layout, art, frame stats, and Bullets and Razor damage. The later depot overhaul sets recycling to 25%.
 
 **Starting loadout** (later the same day): runs now always start on the Laser Ray Pistol that these numbers were tuned
 around. The other ammo and frames are shop swaps or unlockable starts (see "Starting weapon, part swaps and unlocks"

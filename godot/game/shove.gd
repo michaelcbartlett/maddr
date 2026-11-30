@@ -33,6 +33,9 @@ func progress() -> float: return clampf(1.0 - t / SWING, 0.0, 1.0)
 func press() -> void: buffer_t = BUFFER
 static func available(_run) -> bool: return true
 
+static func half_arc(stats: Dictionary) -> float:
+	return clampf(HALF_ANGLE*(1.0+float(stats.get("shoveAreaPct",0.0)))+deg_to_rad(float(stats.get("shoveArcAdd",0.0)))*0.5,0.0,PI)
+
 ## `pointing` is the raw right-stick (or mouse) direction; without it the current aim is used.
 func update(a, dt: float, run, blocked: bool, pointing := NAN) -> void:
 	aim = a.P.aim if is_nan(pointing) else pointing
@@ -52,15 +55,17 @@ func _strike(a) -> void:
 	var stats: Dictionary=a.get_node("/root/Run").S
 	var coating:=Status.coating(stats,"shove")
 	var reach:=RANGE*(1.0+float(stats.get("shoveAreaPct",0.0)))
-	var arc:=minf(PI*0.85,HALF_ANGLE*(1.0+float(stats.get("shoveAreaPct",0.0))))
+	var arc:=half_arc(stats)
+	var full_circle:=arc>=PI-0.0001
 	var origin := Vector2(a.P.x, a.P.y); var forward := Vector2.from_angle(aim); var caught := 0
 	for e in a.enemies:
 		if e.dead or e.ally or e.vehicle or e.behavior in ["vex_sentry", "vex_mine"]: continue
 		var to := Vector2(e.x, e.y) - origin; var gap := to.length()
 		if gap > reach + e.r: continue
-		if gap > POINT_BLANK + e.r:
-			if absf(forward.angle_to(to)) > arc: continue
-		elif forward.dot(to) < -4.0: continue
+		if not full_circle:
+			if gap > POINT_BLANK + e.r:
+				if absf(forward.angle_to(to)) > arc: continue
+			elif forward.dot(to) < -4.0 and absf(forward.angle_to(to)) > arc: continue
 		if not a.nav.clear_segment(origin, Vector2(e.x, e.y), 0.0): continue
 		var share := lerpf(1.0, FAR_SHARE, clampf(gap / reach, 0.0, 1.0)) * (HEAVY_SHARE if e.heavy else 1.0)
 		if float(stats.get("shoveDamage",0.0))>0.0:a.hit(e,float(stats.shoveDamage),{"element":"physical"})
@@ -68,8 +73,10 @@ func _strike(a) -> void:
 		Status.apply(a,e,coating)
 		if e.dead:caught+=1;continue
 		if e.boss:caught+=1;continue # coatings apply, but bosses cannot be shoved around
-		# Mostly straight ahead with a little spread, so a crowd fans away from him.
-		_send(e, (forward * 1.6 + to.normalized()).normalized(), DISTANCE * share*(1.0+float(stats.get("shovePushPct",0.0))), [])
+		# The base palm fans forward; expanded pressure arcs repel each target away from the Doctor.
+		var direction: Vector2=(forward*1.6+to.normalized()).normalized()
+		if arc>HALF_ANGLE+0.0001:direction=to.normalized() if gap>0.001 else forward
+		_send(e, direction, DISTANCE * share*(1.0+float(stats.get("shovePushPct",0.0))), [])
 		caught += 1
 	waves.append({"at": origin, "aim": aim, "t": 0.22,"reach":reach,"arc":arc,"color":Status.color(coating)})
 	a.snd("punch" if caught > 0 else "throw")
@@ -127,9 +134,10 @@ func _slam(a, e, run, scale: float, stun: float) -> void:
 ## Thin ripples of air leaving the palm. The palm's place is read once, when its first ripple is drawn.
 func draw(g: Node2D, a) -> void:
 	for w in waves:
-		if not w.has("palm"): w.palm = a.villain.rig.palm_global(); w.aim = aim
+		var full_circle: bool=float(w.get("arc",HALF_ANGLE))>=PI-0.0001
+		if not w.has("palm"): w.palm = Vector2(w.at) if full_circle else a.villain.rig.palm_global(); w.aim = aim
 		var k: float = 1.0 - w.t / 0.22
-		var reach: float = maxf(40.0, float(w.get("reach",RANGE)) - Vector2(w.at).distance_to(w.palm) + 12.0)
+		var reach: float = float(w.get("reach",RANGE)) if full_circle else maxf(40.0, float(w.get("reach",RANGE)) - Vector2(w.at).distance_to(w.palm) + 12.0)
 		for ring in 3:
 			var radius := lerpf(3.0, reach, clampf(k * 1.15 - ring * 0.13, 0.0, 1.0))
-			g.draw_arc(w.palm, radius, w.aim - float(w.get("arc",HALF_ANGLE)), w.aim + float(w.get("arc",HALF_ANGLE)), 18, Color(w.get("color",Color("#c2e6ff")), 0.55 * (1.0 - k) * (1.0 - ring * 0.28)), 1.5 - ring * 0.35, true)
+			g.draw_arc(w.palm, radius, w.aim - float(w.get("arc",HALF_ANGLE)), w.aim + float(w.get("arc",HALF_ANGLE)), 64 if full_circle else 18, Color(w.get("color",Color("#c2e6ff")), 0.55 * (1.0 - k) * (1.0 - ring * 0.28)), 1.5 - ring * 0.35, true)

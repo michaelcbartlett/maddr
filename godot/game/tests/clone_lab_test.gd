@@ -42,6 +42,17 @@ func _run() -> void:
 			check(view.rig.rest_pivot.visible and view.rig.rest_arm.texture!=null and not view.rig.gun_pivot.visible,"lab scientist keeps the relaxed sleeve and hand while unarmed")
 	check(lab.doctor.rig.body.texture==lab.reflected_doctor.rig.body.texture,"the reflected body uses the same live animation frame")
 	check(lab._walk(lab.READY,Vector2(-250,0))==lab.READY,"foreground worktables block walking through their artwork")
+	check(lab.depth_scale(510.0)>lab.depth_scale(330.0)*1.25,"the Doctor grows as he walks toward the camera")
+	check(lab.doctor.light_mask==lab.DOCTOR_LIGHT_MASK and lab.chamber_light.range_item_cull_mask==lab.DOCTOR_LIGHT_MASK,"room lights only touch the Doctor, not the painted plates or HUD")
+	check(lab.guide_chamber,"the chamber beacon guides a slot that has not launched from the lab yet")
+	lab.feet=Vector2(330,345);lab.tick(1.0);var left_camera: Vector2=lab.camera
+	lab.feet=Vector2(690,420);lab.tick(1.0)
+	check(left_camera.x<0.0 and lab.camera.x>0.0 and absf(lab.camera.x)<=lab.CAMERA_PAN.x,"the lab camera pans gently toward the Doctor")
+	check(lab.room_front.position==Vector2.ZERO,"foreground worktables stay locked to the room so their cut-out never tears")
+	check((lab.room_back.material as ShaderMaterial).get_shader_parameter("sky_shift").x>0.0,"the storm sky provides the parallax instead")
+	var tube_before: float=lab.tube_clock;lab.tick(0.5)
+	check(is_equal_approx(lab.tube_clock-tube_before,0.5),"teleport tube rings run on their own clock")
+	lab.feet=lab.READY
 	var walk_to_chamber: Vector2=lab.READY
 	for i in 10:walk_to_chamber=lab._walk(walk_to_chamber,(lab.PORTAL_ENTRY-lab.READY)/10.0)
 	check(walk_to_chamber.distance_to(lab.PORTAL_ENTRY)<1.0,"the visible floor provides an unobstructed route to the chamber")
@@ -59,5 +70,6 @@ func _run() -> void:
 	lab.enter_chamber();lab.tick(1.3)
 	check(scene.state=="play" and scene.arena.P.hp>0 and run.wave==1,"the clone starts a fresh healthy wave one")
 	check(run.save_slots.summary(1).runs_started==2,"only entering the chamber counts the next run")
+	lab.begin();check(not lab.guide_chamber,"the chamber beacon retires after the first launch from the lab")
 	scene._game_over(true);check(scene.state=="over","victory keeps its result screen and skips the death relay")
 	scene.free();print("CLONE LAB TESTS: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

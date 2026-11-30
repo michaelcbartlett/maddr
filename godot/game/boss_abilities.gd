@@ -1,16 +1,17 @@
 extends RefCounted
-## Boss blueprint rewards: a secondary seeker rack and B-button movement attacks.
+## Boss blueprint rewards: a secondary seeker rack and X/Y movement abilities.
 const Viper = preload("res://game/viper_boss.gd")
 const Geometry = preload("res://game/shot_geometry.gd")
 const RARE_DROP_CHANCE := 0.2
 
 static func drop_rewards(a, hero: String, at: Vector2, rare_roll: float) -> void:
+	var current_run = Engine.get_main_loop().root.get_node("Run")
 	if hero == "viper":
 		a.drop_blueprint("seeker_rack", at)
-		if rare_roll < RARE_DROP_CHANCE: a.drop_blueprint("zigzag", at + Vector2(38,0))
+		if rare_roll < current_run.luck_chance(RARE_DROP_CHANCE): a.drop_blueprint("zigzag", at + Vector2(38,0))
 	elif hero == "ironclad":
 		a.drop_blueprint("boots", at)
-		if rare_roll < RARE_DROP_CHANCE: a.drop_blueprint("iron_slam", at + Vector2(38,0))
+		if rare_roll < current_run.luck_chance(RARE_DROP_CHANCE): a.drop_blueprint("iron_slam", at + Vector2(38,0))
 
 static func targets(a, center: Vector2, radius: float) -> Array:
 	var foes: Array = a.enemies.filter(func(e): return not e.dead and not e.ally and not e.civ and center.distance_to(Vector2(e.x,e.y)) <= radius)
@@ -58,7 +59,7 @@ static func update_rocket(a, p: Dictionary, dt: float) -> void:
 
 static func start_action(a, kind: String) -> bool:
 	if kind == "teleport": return a.consumables.place_pad(a)
-	if not a.boss_move.is_empty() or a.action_cooldown > 0.0: return false
+	if kind not in ["zigzag", "iron_slam"] or not a.boss_move.is_empty() or a.consumables.cooldown(kind) > 0.0: return false
 	var origin := Vector2(a.P.x,a.P.y)
 	var direction: Vector2 = a.get_node("/root/Controls").move_vec()
 	if direction.length() < 0.2: direction = Vector2.from_angle(a.P.aim)
@@ -76,6 +77,7 @@ static func start_action(a, kind: String) -> bool:
 	a.P.disguise_t = 0.0; a.grapple.reset()
 	a.boss_move = {"kind":kind, "points":points, "cursor":0, "hit":{}, "time":0.0, "origin":origin}
 	a.action_cooldown = 7.0 if kind == "zigzag" else 10.0
+	a.consumables.cooldowns[kind] = a.action_cooldown
 	a.snd("charge" if kind == "zigzag" else "leap")
 	return true
 

@@ -3,6 +3,7 @@ extends Control
 signal completed
 const DURATION:=5.0
 const GREEN:=Color("#83ffb0")
+const NUB:=Vector2(477,290) ## bottom port of the satellite sprite drawn at (480,210)
 const SATELLITE=preload("res://art/relay/satellite.png")
 var satellite_region:=Rect2i()
 var satellite_size:=Vector2.ZERO
@@ -59,8 +60,8 @@ func _wave(from: Vector2,to: Vector2,progress: float,power:=1.0) -> void:
 func _update_ray() -> void:
 	var orbit_mix:=smoothstep(1.4,1.9,elapsed)
 	if elapsed<1.65:_wave(head,Vector2(head.x,-30),smoothstep(0.55,1.05,elapsed),1.0-orbit_mix)
-	elif elapsed<3.1:_wave(Vector2(480,580),Vector2(488,160),smoothstep(1.65,2.8,elapsed))
-	else:_wave(Vector2(495,241),Vector2(680,580),smoothstep(3.1,4.6,elapsed))
+	elif elapsed<3.1:_wave(Vector2(477,580),NUB,smoothstep(1.65,2.8,elapsed))
+	else:_wave(NUB,Vector2(680,580),smoothstep(3.1,4.6,elapsed))
 	transition.color=Color(0,0,0,smoothstep(4.6,5.0,elapsed))
 
 func _battlefield(opacity: float) -> void:
@@ -87,7 +88,7 @@ func _orbit(opacity: float) -> void:
 	for i in 4:draw_arc(Vector2(430+i*75,1015+i*8),650,PI*1.25,PI*1.75,48,Color(0.5,0.7,0.85,opacity*0.11),5,true)
 	_satellite(Vector2(480,210),opacity)
 	var pulse:=0.5+0.5*sin(elapsed*9)
-	draw_arc(Vector2(488,160),15+pulse*5,0,TAU,32,Color(GREEN,opacity*0.3),1.5,true)
+	draw_arc(NUB,15+pulse*5,0,TAU,32,Color(GREEN,opacity*0.3),1.5,true)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#080f22"))

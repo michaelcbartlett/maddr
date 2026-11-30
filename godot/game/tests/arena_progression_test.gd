@@ -4,6 +4,8 @@ func _initialize() -> void: call_deferred("_run")
 func check(ok: bool, label: String) -> void:
 	if not ok: failures += 1; push_error(label)
 func _run() -> void:
+	# This regression exercises the full campaign; the public demo has its own ending test.
+	ProjectSettings.set_setting("game/demo_enabled",false)
 	var scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); scene.arena.set_process(false)
 	var run = root.get_node("Run")
