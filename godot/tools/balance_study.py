@@ -2,6 +2,7 @@
 
 Example: python godot/tools/balance_study.py --godot C:/Tools/Godot_console.exe
 No production tuning or player profile is changed. Each job has private APPDATA.
+Generated enemy-sheet caches are removed when each Godot process exits.
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import time
 
@@ -23,6 +25,23 @@ CELLS = {
     "delayed_defense": ("reference", "defense", 0.30, 0.25),
     "delayed_aim_defense": ("slower", "defense", 0.30, 0.25),
 }
+
+
+def clear_profile_sheet_cache(appdata: Path) -> None:
+    """Discard only rebuildable atlases from this study's private profile."""
+    workspace = ROOT.resolve()
+    study_root = (workspace / ".local/study-appdata").resolve()
+    profile = appdata.resolve()
+    cache = appdata / "Godot/app_userdata/The Diabolical Doctor/enemy_sheets"
+    target = cache.resolve()
+    if (not study_root.is_relative_to(workspace) or
+            profile == study_root or not profile.is_relative_to(study_root) or
+            not target.is_relative_to(profile) or not target.is_relative_to(study_root)):
+        raise ValueError(f"Refusing cache cleanup outside a private study profile: {cache}")
+    if cache.is_symlink() or (hasattr(cache, "is_junction") and cache.is_junction()):
+        raise ValueError(f"Refusing linked sheet cache: {cache}")
+    if cache.exists():
+        shutil.rmtree(target)
 
 
 def source_manifest() -> dict[str, str]:
@@ -67,9 +86,13 @@ def main() -> None:
                    "--waves", str(waves), "--tag", tag, "--output-dir", str(out)]
         log_path = out / f"{tag}.log"
         then = time.monotonic()
-        with log_path.open("w", encoding="utf-8") as log:
-            completed = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
-                                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=1200)
+        try:
+            with log_path.open("w", encoding="utf-8") as log:
+                completed = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=1200)
+        finally:
+            # subprocess.run waits for exit (and kills/waits on timeout) before cleanup.
+            clear_profile_sheet_cache(appdata)
         log_text = log_path.read_text(encoding="utf-8", errors="replace")
         path = out / f"{tag}.json"
         record = {"tag": tag, "cell": cell, "seed": seed, "waves": waves, "exit_code": completed.returncode,

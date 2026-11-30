@@ -15,6 +15,9 @@ also catalogs locked modules, their goals, and starting-part unlocks.
 [Playtest report](PLAYTEST_REPORT.md) records the larger difficulty/progression
 sample. [Progression research](PROGRESSION_RESEARCH.md) compares Hades, Dead Cells
 and Brotato and distinguishes their permanent-power and content-unlock systems.
+The balance-study runner removes each finished test profile's generated enemy
+atlases, while preserving reports and profile data. These caches otherwise cost
+about 150 MiB per attempt and can accumulate several GiB across a study.
 
 Pulse Blaster fires a heavy shot once per trigger press. Recall Disc launches on
 one press and returns on the next, hitting once in each direction. Revolver holds
