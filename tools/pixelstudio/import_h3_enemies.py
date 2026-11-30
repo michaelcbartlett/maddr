@@ -85,7 +85,7 @@ def extend(n,alpha):
 
 def build(kind):
     spec=KINDS[kind];out=ART/kind
-    backup=ROOT/'export/pixelstudio'/('previous-'+kind)
+    backup=ROOT/'.local/art-backups'/('previous-'+kind)
     if out.exists() and not backup.exists():shutil.copytree(out,backup)
     out.mkdir(parents=True,exist_ok=True)
     for old in out.glob(kind+'_*'):old.unlink()

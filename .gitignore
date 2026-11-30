@@ -5,3 +5,13 @@ godot/build/
 .claude/settings.local.json
 *.tmp
 Thumbs.db
+__pycache__/
+*.py[cod]
+
+# Generated art snapshots; current art and editable sources remain tracked.
+/export/pixelstudio/before-ready-roster-*/
+/export/pixelstudio/before-full-review-*/
+/export/pixelstudio/before-dog-hole-fix/
+/export/pixelstudio/*.before-*/
+/export/pixelstudio/previous-*/
+/export/comfyui/**/_before-*/

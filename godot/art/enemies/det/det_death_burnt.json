@@ -820,5 +820,5 @@
     112,
     116
   ],
-  "review_note": "Removed one stretched transition frame (former atlas frame 18); exact source/normal frame correspondence preserved. Original atlas backed up under export/pixelstudio/before-full-review-det-ash."
+  "review_note": "Removed one stretched transition frame (former atlas frame 18); exact source/normal frame correspondence preserved. Original atlas is preserved in Git at 3a788734:export/pixelstudio/before-full-review-det-ash."
 }

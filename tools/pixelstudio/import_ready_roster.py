@@ -182,7 +182,7 @@ def build(kind):
         provenance.append({'state':state,'source':clip['id'],'frames':len(indices),'note':spec['notes'].get(state,'')})
         print(kind,state,len(indices),'matched MoGe frames',flush=True)
     core.CELL,core.ORIGIN=normal_cell
-    target=ROOT/'godot/art/enemies'/kind;backup=ROOT/'export/pixelstudio'/('before-ready-roster-'+kind)
+    target=ROOT/'godot/art/enemies'/kind;backup=ROOT/'.local/art-backups'/('before-ready-roster-'+kind)
     if target.exists() and not backup.exists():shutil.copytree(target,backup)
     target.mkdir(parents=True,exist_ok=True)
     for state in spec['clips']:
