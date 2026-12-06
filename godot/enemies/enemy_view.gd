@@ -9,6 +9,7 @@ const Flash = preload("res://enemies/muzzle_flash.gd")
 const Fx = preload("res://enemies/enemy_fx.gd")
 const Vehicles = preload("res://enemies/vehicle_view.gd")
 const ClayGround = preload("res://enemies/clay_ground.gd")
+const PsychicArt = preload("res://enemies/psychic_art.gd")
 
 const TINT_FLASH := Color(1, 1, 1, 0.85)
 const TINT_ALLY := Color("#c46bff", 0.5)
@@ -46,6 +47,14 @@ static func update(e) -> void:
 		g.speed = lerpf(g.speed, minf(v, 600.0), 0.35)
 		g.moving = v > 12.0
 	g.px = e.x; g.py = e.y
+	# Render-only timers for the spring squash: time since the last fresh hit and since a facing flip.
+	var flash: float = e.flash
+	if flash > float(g.get("last_flash", 0.0)) + 0.0001: g.hit_age = 0.0
+	else: g.hit_age = float(g.get("hit_age", 9.0)) + dt
+	g.last_flash = flash
+	if int(g.get("last_face", e.face)) != int(e.face): g.turn_age = 0.0
+	else: g.turn_age = float(g.get("turn_age", 9.0)) + dt
+	g.last_face = e.face
 	g.shot_t += dt; g.blink_t += dt; g.throw_t += dt; g.land_t += dt
 	# detect gameplay events by watching cooldowns reset (no gameplay hooks needed)
 	if e.ranged and e.behavior == "" and e.shoot_cd > g.shoot_cd + 0.5: g.shot_t = 0.0; _fire_flash(e, g)
@@ -74,6 +83,19 @@ static func muzzle_local(e, anchor := "muzzle") -> Vector2:
 static func muzzle_world(e, anchor := "muzzle") -> Vector2:
 	return Vector2(e.x,e.y) + muzzle_local(e,anchor)
 
+static func drone_lens_world(e) -> Vector2:
+	var sheet := EnemyArt.sheet(sprite_key(e))
+	var g: Dictionary = e.gfx
+	var foot := Vector2(0, sheet.foot - float(g.get("lift", 0.0)))
+	var lens := Fx.drone_lens(sheet, g.get("state", "idle"), g.get("frame", 0), e.face)
+	return Vector2(roundf(e.x), roundf(e.y)) + foot + (g.get("jitter", Vector2.ZERO) as Vector2) + lens * _squash(e)
+
+static func add_drone_light(e, pool: LightPool, clock: float) -> void:
+	var lamp := drone_lens_world(e)
+	var pulse := Fx.drone_pulse(clock, roundf(e.x))
+	var scale := 0.5 if e.shrunk_t > 0.0 else 1.0
+	pool.add(lamp + Vector2(10 * e.face, 19) * scale, Fx.DRONE_LAMP, 0.8 * pulse, 70.0 * scale, 30.0)
+
 static func _fire_flash(e, g: Dictionary, shot_direction := Vector2.ZERO, anchor := "muzzle", flash_key := "flash", color := Color("#ffb347")) -> void:
 	if not g.has(flash_key): return
 	var at := muzzle_local(e,anchor)
@@ -91,6 +113,7 @@ static func native(e) -> bool:
 static var _heights: Dictionary = {}
 ## Drawn height of the standing sprite, in world px.
 static func body_height(e) -> float:
+	if _psychic_still(e): return PsychicArt.HEIGHT * (0.5 if e.shrunk_t > 0.0 else 1.0)
 	var key := sprite_key(e)
 	if not _heights.has(key):
 		var sheet := EnemyArt.sheet(key)
@@ -99,7 +122,8 @@ static func body_height(e) -> float:
 		_heights[key] = (Sheets.frame_origin(sheet, "idle").y - used.position.y) / Sheets.frame_density(sheet, "idle")
 	return float(_heights[key]) * (0.5 if e.shrunk_t > 0.0 else 1.0)
 
-static func foot_y(e) -> float: return e.y + float(EnemyArt.sheet(sprite_key(e)).foot)
+static func foot_y(e) -> float:
+	return e.y + (PsychicArt.FOOT if _psychic_still(e) else float(EnemyArt.sheet(sprite_key(e)).foot))
 ## Just above the head: health bars, damage numbers and status marks.
 static func head_y(e) -> float:
 	if e.vehicle or e.fly: return e.y - e.r
@@ -109,7 +133,7 @@ static func head_y(e) -> float:
 const BODY_RADIUS := 16.0
 static func hurt_shape(e) -> Dictionary:
 	var at := Vector2(e.x, e.y)
-	if e.vehicle or e.boss or e.civ or not native(e): return {"low": at, "high": at, "r": e.r}
+	if e.hero != "psychic" and (e.vehicle or e.boss or e.civ or not native(e)): return {"low": at, "high": at, "r": e.r}
 	var k := 0.5 if e.shrunk_t > 0.0 else 1.0
 	var radius := BODY_RADIUS * k; var foot := foot_y(e)
 	return {"low": Vector2(e.x, foot - radius), "high": Vector2(e.x, foot - body_height(e) + radius), "r": radius}
@@ -199,6 +223,11 @@ static func _pick_native(e, g: Dictionary) -> void:
 	g.lift = 0.0; g.jitter = Vector2.ZERO; g.tint = tint
 
 static func _pick(e, g: Dictionary, t: float) -> void:
+	if e.retreat_t > 0.0:
+		g.state = "run" if Sheets.EditedArt.has(e.spr, "run") else "walk"
+		g.frame = _native_frame(e, g, g.state) if native(e) else int(t * 14.0)
+		g.lift = 0.0; g.jitter = Vector2.ZERO; g.tint = Color.TRANSPARENT
+		return
 	if not e.civ and not e.boss and not e.vehicle and native(e):
 		_pick_native(e, g)
 		return
@@ -275,6 +304,7 @@ static func locomotion(kind: String, g: Dictionary, moving: bool, dt: float, gai
 	var count := int(Sheets.EditedArt.clip(kind, phase).get("metadata", {}).get("frame_count", 1))
 	return [phase, int(floor(elapsed * fps + 0.000001)) % count]
 
+const PSYCHIC_REVEAL := 0.5
 static func _boss_state(e, g: Dictionary, t: float, st: String, fi: int) -> Array:
 	var lift := 0.0; var jitter := Vector2.ZERO
 	match e.hero:
@@ -285,6 +315,19 @@ static func _boss_state(e, g: Dictionary, t: float, st: String, fi: int) -> Arra
 			elif e.action_phase in ["witch_beam_windup","witch_beam"]:st="channel"
 			elif e.action_phase=="witch_recover":st="idle"
 			fi=_native_frame(e,g,st)
+		"psychic":
+			# Mirage: walk in, backpedal when crowded, gather (windup), push (blast), then ease back (recover).
+			var crowded: bool = e.A != null and e.A.P != null and Vector2(e.A.P.x - e.x, e.A.P.y - e.y).length() < 180.0
+			st = ("backpedal" if crowded else "walk") if g.speed > 12.0 else "idle"
+			# Leaving the cloak she rises out of a crouch and fades in; the force warning is already on the floor.
+			g.reveal_t = 0.0 if e.psychic.cloaked else float(g.get("reveal_t", 9.0)) + float(g.get("dt", 0.0))
+			g.alpha = smoothstep(0.0, 0.18, g.reveal_t) if g.reveal_t < 0.18 else 1.0
+			if e.psychic.cloaked: st = "idle"
+			elif g.reveal_t < PSYCHIC_REVEAL and Sheets.EditedArt.has(e.spr, "reveal"): st = "reveal"
+			elif e.action_phase == e.PsychicBoss.WINDUP: st = "windup"
+			elif e.action_phase == e.PsychicBoss.RECOVER:
+				st = "blast" if e.action_t > e.PsychicBoss.RECOVER_TIME - 0.45 else "recover"
+			fi = _native_frame(e, g, st)
 		"vex":
 			if e.action_phase == "vex_aim": st = "aim"; fi = 1 if e.action_t < 0.4 else 0
 			elif e.action_phase == "vex_burst": st = "attack"; fi = 1
@@ -362,6 +405,10 @@ static func _boss_light(e, g: Dictionary, t: float) -> void:
 
 ## The lit sprite (called from Enemy._draw()).
 static func draw(e) -> void:
+	if e.psychic != null and e.psychic.cloaked: return
+	if _psychic_still(e):
+		_draw_psychic(e)
+		return
 	var g: Dictionary = e.gfx
 	if not g.has("state") or not g.has("lift"): update(e)
 	e.Tactics.draw_warning(e)
@@ -390,14 +437,27 @@ static func draw(e) -> void:
 	var sq := _squash(e)
 	if sq != Vector2.ONE:   # scaled about the foot point, so the feet stay planted on the shadow
 		e.draw_set_transform(at, 0.0, sq)
-		draw_sprite(e, sheet, g.state, g.frame, Vector2.ZERO, e.face, g.tint)
+		draw_sprite(e, sheet, g.state, g.frame, Vector2.ZERO, e.face, g.tint, g.get("alpha", 1.0))
 		e.draw_set_transform(Vector2.ZERO)
 	else:
-		draw_sprite(e, sheet, g.state, g.frame, at, e.face, g.tint)
+		draw_sprite(e, sheet, g.state, g.frame, at, e.face, g.tint, g.get("alpha", 1.0))
 	if e.civ and e.panic and sin(e.A.time * 12.0 + e.juke) > 0.0:
 		var head := Sheets.anchor(sheet, g.state, g.frame, "head", Vector2(0, -44))
 		var hx: float = at.x + head.x * e.face; var hy: float = at.y + head.y - 20.0
 		e.draw_rect(Rect2(hx - 1, hy, 3, 7), Color.WHITE); e.draw_rect(Rect2(hx - 1, hy + 9, 3, 2), Color.WHITE)
+
+## Sandra falls back to her illustrated still only when her imported clips are missing.
+static func _psychic_still(e) -> bool:
+	return e.hero == "psychic" and not Sheets.EditedArt.has("hero_psychic", "idle")
+
+static func _draw_psychic(e) -> void:
+	var at := Vector2(0, PsychicArt.FOOT)
+	var lift := 4.0 + sin(e.A.time * 4.5) * 3.0
+	e.draw_ellipse(at, 26, 8, Color(0.025, 0.016, 0.05, 0.31))
+	var pose := Vector2.ONE * (0.5 if e.shrunk_t > 0.0 else 1.0)
+	if e.action_phase == e.PsychicBoss.WINDUP: pose *= Vector2(0.97, 1.04)
+	if e.flash > 0.0: pose *= Vector2(1.03, 0.96)
+	PsychicArt.draw_sprite(e, at - Vector2(0, lift), e.face, Color.WHITE, pose)
 
 ## Brief squash and stretch for weight: stretch while winding up a blow, squash on impact and when hit.
 static func _squash(e) -> Vector2:
@@ -406,6 +466,17 @@ static func _squash(e) -> Vector2:
 
 static func _squash_pose(e) -> Vector2:
 	if e.boss or e.vehicle or e.civ or e.frozen_t > 0.0 or e.time_lock > 0.0: return Vector2.ONE
+	var g: Dictionary = e.gfx
+	var spring := Vector2.ONE
+	# A damped spring after each hit (wide → tall → settle) instead of a one-frame squash.
+	var hit_age := float(g.get("hit_age", 9.0))
+	if hit_age < 0.3:
+		var k := exp(-hit_age * 14.0) * cos(hit_age * 38.0) * 0.12
+		spring *= Vector2(1.0 + k, 1.0 - k)
+	# Turning around: a quick narrow squeeze sells the flip between mirrored frames.
+	var turn_age := float(g.get("turn_age", 9.0))
+	if turn_age < 0.12: spring.x *= lerpf(0.8, 1.0, turn_age / 0.12)
+	if spring != Vector2.ONE: return spring
 	if e.flash > 0.0: return Vector2(1.1, 0.9)
 	if not e.strike_profile().is_empty(): return Vector2.ONE
 	if e.action_phase == "swing": return Vector2(0.94, 1.07)
@@ -415,6 +486,12 @@ static func _squash_pose(e) -> Vector2:
 ## Draws one frame with its foot point at `at` (node space). Left-facing sprites use the baked mirror
 ## atlas (normal x inverted), so they stay on their shadow and light correctly.
 static func draw_sprite(ci: CanvasItem, sheet: Dictionary, state: String, index: int, at: Vector2, face: int, tint := Color(0, 0, 0, 0), alpha := 1.0) -> void:
+	var sprite := _sprite_region(sheet, state, index, at, face)
+	ci.draw_texture_rect_region(sprite.tex, sprite.dest, sprite.src, Color(1, 1, 1, alpha))
+	if tint.a > 0.0:
+		ci.draw_texture_rect_region(sprite.sil, sprite.dest, sprite.src, Color(tint.r, tint.g, tint.b, tint.a * alpha))
+
+static func _sprite_region(sheet: Dictionary, state: String, index: int, at: Vector2, face: int) -> Dictionary:
 	var src := Sheets.frame(sheet, state, index)
 	var o := Sheets.frame_origin(sheet, state)
 	var d := Sheets.frame_density(sheet, state)   # texels per world px (2 for clay)
@@ -424,9 +501,28 @@ static func draw_sprite(ci: CanvasItem, sheet: Dictionary, state: String, index:
 		src = Rect2(sheet.width - src.position.x - src.size.x, src.position.y, src.size.x, src.size.y)
 		dest = Rect2(at.x - (src.size.x - 1.0 - o.x) / d, at.y - o.y / d, src.size.x / d, src.size.y / d)
 		tex = sheet.tex_l; sil = sheet.sil_l
-	ci.draw_texture_rect_region(tex, dest, src, Color(1, 1, 1, alpha))
-	if tint.a > 0.0:
-		ci.draw_texture_rect_region(sil, dest, src, Color(tint.r, tint.g, tint.b, tint.a * alpha))
+	return {"tex": tex, "sil": sil, "dest": dest, "src": src, "density": d}
+
+static func death_snapshot(e) -> Dictionary:
+	var sheet := EnemyArt.sheet(sprite_key(e))
+	var state: String = e.gfx.get("state", "idle")
+	var index: int = e.gfx.get("frame", 0)
+	var snapshot := _sprite_region(sheet, state, index, Vector2.ZERO, e.face)
+	snapshot.foot = Vector2(roundf(e.x), roundf(e.y) + float(sheet.foot)) + e.gfx.get("jitter", Vector2.ZERO)
+	snapshot.lift = e.gfx.get("lift", 0.0)
+	var facing := Vector2(e.face, 1)
+	var height := body_height(e)
+	snapshot.head = Sheets.anchor(sheet, state, index, "head", Vector2(0, -height + 9.0)) * facing
+	snapshot.chest = Sheets.anchor(sheet, state, index, "chest", Vector2(0, -height * 0.55)) * facing
+	snapshot.near_hand = Sheets.anchor(sheet, state, index, "hand_n", Vector2(16, -height * 0.5)) * facing
+	snapshot.far_hand = Sheets.anchor(sheet, state, index, "hand_f", Vector2(-16, -height * 0.5)) * facing
+	snapshot.scale = 0.5 if e.shrunk_t > 0.0 else 1.0
+	return snapshot
+
+static func draw_death_fragment(canvas: CanvasItem, snapshot: Dictionary, region: Rect2, alpha: float, offset := Vector2.ZERO) -> void:
+	if not region.has_area(): return
+	var src := Rect2(snapshot.src.position + (region.position - snapshot.dest.position) * snapshot.density, region.size * snapshot.density)
+	canvas.draw_texture_rect_region(snapshot.tex, Rect2(region.position + offset, region.size), src, Color(1, 1, 1, alpha))
 
 ## The fatal damage chooses the special animation, not unrelated active statuses.
 static func corpse_mode(e) -> String:
@@ -441,7 +537,7 @@ static func corpse_mode(e) -> String:
 
 ## Called when a dead enemy leaves the tree: leaves a short-lived corpse playing the death animation.
 static func leave_corpse(e) -> void:
-	if not e.dead or e.hp > 0.0: return   # escaped civilians / wave clear despawns leave nothing
+	if e.type == "k9" or not e.dead or e.hp > 0.0: return
 	if e.gfx.get("skip_corpse",false): return
 	var parent: Node = e.get_parent()
 	if parent == null or parent.is_queued_for_deletion() or not parent.is_inside_tree(): return
@@ -453,7 +549,7 @@ static func leave_corpse(e) -> void:
 		c.launch(e.gfx.death_launch)
 	if e.gfx.get("beam_hole",false) and c.mode=="":
 		c.arena=e.A
-		c.burn_hole(clampf(e.r*0.3,3.0,7.0))
+		c.burn_hole(clampf(e.r * 0.32, 4.0, 7.0))
 	if e.ebola_t>0.0 and c.mode not in ["shatter","vaporize"]:
 		c.arena = e.A; c.infection_dps = e.ebola_dps; c.infection_radius = clampf(e.r+8.0,18.0,32.0)
 	if e.vehicle: c.vehicle_angle = e.aim_dir.angle(); c.vehicle_kind = e.type; c.face = 1

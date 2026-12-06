@@ -3,7 +3,7 @@
   "native": true,
   "kind": "medic",
   "animation": "walk",
-  "frame_width": 77,
+  "frame_width": 79,
   "frame_height": 107,
   "frame_count": 16,
   "fps": 12,
@@ -27,7 +27,7 @@
   ],
   "origin": [
     38,
-    96
+    95
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "602-paramedic-male-walk",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\602-paramedic-male-walk\\141357_00001_audio.mp4",
-  "source_sha256": "0f7989e58dab2c60198f3e1743877d70b53392d3af21e1e9a03a1d66329a3b02",
+  "source_clip": "802-illustrated-medic-male-walk",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\802-illustrated-medic-male-walk\\104100_00001_audio.mp4",
+  "source_sha256": "585e16a058cb5a93052e86f3d82ba3c7e8ee0934ca1789e52f9882b7407b4293",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "c0cef176513d15e28e635edc",
-    "234ddb147fe2d6efe2d9c6c3",
-    "513759d71031689fbe6b395e",
-    "589d3bb0a901ccc414251120",
-    "334da6bab2af1fa2084d658e",
-    "54ceae2f841323c12a9c7e06",
-    "fe832a28d111750d8036c1d8",
-    "2d03f938b3fb5cd1852097d7",
-    "89e4017e884c95baf1dbb722",
-    "7be5e69a41649ea6578a894f",
-    "d7e8f6b80e9b3bdb7255cc35",
-    "25bbd6896d27ce261d30a919",
-    "b5665c2ce631d7d4e02a091e",
-    "ac0d42a6e3b0421137872b7a",
-    "d601efa5ae6bc3767f8224cd",
-    "62354b253c63ee6aa8496961"
+    "1fa33efef4efeb5b4209345a",
+    "109d56744cd25c9c615eb24d",
+    "eac6df8f35cf404b82d63bc6",
+    "c3e2c8380919d3b77a96def1",
+    "e5f9a70f51d37dd30e0b9a9b",
+    "00d90569cd952620769a87bc",
+    "b46127d687eff760d2253114",
+    "ab5885f51943a3a7bc480f19",
+    "0155590f1ee4564d71506e2e",
+    "50d69851761cd0aa11350515",
+    "a29bde76c63e6768cec43ab7",
+    "1f897320f1e7685ea5b22089",
+    "773647c1edf3258f1b9423f9",
+    "ed5aad4e886873e13c8e2371",
+    "b45d7e8ecb7afb75a3e1121d",
+    "bcf672d9ac00c42cea891e64"
   ]
 }

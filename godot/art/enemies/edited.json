@@ -14,7 +14,8 @@
     "death",
     "death_poison",
     "death_melt",
-    "death_burnt"
+    "death_burnt",
+    "death_launch"
   ],
   "swat": [
     "walk",
@@ -289,7 +290,9 @@
     "death_poison",
     "death_melt",
     "death_burnt",
-    "death_launch"
+    "death_launch",
+    "backpedal",
+    "flee"
   ],
   "medic_female": [
     "idle",
@@ -308,7 +311,9 @@
     "death_poison",
     "death_melt",
     "death_burnt",
-    "death_launch"
+    "death_launch",
+    "backpedal",
+    "flee"
   ],
   "cop_clay": [
     "idle",
@@ -324,5 +329,27 @@
     "walk",
     "shoot",
     "attack"
+  ],
+  "hero_psychic": [
+    "idle",
+    "walk",
+    "backpedal",
+    "flee",
+    "cornered",
+    "reveal",
+    "cast",
+    "windup",
+    "blast",
+    "recover",
+    "hurt",
+    "frozen",
+    "death",
+    "death_poison",
+    "death_melt",
+    "death_burnt",
+    "death_launch",
+    "vanish",
+    "stagger",
+    "stunned"
   ]
 }

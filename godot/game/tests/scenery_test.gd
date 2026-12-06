@@ -85,6 +85,7 @@ func _run() -> void:
 	_tick(0.85)
 	_check(other.broken and a.booms.size() == 3, "the neighbouring car explodes after its own warning")
 	# All solid theme props react to hits, preserve cases' loot, and release their routes.
+	var sounds = root.get_node("Sfx")
 	for theme in ["bank", "rooftop", "police", "museum", "harbour", "spyhq"]:
 		p = _start(theme); run.S.burn = 4; _shoot(p, "bullet")
 		_check(p.hp < p.max_hp and p.marks.size() == 1, "%s props take damage and retain impact marks" % theme)
@@ -92,7 +93,10 @@ func _run() -> void:
 		a.SceneryDamage.damage(a, p, 10000, "explosion", p.rect.get_center())
 		_check(p.broken and a.arena_level.walls[0].open, "%s destruction clears collision" % theme)
 		_check(a.arena_level.prop_nodes[0].glows().all(func(g): return g.col == Color("#ff882d")), "%s destruction disables original lights" % theme)
-		if theme == "museum": _check(a.pickups.filter(func(pickup): return pickup.has("gem")).size() == 3, "museum shattering still pays exactly three gems")
+		if theme == "museum":
+			_check(a.pickups.filter(func(pickup): return pickup.has("gem")).size() == 3, "museum shattering still pays exactly three gems")
+			_check(sounds._last.has("glass_break"), "museum case destruction plays the recorded glass break")
+	_check(sounds._last.has("prop_break"), "solid prop destruction plays a recorded break")
 	# Enemy gunfire and rocket blasts also hit scenery; player upgrades never attach to them.
 	p = _start(); run.S.burn = 99; center = p.rect.get_center()
 	var start := center - Vector2(80, 0)

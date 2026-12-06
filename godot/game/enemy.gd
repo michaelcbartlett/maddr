@@ -54,6 +54,14 @@ var poison_t := 0.0
 ## Spread generation: 0 = applied by a shot, 1-2 = caught from a neighbour (see _spread). Caps chain reactions.
 var burn_gen := 0
 var poison_gen := 0
+var burn_spread := -1.0
+var poison_spread := -1.0
+var poison_power := 0.0
+var radiation_power := 0.0
+var acid_power := 0.0
+var bleed_power := 0.0
+var orb_minion := false
+var bomb_radius := 0.0
 var bleed_s := 0
 var bleed_t := 0.0
 var sick_t := 0.0
@@ -78,10 +86,15 @@ var tgt: Enemy = null
 var tgt_t := 0.0
 var orb_cd := 0.0
 var dead := false
+const RETREAT_TIME := 1.55
+var retreat_t := 0.0
+var retreat_dir := Vector2.ZERO
 var disint := false
 # boss
 var hero := ""
 var hero_name := ""
+const PsychicBoss = preload("res://game/psychic_boss.gd")
+var psychic: PsychicBoss
 var charge_t := 3.0
 var arrival_t:=0.0
 var arrival_landed:=false
@@ -161,9 +174,12 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 	hp *= Run.tough_mult()
 	max_hp = hp; r = T.r
 	spd = T.spd * (1.0 + sc.spd * w) * Run.speed_mult() * randf_range(0.8, 1.2)   # wide jitter: a crowd of one type spreads out
-	# ground melee chasers never outrun the villain's base speed, or a K9 that reaches you can never be shaken off
-	if not T.get("boss", 0) and not T.get("civ", 0) and not T.get("fly", 0):
-		spd = minf(spd, float(Run.base_stats().speed) * float(Run.RULES.get("enemies", {}).get("chaser_speed_cap", 1.0e9)))
+	if not T.get("boss", 0) and not T.get("civ", 0):
+		var movement: Dictionary = Run.RULES.get("enemies", {})
+		spd *= float(movement.get("movement_speed_mult", 1.0))
+		# Keep ground enemies slower than the villain's base speed so he can shake them off.
+		if not T.get("fly", 0):
+			spd = minf(spd, float(Run.base_stats().speed) * float(movement.get("chaser_speed_cap", 1.0e9)))
 	dmg = T.dmg * (1.0 + sc.dmg * w) * Run.damage_mult()
 	if T.get("boss", 0): dmg = T.dmg * (1.0 + sc.get("boss_dmg", sc.dmg) * w) * Run.damage_mult()   # bosses ramp slower: one touch must not erase a fresh HP bar
 	scrap = T.scrap; spr = T.spr
@@ -185,11 +201,46 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 		if hero == "paragon": fly = true
 		if hero == "surge": spd *= 1.3
 		if hero == "vex": spd *= float(B.get("speed",1.0)); ranged = true; action_cd = 1.8
+		if hero == "psychic":
+			psychic = PsychicBoss.new()
+			action_cd = 1.15
 		if hero == "ironclad":
 			spd *= float(B.get("speed", 1.0)); charge_t = 1.25; charge_windup = 0.55; slam_cd = 2.4
 
 func damage_taken(element: String) -> float:
+	if psychic != null and psychic.cloaked: return 0.0
 	return float(Run.ET[type].get("damage_taken", {}).get(element, 1.0))*(0.85 if buff_t>0.0 else 1.0)
+
+func targetable() -> bool:
+	return not dead and not ally and (psychic == null or not psychic.cloaked)
+
+func begin_retreat(away: Vector2) -> void:
+	var was_ally := ally
+	cleanse_statuses()
+	ally = was_ally
+	bomb_t = 0.0
+	disint = false
+	flash = 0.0
+	atk_cd = 0.0
+	action_phase = ""
+	gfx.skip_corpse = true
+	retreat_t = RETREAT_TIME
+	retreat_dir = away.normalized() if away.length_squared() > 0.01 else Vector2(face, 0)
+
+func update_retreat(dt: float) -> void:
+	retreat_t = maxf(0.0, retreat_t - dt)
+	if A.in_wall(x, y, r * 0.65): A.collide_walls(self, r)
+	var from := Vector2(x, y)
+	var stride := 360.0 * dt
+	var bounds := Rect2(Vector2.ONE * r, Vector2(A.AW, A.AH) - Vector2.ONE * r * 2.0)
+	for angle in [0.0, PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0, PI]:
+		var direction := retreat_dir.rotated(angle)
+		var next := from + direction * stride
+		if not bounds.has_point(next) or not A.nav.clear_segment(from, next, r * 0.65): continue
+		x = next.x; y = next.y; retreat_dir = direction
+		if absf(direction.x) > 0.1: face = 1 if direction.x > 0.0 else -1
+		break
+	modulate.a = minf(1.0, retreat_t / 0.28)
 
 func outgoing_damage() -> float:return dmg*(1.2 if buff_t>0.0 else 1.0)
 
@@ -211,6 +262,8 @@ func needs_cleanse() -> bool:
 	return burn_t>0.0 or acid_t>0.0 or poison_t>0.0 or bleed_t>0.0 or rad_t>0.0 or sick_t>0.0 or ebola_t>0.0 or chill>0.0 or slow_t>0.0 or frozen_t>0.0 or stun_t>0.0 or time_lock>0.0 or shrunk_t>0.0 or shrink_meter>0.0 or ally
 
 func cleanse_statuses() -> void:
+	burn_spread = -1.0; poison_spread = -1.0
+	poison_power = 0.0; radiation_power = 0.0; acid_power = 0.0; bleed_power = 0.0
 	burn_t=0.0;burn_dps=0.0;burn_gen=0
 	acid_t=0.0;poison_t=0.0;poison_s=0;poison_gen=0;ability_poison_dps=0.0
 	bleed_t=0.0;bleed_s=0;rad_t=0.0;rad_s=0;ability_radiation_dps=0.0
@@ -227,6 +280,9 @@ func tick(dt: float) -> void:
 		elif hero=="witch":arrival_t=maxf(0.0,arrival_t-dt)
 		else:preload("res://game/ironclad_arrival.gd").tick(self,dt)
 		return
+	if psychic != null and psychic.cloaked:
+		psychic.tick(self, dt, spd)
+		return
 	if time_lock>0.0: time_lock = maxf(0.0,time_lock-dt); return
 	age+=dt;buff_t=maxf(0.0,buff_t-dt)
 	var S: Dictionary = Run.S
@@ -237,23 +293,24 @@ func tick(dt: float) -> void:
 		burn_t -= dt; dots.append(["fire",burn_dps,Color("#ff8a30"),"fire"])
 		if randf() < dt * 8.0: A.part(x + randf_range(-6, 6), y - r, 0, -50, 0.4, [Color("#ff7a2a"), Color("#ffd23c")].pick_random(), 3)
 	if acid_t > 0.0:
-		acid_t -= dt; dots.append(["acid",S.acid,Color("#e8f040"),"acid"])
+		acid_t -= dt; dots.append(["acid",maxf(S.acid,acid_power),Color("#e8f040"),"acid"])
 		if randf() < dt * 4.0: A.part(x + randf_range(-6, 6), y, 0, 30, 0.4, Color("#e8f040"), 3)
+	else: acid_power = 0.0
 	if damage_taken("poison") <= 0.0: poison_s = 0; poison_t = 0.0; ability_poison_dps=0.0
 	if poison_t > 0.0:
-		poison_t -= dt; dots.append(["poison",maxf(S.poison,ability_poison_dps)*S.poisonMul*poison_s,Color("#5aff5a"),"poison"])
+		poison_t -= dt; dots.append(["poison",maxf(poison_power,maxf(S.poison,ability_poison_dps)*S.poisonMul)*poison_s,Color("#5aff5a"),"poison"])
 		if randf() < dt * 4.0: A.part(x + randf_range(-8, 8), y - r, 0, -25, 0.6, Color("#5aff5a"), 3)
-	else: poison_s = 0; ability_poison_dps=0.0
-	if (burn_t > 0.0 and S.burnSpread > 0.0) or (poison_t > 0.0 and S.poisonSpread > 0.0): _spread(dt, S)
+	else: poison_s = 0; ability_poison_dps=0.0; poison_power=0.0; poison_spread=-1.0
+	if burn_t > 0.0 or poison_t > 0.0: _spread(dt, S)
 	if bleed_t > 0.0:
-		bleed_t -= dt; dots.append(["physical",S.bleed*bleed_s,Color("#ff3040"),"bleed"])
+		bleed_t -= dt; dots.append(["physical",maxf(bleed_power,S.bleed)*bleed_s,Color("#ff3040"),"bleed"])
 		if randf() < dt * 5.0: A.part(x + randf_range(-5, 5), y, 0, 40, 0.35, Color("#c01828"), 3)
-	else: bleed_s = 0
+	else: bleed_s = 0; bleed_power = 0.0
 	if damage_taken("radiation") <= 0.0: rad_s = 0; rad_t = 0.0; ability_radiation_dps=0.0
 	if rad_t > 0.0:
-		rad_t -= dt; dots.append(["radiation",maxf(S.rad,ability_radiation_dps)*S.radMul*rad_s,Color("#b6ff3a"),"radiation"])
+		rad_t -= dt; dots.append(["radiation",maxf(radiation_power,maxf(S.rad,ability_radiation_dps)*S.radMul)*rad_s,Color("#b6ff3a"),"radiation"])
 		if randf() < dt * 3.0: A.part(x + randf_range(-7, 7), y - r, 0, -20, 0.5, Color("#b6ff3a"), 2)
-	else: rad_s = 0; ability_radiation_dps=0.0
+	else: rad_s = 0; ability_radiation_dps=0.0; radiation_power = 0.0
 	if sick_t > 0.0:
 		sick_t -= dt; dots.append(["poison",3.0*(1.0+Run.wave*0.1),Color("#b0e040"),"sick"])
 		if randf() < dt * 0.8:
@@ -274,7 +331,7 @@ func tick(dt: float) -> void:
 	if bomb_t > 0.0:
 		bomb_t -= dt
 		if bomb_t <= 0.0:
-			bomb_t = 0.0; A.explode(x, y, bomb_dmg, 65.0 * sqrt(S.boomMul), Color("#ff5030"))
+			bomb_t = 0.0; A.explode(x, y, bomb_dmg, bomb_radius if bomb_radius > 0.0 else 65.0 * sqrt(S.boomMul), Color("#ff5030"))
 			if dead: return
 	chill = maxf(0.0, chill - dt * 0.2)
 	if slow_t > 0.0: slow_t -= dt
@@ -290,6 +347,7 @@ func tick(dt: float) -> void:
 	if civ: _civ_ai(dt); return
 	if A.P.disguise_t > 0.0:
 		# Search the last area without acquiring, firing at, or charging the disguised villain.
+		if psychic != null: psychic.disengage(self)
 		Tactics.distracted(self, dt)
 		return
 	if behavior in ["vex_sentry","vex_mine"]:
@@ -297,6 +355,9 @@ func tick(dt: float) -> void:
 		return
 	var sp := spd * (0.55 if slow_t > 0.0 else 1.0) * (0.7 if sick_t > 0.0 or ebola_t > 0.0 else 1.0) * (0.6 if shrunk_t > 0.0 else 1.0)
 	if buff_t>0.0:sp*=1.2
+	if psychic != null:
+		psychic.tick(self, dt, sp)
+		return
 	# Medics treat hypnotized teammates instead of switching to generic attack AI.
 	if behavior=="medic":Tactics.tick(self,dt,sp);return
 	var P = A.P
@@ -349,7 +410,7 @@ func tick(dt: float) -> void:
 	if tgt_ally == null and not boss and SWING.has(type):
 		_swing(dt, pd)
 	elif tgt_ally == null and pd < r + P.r and atk_cd <= 0.0 and not boss:
-		atk_cd = 1.0; A.hurt_player(outgoing_damage())
+		atk_cd = 1.0; A.hurt_player(outgoing_damage(), self)
 		# the bite knocks the biter back a step, so a contact attacker doesn't sit glued to you
 		var kd := maxf(0.0001, pd); _move(-(P.x - x) / kd * BITE_KNOCKBACK, -(P.y - y) / kd * BITE_KNOCKBACK)
 
@@ -410,9 +471,9 @@ func _strike(dt: float, pd: float, profile: Dictionary, victim = null) -> void:
 			var clear: bool = not A.has_method("in_wall") or A.nav.clear_segment(Vector2(x,y),target,0.0)
 			if Vector2(x, y).distance_to(target) < reach and clear:
 				if victim != null:
-					A.hit(victim, (dmg * 2.0 + Run.D.dmg * 0.5) * Run.S.minionMul / hits.size(), {"col": Color("#d07bff")})
+					A.hit(victim, _minion_damage(2.0 * dmg, 0.5) / hits.size(), {"col": Color("#d07bff")})
 					hp -= victim.dmg * (1.0 if victim.boss else 0.6) / hits.size()
-				elif A.hurt_player(outgoing_damage() / hits.size()):
+				elif A.hurt_player(outgoing_damage() / hits.size(), self):
 					var away := (Vector2(x, y) - target).normalized()
 					_move(away.x * BITE_KNOCKBACK * 0.6 / hits.size(), away.y * BITE_KNOCKBACK * 0.6 / hits.size())
 	if action_t <= 0.0:
@@ -433,7 +494,7 @@ func _swing(dt: float, pd: float) -> void:
 		if action_t <= 0.0:
 			action_phase = ""; atk_cd = 1.0
 			if Vector2(P.x - x, P.y - y).length() < reach + 4.0:
-				A.hurt_player(dmg)
+				A.hurt_player(dmg, self)
 				var kd2 := maxf(0.0001, pd); _move(-(P.x - x) / kd2 * BITE_KNOCKBACK * 0.6, -(P.y - y) / kd2 * BITE_KNOCKBACK * 0.6)
 				if type == "riot": A.shake = maxf(A.shake, 3.0)
 	elif pd < reach and atk_cd <= 0.0:
@@ -457,17 +518,21 @@ const SPREAD_R := 70.0
 const SPREAD_HOPS := 2
 func _spread(dt: float, S: Dictionary) -> void:
 	if ally: return
-	var fire: bool = burn_t > 0.0 and burn_gen < SPREAD_HOPS and randf() < float(S.burnSpread) * dt
-	var tox: bool = poison_t > 0.0 and poison_gen < SPREAD_HOPS and randf() < float(S.poisonSpread) * dt
+	var fire_rate: float = S.burnSpread if burn_spread < 0.0 else burn_spread
+	var poison_rate: float = S.poisonSpread if poison_spread < 0.0 else poison_spread
+	var fire: bool = burn_t > 0.0 and fire_rate > 0.0 and burn_gen < SPREAD_HOPS and randf() < fire_rate * dt
+	var tox: bool = poison_t > 0.0 and poison_rate > 0.0 and poison_gen < SPREAD_HOPS and randf() < poison_rate * dt
 	if not fire and not tox: return
 	for o in A.enemies:
 		if o.dead or o.ally or o == self or o.civ or _d2(o) > SPREAD_R * SPREAD_R: continue
 		if fire and o.burn_t <= 0.0:
 			o.burn_t = 2.0; o.burn_dps = burn_dps * 0.75; o.burn_gen = burn_gen + 1; fire = false
+			o.burn_spread = burn_spread
 			A.part(o.x, o.y - o.r, 0, -60, 0.5, Color("#ffb040"), 4)
 		if tox and o.poison_t <= 0.0 and o.damage_taken("poison") > 0.0:
 			o.poison_s = maxi(1, int(poison_s / 2.0)); o.poison_t = 4.0; o.poison_gen = poison_gen + 1; tox = false
 			o.ability_poison_dps=maxf(o.ability_poison_dps,ability_poison_dps)
+			o.poison_power = poison_power; o.poison_spread = poison_spread
 			A.part(o.x, o.y - o.r, 0, -40, 0.6, Color("#7aff5a"), 4)
 		if not fire and not tox: return
 
@@ -503,7 +568,7 @@ func _ally_ai(dt: float) -> void:
 	ally_t -= dt; tgt_t -= dt
 	var profile := strike_profile()
 	if action_phase == "swing" and profile.is_empty(): action_phase = ""
-	if tgt_t <= 0.0 or tgt == null or tgt.dead or tgt.ally: tgt_t = 0.3; tgt = A.nearest_foe(x, y)
+	if tgt_t <= 0.0 or tgt == null or not tgt.targetable(): tgt_t = 0.3; tgt = A.nearest_foe(x, y)
 	var t := tgt
 	if t != null:
 		var dx := t.x - x; var dy := t.y - y; var d := maxf(0.0001, sqrt(dx * dx + dy * dy)); face = 1 if dx >= 0 else -1
@@ -516,13 +581,18 @@ func _ally_ai(dt: float) -> void:
 		elif atk_cd <= 0.0:
 			if not profile.is_empty(): _strike(dt, d, profile, t)
 			else:
-				atk_cd = 0.5; A.hit(t, (dmg * 2.0 + Run.D.dmg * 0.5) * S.minionMul, {"col": Color("#d07bff")})
+				atk_cd = 0.5; A.hit(t, _minion_damage(2.0 * dmg, 0.5), {"col": Color("#d07bff")})
 				hp -= t.dmg * (1.0 if t.boss else 0.6)
 	elif action_phase == "swing": action_phase = ""; action_t = 0.0
 	if ally_t <= 0.0 or hp <= 0.0:   # brain overload
-		dead = true; A.explode(x, y, (10.0 + Run.D.dmg) * S.minionMul, 70, Color("#d07bff"))
+		dead = true; A.explode(x, y, _minion_damage(10.0, 1.0), 70, Color("#d07bff"))
 		var n := maxi(1, int(scrap))
 		for i in n: A.pickups.append({"x": x, "y": y, "v": scrap / n, "vx": randf_range(-60, 60), "vy": randf_range(-60, 60)})
+
+func _minion_damage(base: float, weapon_share: float) -> float:
+	var stats := Run.orb_stats if orb_minion else Run.S
+	var derived := Run.orb_derived if orb_minion else Run.D
+	return (base + derived.dmg * weapon_share) * stats.minionMul
 
 func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 	var P = A.P
@@ -545,8 +615,10 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 					air = 0.0; var rr: float = s.get("radius", 115.0)
 					A.collide_walls(self,r)
 					s.x=x;s.y=y
-					A.booms.append({"x": x, "y": y, "r": rr, "t": 0.4, "col": Color("#d8c8a8")}); A.poof(x, y, Color("#a89878"), 26, 280, 5)
-					A.shake = 12.0; Controls.rumble(0.6, 1.0, 300); A.snd("slam")
+					A.blast_visual(Vector2(x, y), rr, Color("#d8c8a8"), &"dust", 0.4)
+					A.poof(x, y, Color("#a89878"), 26, 280, 5)
+					A.shake = 12.0; Controls.rumble(0.6, 1.0, 300)
+					if not Sfx.play_group("ironclad_landing"): A.snd("slam")
 					if Vector2(P.x-x,P.y-y).length()<rr+P.r and A.nav.clear_segment(Vector2(x,y),Vector2(P.x,P.y),0.0):A.hurt_player(dmg*1.2)
 					slam = null
 				return
@@ -555,7 +627,7 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 				if before>0.3 and punch_t<=0.3:
 					var delta:=Vector2(P.x-x,P.y-y)
 					A.snd("punch")
-					if delta.length()<=r+P.r+40.0 and (delta.length()<1.0 or delta.normalized().dot(punch_dir)>=0.5):A.hurt_player(dmg*0.9)
+					if delta.length()<=r+P.r+40.0 and (delta.length()<1.0 or delta.normalized().dot(punch_dir)>=0.5):A.hurt_player(dmg*0.9, self)
 				return
 			if charging<=0.0 and charge_t>=0.0 and punch_cd<=0.0 and Vector2(P.x-x,P.y-y).length()<=r+P.r+40.0:
 				punch_t=0.6;punch_cd=1.0 if rage else 1.4;air=0.0
@@ -594,7 +666,8 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 					var a := randf() * TAU; var rr := randf_range(170, 260)
 					nx = clampf(P.x + cos(a) * rr, 40, AW - 40); ny = clampf(P.y + sin(a) * rr, 40, AH - 40); tr += 1
 					if not A.in_wall(nx, ny, 24) or tr >= 15: break
-				A.poof(x, y, Color("#fff36b"), 14, 160); A.arcs.append({"x1": x, "y1": y, "x2": nx, "y2": ny, "t": 0.25})
+				A.poof(x, y, Color("#fff36b"), 14, 160)
+				A.add_lightning_arc(Vector2(x, y), Vector2(nx, ny), Color("#fff36b"), 0.25)
 				x = nx; y = ny; A.poof(x, y, Color("#fff36b"), 14, 160); A.snd("blink")
 				preload("res://game/surge_fire.gd").volley(self, 5, 0.16, 380.0)
 				if rage:
@@ -649,7 +722,7 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 						var spawn: Vector2 = A._spread_enemy_spawn(float(Run.ET.swat.r))
 						if spawn.is_finite(): A.markers.append({"x":spawn.x,"y":spawn.y,"t":0.9,"type":"swat"})
 	if Vector2(P.x - x, P.y - y).length() < r + P.r and atk_cd <= 0.0 and air <= 0.0:
-		atk_cd = 1.0; A.hurt_player(dmg)
+		atk_cd = 1.0; A.hurt_player(dmg, self)
 		if hero == "surge": P.zap_t = 0.6
 
 # =============== DRAW ===============
@@ -657,10 +730,12 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 var gfx := {}
 
 func _ready() -> void:
+	if psychic != null: psychic.attach(self)
 	EnemyView.attach(self)
 
 func sync() -> void:
 	position = Vector2(roundf(x), roundf(y))
+	if psychic != null: psychic.sync_visual()
 	EnemyView.update(self)
 	queue_redraw()
 
@@ -668,4 +743,5 @@ func _draw() -> void:
 	EnemyView.draw(self)
 
 func _exit_tree() -> void:
+	if psychic != null: psychic.dispose(self)
 	if dead: EnemyView.leave_corpse(self)

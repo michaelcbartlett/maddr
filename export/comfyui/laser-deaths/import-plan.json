@@ -1,0 +1,13 @@
+{
+  "runtime_state": "death_laser",
+  "ready": false,
+  "pilot": "cop",
+  "clips": [
+    {
+      "id": "994-cop-death-laser",
+      "steps": 16
+    }
+  ],
+  "impact_seconds": 0.4,
+  "next": "Review: chest visible and unoccluded in every frame, falls onto back. Then MoGe and import as death_laser, then run track_chest.py on the imported clip with --impact at the jolt frame. Until then laser deaths use the ordinary death clip with the tracked hole."
+}

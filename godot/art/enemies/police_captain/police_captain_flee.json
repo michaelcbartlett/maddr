@@ -26,7 +26,7 @@
     1
   ],
   "origin": [
-    51,
+    46,
     95
   ],
   "anchors": [
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "505-police-captain-flee",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\505-police-captain-flee\\085253_00001_audio.mp4",
-  "source_sha256": "51ae93b88b9da8820e1c27cb11c306933d48449dbd4df9884121710a6434e423",
+  "source_clip": "748-illustrated-police-captain-flee",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\748-illustrated-police-captain-flee\\233708_00001_audio.mp4",
+  "source_sha256": "5e32c3fb38470b5ae581ed796aea7cc1288d2e6a7f9dd27d393fe8a26c62b682",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "1448a3f5ee1a6662664f86a2",
-    "1c758436978f87dbf433d19f",
-    "32f92b78157838575fedd696",
-    "c0442b5440ae350b59915529",
-    "7c78fb523de3c1333c8bd31a",
-    "5aac5cd2cd596a286b484f8b",
-    "a5879d65d9aaa601c2d923f4",
-    "eb13b3e44e3e0edbd0ccaa5c",
-    "935039c68a84a34cf4a88ebd",
-    "3b5a5144f0a5702c3f484383",
-    "9771b3afbbd12dd5db077192",
-    "8df35f90ba1325c5a84574d2",
-    "9f483f2cc714c1eca55602bb",
-    "2fbc332d1a249f9f959513e0",
-    "d3af8ce90cdab647456701f6",
-    "39fd4b67fbdcd145ab6ae20c"
+    "2b6c073c032cca9d2b4cd5d5",
+    "880a3338f161121ad41fa7d4",
+    "898afb63f5d59f8e1f65f27f",
+    "2fed85071674525cb3b7f86d",
+    "fd87e8b54a69a3ef08defcb1",
+    "f7b09f62edad06d9f51e4457",
+    "868d690931f32ca36e6eca9c",
+    "b506498eae77d545f2201731",
+    "e419f159fffe36b35bd136bd",
+    "bf091d026735e54c013bd1e7",
+    "241ff1cac8465b3af0bcb680",
+    "c8b4c6dcee2ff930cad8e965",
+    "831a7169f15d8c1ca76eb180",
+    "a9a75dd1337c44d53296e852",
+    "376d8e46adeba90820da555e",
+    "0ba14470ff676d6b94c2a6ef"
   ]
 }

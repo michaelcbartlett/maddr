@@ -9,6 +9,8 @@ const RainyStreet = preload("res://levels/rainy_street.gd")
 var entries := {}
 var enabled := true
 var polished := false
+var polish_size := Vector2(3200, 2200)
+var wet_sheen := 1.0
 var water_texture: Texture2D
 
 class SheetReflection extends Node2D:
@@ -55,6 +57,8 @@ func sync(actor_layer: Node2D, view: Rect2, clock: float) -> void:
 		entry.material.set_shader_parameter("arrival_reveal_height",float(actor.get_meta("arrival_reveal_height",-1.0)))
 		entry.material.set_shader_parameter("clock",clock)
 		entry.material.set_shader_parameter("polished",polished)
+		entry.material.set_shader_parameter("polish_size",polish_size)
+		entry.material.set_shader_parameter("wet_sheen",wet_sheen)
 		entry.material.set_shader_parameter("water_map",water_texture)
 		entry.material.set_shader_parameter("use_water_map",water_texture!=null)
 		entry.material.set_shader_parameter("water_world_size",Vector2(RainyStreet.SIZE))

@@ -16,6 +16,7 @@ const BUFFER := 0.12
 const SLAM_STUN := 0.9
 const Status=preload("res://game/mobility_status.gd")
 const BUMP_STUN := 0.5
+const Reflect=preload("res://game/reflect.gd")
 
 var cd := 0.0
 var t := 0.0                   # time left in the arm animation
@@ -24,9 +25,15 @@ var buffer_t := 0.0
 var _landed := true
 var sliding: Array = []        # {e, dir, left, total, hit}
 var waves: Array = []
+## Deflector Palm (stat shoveParry): for a short window after the palm lands, hostile shots in the
+## push's area are turned back at the police. Tunables: rules.json "reflect" -> "parry".
+var parry_t := 0.0
+var parry_reach := 0.0
+var parry_arc := 0.0
+var parried := 0          # shots turned by the current push
 
 func reset() -> void:
-	cd = 0.0; t = 0.0; buffer_t = 0.0; _landed = true; sliding.clear(); waves.clear()
+	cd = 0.0; t = 0.0; buffer_t = 0.0; _landed = true; sliding.clear(); waves.clear(); parry_t = 0.0; parried = 0
 
 func active() -> bool: return t > 0.0
 func progress() -> float: return clampf(1.0 - t / SWING, 0.0, 1.0)
@@ -45,6 +52,9 @@ func update(a, dt: float, run, blocked: bool, pointing := NAN) -> void:
 	if buffer_t > 0.0 and cd <= 0.001 and t <= 0.0 and not blocked and available(run):
 		t = SWING; cd = COOLDOWN; buffer_t = 0.0; _landed = false
 		a.P.cackle_t = 0.0
+	if parry_t > 0.0:
+		parry_t = maxf(0.0, parry_t - dt)
+		_parry(a)
 	if t > 0.0:
 		t = maxf(0.0, t - dt)
 		if not _landed and SWING - t >= CONTACT - 0.0001: _landed = true; _strike(a)
@@ -59,7 +69,7 @@ func _strike(a) -> void:
 	var full_circle:=arc>=PI-0.0001
 	var origin := Vector2(a.P.x, a.P.y); var forward := Vector2.from_angle(aim); var caught := 0
 	for e in a.enemies:
-		if e.dead or e.ally or e.vehicle or e.behavior in ["vex_sentry", "vex_mine"]: continue
+		if not e.targetable() or e.vehicle or e.behavior in ["vex_sentry", "vex_mine"]: continue
 		var to := Vector2(e.x, e.y) - origin; var gap := to.length()
 		if gap > reach + e.r: continue
 		if not full_circle:
@@ -79,9 +89,32 @@ func _strike(a) -> void:
 		_send(e, direction, DISTANCE * share*(1.0+float(stats.get("shovePushPct",0.0))), [])
 		caught += 1
 	waves.append({"at": origin, "aim": aim, "t": 0.22,"reach":reach,"arc":arc,"color":Status.color(coating)})
-	a.snd("punch" if caught > 0 else "throw")
+	parried = 0
+	if float(stats.get("shoveParry",0.0)) > 0.0:
+		parry_reach = reach; parry_arc = arc
+		parry_t = float(Reflect.settings("parry").get("window", 0.2))
+		_parry(a)
 	if caught > 0:
 		a.shake = maxf(a.shake, 3.0); a.get_node("/root/Controls").rumble(0.2, 0.45, 90)
+
+## Turns every reflectable hostile shot inside the push's reach and arc (measured from the Doctor, along the live aim).
+func _parry(a) -> void:
+	var origin := Vector2(a.P.x, a.P.y); var forward := Vector2.from_angle(aim)
+	var full_circle := parry_arc >= PI - 0.0001
+	var cfg: Dictionary = Reflect.settings("parry")
+	var before := parried
+	for b in a.ebul:
+		if not Reflect.can_reflect(b): continue
+		var to := Vector2(b.x, b.y) - origin; var gap := to.length()
+		if gap > parry_reach + float(b.r): continue
+		if not full_circle and gap > POINT_BLANK and absf(forward.angle_to(to)) > parry_arc: continue
+		if not a.nav.clear_segment(origin, Vector2(b.x, b.y), 0.0): continue
+		Reflect.reflect(a, b, to if gap > 0.001 else forward, cfg)
+		parried += 1
+	if parried > before:
+		a.snd("shard"); a.shake = maxf(a.shake, 3.0)
+		a.get_node("/root/Controls").rumble(0.25, 0.5, 90)
+		if before == 0: a.add_num(a.P.x, a.P.y - 58 * a.P.size_scale, "PARRY!", Color(String(cfg.get("color", "#9ff6ff"))), true)
 
 func _send(e, dir: Vector2, distance: float, hit: Array) -> void:
 	for s in sliding:
@@ -112,7 +145,7 @@ func _slide(a, dt: float, run) -> void:
 				continue
 		e.x = to.x; e.y = to.y
 		for o in a.enemies.duplicate():
-			if o == e or o.dead or o.ally or o.civ or s.hit.has(o) or sliding.any(func(q): return q.e == o): continue
+			if o == e or not o.targetable() or o.civ or s.hit.has(o) or sliding.any(func(q): return q.e == o): continue
 			if Vector2(o.x - e.x, o.y - e.y).length() > o.r + e.r: continue
 			s.hit.append(o)
 			# Crowd displacement is non-damaging, including either participant.

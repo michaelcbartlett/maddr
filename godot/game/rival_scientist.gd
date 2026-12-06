@@ -91,7 +91,7 @@ static func gadget_tick(e, dt: float) -> void:
 		e.action_t -= dt
 		if e.action_t > 0.0: return
 		e.dead = true
-		e.A.booms.append({"x":e.x,"y":e.y,"r":MINE_RADIUS,"t":0.3,"col":PINK})
+		e.A.blast_visual(Vector2(e.x, e.y), MINE_RADIUS, PINK, &"chemical")
 		e.A.poof(e.x,e.y,PINK,16,150); e.A.snd("boom")
 		var player := Vector2(e.A.P.x,e.A.P.y)
 		if player.distance_to(Vector2(e.x,e.y)) < MINE_RADIUS+e.A.P.r and e.A.nav.clear_segment(Vector2(e.x,e.y),player,0): e.A.hurt_player(e.dmg)

@@ -158,7 +158,7 @@ func _ring(type: String, n: int, r0: float, r1: float, hp := 60.0, speed_mul := 
 		_cop(type, c.x + cos(ang) * r, c.y + sin(ang) * r, hp, speed_mul)
 
 # ================= shots =================
-# --- logo: the AngryRatGames animation, without its caption (the studio name goes in during the edit) ---
+# --- logo: the studio animation, without its caption (the studio name goes in during the edit) ---
 func _setup_logo() -> void:
 	scene._show("none")
 	overlay = load("res://ui/splash.gd").new(); scene.fit.add_child(overlay)

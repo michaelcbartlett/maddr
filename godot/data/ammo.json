@@ -7,5 +7,8 @@
  {"id":"katana","name":"Mad Sword","noun":"Sword","col":"#ff5ad0","melee":"katana","desc":"PRIMARY SWORD · sweep the right stick or mouse. Heavy cuts through groups.","add":{"dmg":8}},
  {"id":"whip","name":"Shock Whip","noun":"Whip","col":"#7df9ff","melee":"whip","no_start":true,"desc":"PRIMARY WHIP · sweep the right stick or mouse. Long, stunning lashes.","add":{"dmg":8}},
  {"id":"pulse","name":"Pulse Blaster","noun":"Pulse","col":"#b98cff","trigger":"press","desc":"Heavy shots · press for each shot","add":{"dmg":18}},
- {"id":"recall_disc","name":"Recall Disc","noun":"Recall","col":"#7df9ff","trigger":"recall","desc":"Hits out and back · press again to recall","add":{"dmg":12}}
+ {"id":"recall_disc","name":"Recall Disc","noun":"Recall","col":"#7df9ff","trigger":"recall","desc":"Hits out and back · press again to recall","add":{"dmg":12}},
+ {"id":"mirror","name":"Mirror Shards","noun":"Mirror","col":"#bfefff","no_start":true,"desc":"Polished discs: any enemy shot they touch is turned back at the police.","add":{"dmg":7}},
+ {"id":"repulsor","name":"Repulsor Rounds","noun":"Repulsor","col":"#9dc8ff","no_start":true,"desc":"Pressure slugs: every hit shoves the cop back like a palm push. 10% slower to fire.","add":{"dmg":9,"atkSpd":-0.1}},
+ {"id":"microwave","name":"Microwave Gun","noun":"Microwave","col":"#ffb65c","desc":"Hold the beam on one target for 1.15s to trigger a blast. Breaking contact resets the charge.","add":{"dmg":17}}
 ]

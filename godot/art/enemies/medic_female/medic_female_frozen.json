@@ -3,16 +3,16 @@
   "native": true,
   "kind": "medic_female",
   "animation": "frozen",
-  "frame_width": 80,
-  "frame_height": 106,
+  "frame_width": 78,
+  "frame_height": 107,
   "frame_count": 1,
   "fps": 1,
   "holds": [
     1
   ],
   "origin": [
-    42,
-    94
+    40,
+    95
   ],
   "anchors": [
     {
@@ -48,13 +48,13 @@
   ],
   "loop": false,
   "normal_mode": "moge-2",
-  "source_clip": "611-paramedic-female-idle",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\611-paramedic-female-idle\\144344_00001_audio.mp4",
-  "source_sha256": "f007b9fd3003eb27bacddb86588bbcee7f5571caacc233016bda52d0a38a4bc0",
+  "source_clip": "733-illustrated-medic-frozen",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\733-illustrated-medic-frozen\\173438_00001_audio.mp4",
+  "source_sha256": "b3cac82dcba186ee814f6f8ddd9ed136391d1828d1643bd46e0ae618dab5202a",
   "source_frames": [
     50
   ],
   "normal_frame_keys": [
-    "6fcd864850873541cb3b387e"
+    "c1a49e5d1730a1e510e3a06e"
   ]
 }

@@ -3,11 +3,6 @@ extends SceneTree
 var checks := 0
 var failures := 0
 var run: Node
-const Rewards = preload("res://game/boss_abilities.gd")
-
-class RewardSink extends RefCounted:
-	var drops: Array = []
-	func drop_blueprint(id: String, _at: Vector2) -> void: drops.append(id)
 
 func _initialize() -> void: call_deferred("_run")
 
@@ -42,12 +37,22 @@ func _run() -> void:
 	check(run.intel_drops(false,0.0,2)==0,"Luck respects Intel's minimum wave")
 	check(run.intel_drops(true,0.99,3)==1,"guaranteed boss Intel count stays unchanged")
 	check(run.intel_drops(false,0.0055,3)==1,"Luck affects ordinary random Intel drops")
-	var no_luck:=RewardSink.new()
-	run.new_run(); Rewards.drop_rewards(no_luck,"viper",Vector2.ZERO,0.22)
-	check(no_luck.drops==["seeker_rack"],"zero Luck retains baseline rare blueprint threshold")
+	# Blueprint drops (rules.json unlocks drops) use the same Luck transform, rolled per entry.
+	run.new_run()
+	var rng:=RandomNumberGenerator.new(); rng.seed=8128
+	var plain:=0
+	for i in 20000: plain+=run.blueprint_drops("viper",rng,12).filter(func(k):return k=="item:seeker_rack").size()
 	run.build.items=["pocket_clover","pocket_clover","pocket_clover"]; run.recompute()
-	var lucky:=RewardSink.new(); Rewards.drop_rewards(lucky,"viper",Vector2.ZERO,0.22)
-	check(lucky.drops==["seeker_rack","zigzag"],"Luck improves rare blueprints and preserves guaranteed reward")
+	rng.seed=8128
+	var lucky:=0
+	for i in 20000: lucky+=run.blueprint_drops("viper",rng,12).filter(func(k):return k=="item:seeker_rack").size()
+	check(plain>240 and plain<360,"zero Luck keeps the 1.5%% Viper seeker rack blueprint rate (%d / 20000)" % plain)
+	check(lucky>plain and lucky<=plain*2,"Luck improves rare blueprint drops with diminishing returns (%d -> %d)" % [plain,lucky])
+	run.unlocks.collect_blueprint("seeker_rack")
+	var redrops:=0
+	for i in 2000: redrops+=run.blueprint_drops("viper",rng,12).filter(func(k):return k=="item:seeker_rack").size()
+	check(redrops==0,"Luck never re-drops a carried blueprint")
+	run.unlocks.reset()
 	var previous:=0.0
 	for points in [0.0,10.0,30.0,100.0,10000.0]:
 		run.S.luck=points
@@ -61,6 +66,7 @@ func _run() -> void:
 	for tier in range(1,5):
 		check(absf(float(hits[tier])/30000.0-float(expected[tier]))<0.012,"actual lucky tier rolls match displayed odds, tier %d" % tier)
 	# A dose is a real single-use purchase, with no permanent module or refundable inventory.
+	run.unlocks.unlocked.append("item:fortune_tonic"); run.unlocks.prefunded.append("item:fortune_tonic")
 	run.new_run(); run.wave=2; run.scrap=40; dose()
 	check(run.buy(0) and run.scrap==32,"Fortune Tonic consumes exactly its quoted scrap price")
 	check(run.tonic_luck==30.0 and run.tonic_wave==2 and run.effective_luck()==30.0,"tonic applies immediately to the next fight")

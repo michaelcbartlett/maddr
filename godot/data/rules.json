@@ -25,14 +25,22 @@
       "EPIC",
       "LEGENDARY"
     ],
-    "_rarity": "Completed shop wave; cumulative thresholds checked high to low. Actual chances: common=1-blue, rare=blue-purple, epic=purple-gold, legendary=gold. Intel weights eligible items within a tier only.",
+    "_rarity": "Completed shop wave; cumulative thresholds checked high to low. Actual chances: common=1-blue, rare=blue-purple, epic=purple-gold, legendary=gold. Science weights eligible items within a tier only.",
     "rarity": {
       "2": {"min_wave": 2, "per_wave": 0.06, "cap": 0.60},
       "3": {"min_wave": 4, "per_wave": 0.02, "cap": 0.25},
       "4": {"min_wave": 8, "per_wave": 0.0023, "cap": 0.08}
     },
     "early_support_through": 3,
-    "early_support_ids": ["cell", "fins", "coat", "serum", "goggles", "monocle"],
+    "starter_upgrades": [
+      "fins", "flare", "phase_governor", "coat", "goggles", "phase_extender", "phase_stimulant", "adrenal_booster",
+      "overclocked_nerves", "auto", "split", "overkill", "reactor", "core_isotope",
+      "palm_driver", "repulsor_brace", "pressure_fan", "telescope", "scope", "magnet", "pocket_clover", "core_battery",
+      "absorbent_shoes", "clotting_boots",
+      "napalm", "spores", "bellows", "venom", "windings", "geiger", "payraise", "grenade_shrapnel", "grenade_wide"
+    ],
+    "early_support_ids": ["fins", "flare", "phase_governor", "coat", "goggles"],
+    "quality_chances": [0.76, 0.18, 0.05, 0.01],
     "_early_support": "Shops 1-3 guarantee one foundational upgrade in the last unlocked slot, unless a locked offer already provides one. Fully locked shelves are left untouched.",
     "_price": "max(1, round(cost * (1 + 0.14*(completed_wave-1)))); locked offers keep their quoted price",
     "price_growth": 0.14,
@@ -42,7 +50,7 @@
     "purchase_reroll_discount": true
   },
   "intel": {
-    "_note": "Villain Intel (game/intel.gd): a persistent meta currency. Each cop kill drops an Intel dossier with drop_chance (from min_wave on); bosses drop boss_drop dossiers. Points are assigned to modules on the RIG THE DEPOT screen (shop: Select/Back or the Intel button; Lab: the Intel button). A module's weight within its tier's offer pool is 1 + points*weight_per_point (unrigged modules weigh 1; points per module are capped at max_points_per_item, so max weight = 1 + cap*weight_per_point). Rigging changes the next roll (reroll or next shop).",
+    "_note": "Science (shown to players as Science; code, save file user://intel.json and this key keep the old name intel; game/intel.gd): a persistent meta currency. Each cop kill drops a Science dossier with drop_chance (from min_wave on); bosses drop boss_drop dossiers. Banked Science funds discovered blueprints (unlocks science_cost) and is assigned to modules on the RIG THE DEPOT screen (shop: Select/Back or the Science button; Lab: the Science button). A module's weight within its tier's offer pool is 1 + points*weight_per_point (unrigged modules weigh 1; points per module are capped at max_points_per_item, so max weight = 1 + cap*weight_per_point). Rigging changes the next roll (reroll or next shop).",
     "wave_clear": 1,
     "drop_chance": 0.005,
     "min_wave": 3,
@@ -50,6 +58,17 @@
     "weight_per_point": 0.5,
     "max_points_per_item": 6
   },
+  "reflect": {
+    "_note": "Hostile shots turned around (game/reflect.gd). A reflected shot seeks the nearest visible foe within seek_range (else flies straight back), its damage x damage_mult, speed x speed_mult, lifetime at least `life` seconds. Seeking missiles are never reflected.",
+    "parry": {"window": 0.2, "damage_mult": 1.5, "speed_mult": 1.25, "seek_range": 520, "life": 1.6, "color": "#9ff6ff",
+      "_note": "Deflector Palm (stat shoveParry): from the moment the palm lands, for `window` seconds, shots inside the push's reach and arc are reflected."},
+    "mirror": {"damage_mult": 1.0, "speed_mult": 1.1, "seek_range": 420, "life": 1.4, "color": "#d8f4ff",
+      "_note": "Mirror Shards ammo: any hostile shot a mirror projectile touches is reflected; the mirror keeps flying."}
+  },
+  "guard": {"duration": 0.4, "cooldown": 6.0, "color": "#9fd8ff",
+    "_note": "Guard Bracer ability (game/guard.gd), equipped on X/Y. For `duration` seconds every hit is blocked and hostile shots shatter; `cooldown` starts when it is raised."},
+  "repulsor_ammo": {"push": 70, "heavy_share": 0.35,
+    "_note": "Repulsor Rounds: each hit slides the target `push` units along the shot through the palm-shove slide (stun, wall slams). Heavy enemies get heavy_share of it; bosses and vehicles are not moved."},
   "player": {
     "r": 11,
     "inv": 0.4,
@@ -95,6 +114,9 @@
       },
       "pulse": {"t": 2, "c": 28},
       "recall_disc": {"t": 2, "c": 32},
+      "mirror": {"t": 2, "c": 30},
+      "repulsor": {"t": 2, "c": 26},
+      "microwave": {"t": 2, "c": 40},
       "knife": {
         "t": 2,
         "c": 36
@@ -130,84 +152,63 @@
   },
   "heist": {"waves":[7, 8, 9], "duration":180, "rewards":["bullion", "rail_spike", "steam_piston", "firebox", "headlamp"]},
   "bank": {"rewards":["vault_plating", "money_counter", "dye_pack", "tumbler_scope", "gold_reserve"]},
+  "blueprint_drops": {"chapter_waves":5,"per_chapter":1},
   "_finale": "Arena run chapters: 1-5 street, 6-10 bank, 11-15 street again, then waves 16-20 at the heist for the run's difficulty (index = stars-1).",
-  "finale": {"from":16, "to":20, "themes":["museum", "harbour", "rooftop", "police", "spyhq"], "names":["MUSEUM HEIST", "HARBOUR HEIST", "ROOFTOP HEIST", "POLICE HQ HEIST", "SPY HQ HEIST"]},
+  "finale": {"from":16, "to":20, "themes":["isotope_lab", "prison", "rooftop", "police", "spyhq"], "names":["CDC RESEARCH ANNEX", "PRISON BREAK", "ROOFTOP HEIST", "POLICE HQ HEIST", "SPY HQ HEIST"]},
+  "blueprint_pools": {
+    "1": {"science_cost":1,"min_wave":2,"drops":[{"from":"cop","chance":0.012},{"from":"k9","chance":0.0105},{"from":"det","chance":0.012},{"from":"medic","chance":0.012}]},
+    "2": {"science_cost":3,"min_wave":4,"drops":[{"from":"k9","chance":0.0075,"min_wave":2},{"from":"undercover","chance":0.012},{"from":"det","chance":0.0135},{"from":"riot","chance":0.015},{"from":"swat","chance":0.015}]},
+    "3": {"science_cost":5,"min_wave":8,"drops":[{"from":"riot","chance":0.006,"min_wave":4},{"from":"swat_shield","chance":0.0105},{"from":"brute","chance":0.0105},{"from":"drone","chance":0.009},{"from":"ironclad","chance":0.015},{"from":"surge","chance":0.015}]},
+    "4": {"science_cost":8,"min_wave":14,"min_difficulty":3,"drops":[{"from":"brute","chance":0.0036,"min_wave":8},{"from":"fbi","chance":0.009,"min_wave":8},{"from":"police_captain","chance":0.0105,"min_wave":8},{"from":"surge","chance":0.015},{"from":"witch","chance":0.015},{"from":"paragon","chance":0.015}]}
+  },
   "unlocks": [
-    {"part":"ammo","id":"pulse","need":{"reach_wave":2}},
-    {"part":"ammo","id":"recall_disc","need":{"reach_wave":4}},
-    {"part":"frame","id":"revolver","need":{"reach_wave":5}},
-    {"part":"item","id":"reinforced_clone","intel_cost":3,"need":{"reach_wave":5}},
-    {"part":"item","id":"focused_emitter","intel_cost":5,"need":{"ironclad_damage_pct":0.25}},
-    {"part":"item","id":"stabilized_clone","intel_cost":8,"need":{"ironclad_damage_pct":0.60}},
-    {"part":"item", "id":"bullion", "need":{"heist":1}},
-    {"part":"item", "id":"rail_spike", "need":{"heist":2}},
-    {"part":"item", "id":"steam_piston", "need":{"heist":3}},
-    {"part":"item", "id":"firebox", "need":{"heist":4}},
-    {"part":"item", "id":"headlamp", "need":{"heist":5}},
-    {"part":"item", "id":"vault_plating", "need":{"bank":1}},
-    {"part":"item", "id":"money_counter", "need":{"bank":2}},
-    {"part":"item", "id":"dye_pack", "need":{"bank":3}},
-    {"part":"item", "id":"tumbler_scope", "need":{"bank":4}},
-    {"part":"item", "id":"gold_reserve", "need":{"bank":5}},
-    {"part":"item", "id":"seeker_rack", "min_wave":5, "need":{"pickup_boss":"viper"}},
-    {"part":"item", "id":"zigzag", "min_wave":5, "need":{"pickup_boss":"viper", "rare":true}},
-    {"part":"item", "id":"iron_slam", "min_wave":5, "need":{"pickup_boss":"ironclad", "rare":true}},
-    {"part":"item", "id":"boots", "min_wave":5, "need":{"pickup_boss":"ironclad"}},
-    {"part":"item", "id":"disint", "min_wave":5, "need":{"case":true}},
-    {"part":"item", "id":"zero", "min_wave":5, "need":{"case":true}},
-    {"part":"item", "id":"moon", "min_wave":5, "need":{"case":true}},
-    {
-      "part": "ammo",
-      "id": "bullet",
-      "need": {
-        "reach_wave": 4
-      }
-    },
-    {
-      "part": "frame",
-      "id": "blunder",
-      "need": {
-        "boss": 5
-      }
-    },
-    {
-      "part": "frame",
-      "id": "rifle",
-      "need": {
-        "reach_wave": 8
-      }
-    },
-    {
-      "part": "ammo",
-      "id": "razor",
-      "need": {
-        "boss": 10
-      }
-    },
-    {
-      "part": "frame",
-      "id": "repeater",
-      "need": {
-        "boss": 15
-      }
-    },
-    {
-      "part": "ammo",
-      "id": "hook",
-      "need": {
-        "reach_wave": 12
-      }
-    },
-    {
-      "part": "item",
-      "id": "lens",
-      "need": {
-        "reach_wave": 5
-      }
-    }
+    {"part":"ammo","id":"pulse","science_cost":2,"drops":[{"from":"cop","chance":0.015}]},
+    {"part":"ammo","id":"bullet","science_cost":3,"drop_min_wave":2,"drops":[{"from":"cop","chance":0.009},{"from":"swat","chance":0.006}]},
+    {"part":"ammo","id":"recall_disc","science_cost":3,"drop_min_wave":2,"drops":[{"from":"k9","chance":0.006},{"from":"robodog","chance":0.003}]},
+    {"part":"frame","id":"revolver","science_cost":4,"drop_min_wave":4,"drops":[{"from":"det","chance":0.009},{"from":"undercover","chance":0.006}]},
+    {"part":"item","id":"lens","science_cost":4,"drops":[{"from":"det","chance":0.003,"min_wave":3},{"from":"undercover","chance":0.0015,"min_wave":3},{"from":"fbi","chance":0.0006}]},
+    {"part":"item","id":"reinforced_clone","science_cost_points":4,"reach_wave":5},
+    {"part":"frame","id":"blunder","science_cost":5,"drop_min_wave":5,"drops":[{"from":"ironclad","chance":0.015},{"from":"riot","chance":0.003},{"from":"brute","chance":0.003}]},
+    {"part":"item","id":"boots","science_cost":4,"min_wave":5,"drops":[{"from":"ironclad","chance":0.015},{"from":"medic","chance":0.00075},{"from":"k9","chance":0.0006,"min_wave":5}]},
+    {"part":"item","id":"focused_emitter","science_cost":4,"drop_min_wave":5,"ironclad_damage":0.20,"drops":[{"from":"vex_sentry","chance":0.003},{"from":"drone","chance":0.0015},{"from":"ironclad","chance":0.006}]},
+    {"part":"frame","id":"rifle","science_cost":6,"drop_min_wave":8,"min_difficulty":2,"drops":[{"from":"swat","chance":0.0015},{"from":"guard","chance":0.0015},{"from":"fbi","chance":0.0015}]},
+    {"part":"item","id":"stabilized_clone","science_cost":8,"drop_min_wave":7,"drops":[{"from":"ironclad","chance":0.003},{"from":"medic","chance":0.0015}],"boss_reward":"witch"},
+    {"part":"ammo","id":"razor","science_cost":8,"drop_min_wave":8,"drops":[{"from":"viper","chance":0.006},{"from":"drone","chance":0.0009},{"from":"robodog","chance":0.0006}]},
+    {"part":"item","id":"seeker_rack","science_cost":8,"min_wave":5,"drop_min_wave":8,"drops":[{"from":"viper","chance":0.015},{"from":"drone","chance":0.0003}]},
+    {"part":"ammo","id":"hook","science_cost":10,"drop_min_wave":10,"min_difficulty":2,"drops":[{"from":"surge","chance":0.006},{"from":"paragon","chance":0.003},{"from":"interceptor","chance":0.0006},{"from":"swat_shield","chance":0.0003}]},
+    {"part":"frame","id":"repeater","science_cost":10,"drop_min_wave":12,"min_difficulty":2,"drops":[{"from":"glacia","chance":0.006},{"from":"tank","chance":0.0015},{"from":"swat","chance":0.0003},{"from":"police_captain","chance":0.00015}]},
+    {"part":"item","id":"iron_slam","science_cost":3,"min_wave":5,"boss_reward":"ironclad"},
+    {"part":"item","id":"disint","science_cost":12,"min_wave":5,"need":{"case":true},"boss_reward":"vex","drops":[{"from":"tank","chance":0.00015},{"from":"vex_sentry","chance":0.00015},{"from":"fbi","chance":0.001,"min_wave":14}]},
+    {"part":"item","id":"zero","science_cost":12,"need":{"case":true},"min_wave":5,"drop_min_wave":10,"boss_reward":"glacia","drops":[{"from":"fbi","chance":0.00006},{"from":"drone","chance":0.004,"min_wave":12,"min_difficulty":2}]},
+    {"part":"item","id":"zigzag","science_cost":15,"min_wave":5,"drop_min_wave":12,"boss_reward":"viper","drops":[{"from":"interceptor","chance":0.00006},{"from":"police_captain","chance":0.001,"min_difficulty":2}]},
+    {"part":"item","id":"moon","science_cost":20,"need":{"case":true},"min_wave":5,"drop_min_wave":14,"min_difficulty":3,"drops":[{"from":"paragon","chance":0.003},{"from":"vex","chance":0.0015},{"from":"witch","chance":0.0015},{"from":"fbi","chance":0.004,"min_wave":16},{"from":"police_captain","chance":0.00003}]},
+    {"part":"item","id":"guard_bracer","science_cost":3,"drop_min_wave":3,"drops":[{"from":"riot","chance":0.006},{"from":"swat_shield","chance":0.003}]},
+    {"part":"ammo","id":"repulsor","science_cost":6,"drop_min_wave":5,"drops":[{"from":"brute","chance":0.0015},{"from":"riot","chance":0.0015},{"from":"ironclad","chance":0.003}]},
+    {"part":"ammo","id":"microwave","boss_reward":"surge","boss_win_wave":10},
+    {"part":"ammo","id":"mirror","science_cost":6,"drop_min_wave":6,"drops":[{"from":"swat_shield","chance":0.0015},{"from":"glacia","chance":0.003},{"from":"riot","chance":0.0006}]},
+    {"part":"item","id":"deflector_palm","science_cost":7,"drop_min_wave":8,"min_difficulty":2,"drops":[{"from":"swat_shield","chance":0.0006},{"from":"surge","chance":0.003},{"from":"interceptor","chance":0.00015}]},
+    {"part":"item","id":"serpentine_arm","science_cost":6,"drop_min_wave":10,"drops":[{"from":"drone","chance":0.015},{"from":"ironclad","chance":0.015},{"from":"surge","chance":0.015}]},
+    {"part":"item","id":"iron_charge","science_cost":4,"drop_min_wave":5,"boss_reward":"ironclad","rematch_chance":0.03},
+    {"part":"item","id":"spiked_coat","science_cost":3,"drop_min_wave":5,"drops":[{"from":"swat_shield","chance":0.004},{"from":"brute","chance":0.01}]},
+    {"part":"item","id":"cryo_relay","science_cost":3,"drop_min_wave":8,"drops":[{"from":"swat_shield","chance":0.004},{"from":"glacia","chance":0.015}]},
+    {"part":"item","id":"status_relay","science_cost":3,"drop_min_wave":7,"drops":[{"from":"medic","chance":0.008},{"from":"drone","chance":0.012}]},
+    {"part":"item","id":"teleport","science_cost":5,"drop_min_wave":10,"boss_reward":"surge"},
+    {"part":"item","id":"hypno","science_cost":5,"drop_min_wave":20,"boss_reward":"psychic"},
+    {"part":"item","id":"singular","science_cost":8,"drop_min_wave":14,"boss_reward":"paragon","drops":[{"from":"police_captain","chance":0.009,"min_difficulty":3}]},
+    {"part":"item","id":"bullion","need":{"heist":1}},
+    {"part":"item","id":"rail_spike","need":{"heist":2}},
+    {"part":"item","id":"steam_piston","need":{"heist":3}},
+    {"part":"item","id":"firebox","need":{"heist":4}},
+    {"part":"item","id":"headlamp","need":{"heist":5}},
+    {"part":"item","id":"vault_plating","need":{"bank":1}},
+    {"part":"item","id":"money_counter","need":{"bank":2}},
+    {"part":"item","id":"dye_pack","need":{"bank":3}},
+    {"part":"item","id":"tumbler_scope","need":{"bank":4}},
+    {"part":"item","id":"gold_reserve","need":{"bank":5}}
   ],
-  "_unlocks": "Persistent unlocks (game/unlocks.gd, saved to user://unlocks.json). part ammo/frame = alternative starting parts (Laser and Ray Pistol have no rule, so they are always available); part item = a shop module that only appears once unlocked. reach_wave = start that wave in any run; boss = defeat the boss of that wave.",
+  "_unlocks": "Explicit enemy and event blueprint routes. Other equipment uses one shared drop roll per enemy and catalog tier in blueprint_pools, choosing among unowned designs. Only the base Laser, Ray Pistol, and shop.starter_upgrades start available. Carried blueprints are banked on a clear and funded with Science. Boss signature rewards and vaults secure their blueprints directly.",
   "enemies": {
+    "movement_speed_mult": 1.0816,
     "chaser_speed_cap": 0.92,
     "_chaser_speed_cap": "Ground melee cops (not bosses, drones or civilians) are capped at this fraction of the villain's BASE speed (210 -> 193), after wave/tier/jitter scaling. Without it a K9 rolled up to ~300 and could never be shaken off."
   }

@@ -79,6 +79,13 @@
       "add": {
         "dmg": 8
       }
+    },
+    {
+      "id": "microwave",
+      "name": "Microwave Gun",
+      "noun": "Microwave",
+      "col": "#ffb65c",
+      "add": { "dmg": 17 }
     }
   ],
   "frames": [
@@ -474,10 +481,10 @@
       "c": 12,
       "ic": "🥼",
       "name": "Lead-Lined Coat",
-      "desc": "+15 max HP",
+      "desc": "+6 max HP · max 3 copies",
       "look": "Grey riveted lab coat (2+: shoulder pads)",
       "add": {
-        "maxHp": 15
+        "maxHp": 6
       }
     },
     {
@@ -510,10 +517,10 @@
       "c": 14,
       "ic": "🧪",
       "name": "Regen Serum",
-      "desc": "+0.6 HP regen/sec",
+      "desc": "+0.25 HP regen/sec · max 2 copies",
       "look": "Green vial on your belt",
       "add": {
-        "regen": 0.6
+        "regen": 0.25
       }
     },
     {
@@ -1493,6 +1500,55 @@
       "look": "Gold impact pistons on the boots"
     },
     {
+      "id": "iron_charge",
+      "t": 4,
+      "c": 80,
+      "ic": "➤",
+      "name": "Overdrive Charge",
+      "action": "iron_charge",
+      "desc": "Ability (X/Y) · rush through enemies and damage them · 9s cooldown",
+      "look": "Ironclad's gold rocket thrusters"
+    },
+    {
+      "id": "spiked_coat",
+      "t": 2,
+      "c": 27,
+      "ic": "◆",
+      "name": "Spiked Lab Coat",
+      "desc": "Reflect 35% of melee damage taken back to the attacker",
+      "look": "A white lab coat with steel spikes on the shoulders",
+      "max_count": 1,
+      "add": {
+        "meleeReflect": 0.35
+      }
+    },
+    {
+      "id": "cryo_relay",
+      "t": 2,
+      "c": 25,
+      "ic": "❄",
+      "name": "Cryo Relay",
+      "desc": "20% shorter cooldowns for Freeze Ray and Time Freeze",
+      "look": "An insulated blue relay for the freezing circuits",
+      "max_count": 1,
+      "add": {
+        "cryoRecharge": 0.2
+      }
+    },
+    {
+      "id": "status_relay",
+      "t": 2,
+      "c": 23,
+      "ic": "⚡",
+      "name": "Status Relay",
+      "desc": "15% shorter cooldowns for Shrink Ray and Tesla Coil",
+      "look": "A copper relay with two power terminals",
+      "max_count": 1,
+      "add": {
+        "statusRecharge": 0.15
+      }
+    },
+    {
       "id": "bullion",
       "t": 2,
       "c": 30,
@@ -1653,7 +1709,7 @@
       "c": 15,
       "ic": "🔥",
       "name": "Phase Igniter",
-      "desc": "Dash leaves a 1.5s trail that burns for 3 damage/sec for 3s · once per enemy per dash · stacks with other coatings",
+      "desc": "Dash leaves a 2s trail that burns for 3 damage/sec for 3s · once per enemy per dash · stacks with other coatings",
       "look": "Igniter module fitted to the phase boots",
       "add": {
         "dashBurn": 3
@@ -1665,7 +1721,7 @@
       "c": 15,
       "ic": "☠",
       "name": "Phase Venom",
-      "desc": "Dash leaves a 1.5s trail that adds poison: 2 damage/sec per stack for 5s (8 stacks max) · once per enemy per dash · stacks with other coatings",
+      "desc": "Dash leaves a 2s trail that adds poison: 2 damage/sec per stack for 5s (8 stacks max) · once per enemy per dash · stacks with other coatings",
       "look": "Venom module fitted to the phase boots",
       "add": {
         "dashPoison": 2
@@ -1677,7 +1733,7 @@
       "c": 15,
       "ic": "❄",
       "name": "Phase Cryocell",
-      "desc": "Dash leaves a 1.5s trail that adds 55% chill for 2s; repeated applications freeze · once per enemy per dash · stacks with other coatings",
+      "desc": "Dash leaves a 2s trail that adds 55% chill for 2s; repeated applications freeze · once per enemy per dash · stacks with other coatings",
       "look": "Cryocell module fitted to the phase boots",
       "add": {
         "dashFrost": 0.55
@@ -1689,7 +1745,7 @@
       "c": 17,
       "ic": "⚡",
       "name": "Phase Discharger",
-      "desc": "Dash leaves a 1.5s trail that deals 2 electric damage and stuns for 0.4s · once per enemy per dash · stacks with other coatings",
+      "desc": "Dash leaves a 2s trail that deals 2 electric damage and stuns for 0.4s · once per enemy per dash · stacks with other coatings",
       "look": "Discharger module fitted to the phase boots",
       "add": {
         "dashShock": 2
@@ -1713,7 +1769,7 @@
       "c": 17,
       "ic": "☢",
       "name": "Phase Isotope Cell",
-      "desc": "Dash leaves a 1.5s trail adding 1 radiation dose for 6s (0.5 damage/sec per dose); 12 doses trigger meltdown · once per enemy per dash",
+      "desc": "Dash leaves a 2s trail adding 1 radiation dose for 6s (0.5 damage/sec per dose); 12 doses trigger meltdown · once per enemy per dash",
       "look": "Lead-lined isotope cell on the phase boots",
       "add": {
         "dashRadiation": 1

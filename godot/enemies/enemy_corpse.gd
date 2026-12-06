@@ -29,27 +29,50 @@ var launch_meta: Dictionary={}
 var hole_radius := 0.0
 var hole_center := Vector2.ZERO
 var hole_centers := {}
+var hole_open := false
+var opened_at := -1.0
 var smoke_t := 0.0
 
+## A lethal beam burns through the chest. Uses the dedicated `death_laser` clip when the enemy has one
+## (the body reacts to the hit instead of being knocked away); the hole opens on its impact frame.
 func burn_hole(radius: float) -> void:
 	hole_radius=radius
+	if sheet.get("frames",{}).has("death_laser"):
+		launched=false;launch_meta={};launch_velocity=Vector2.ZERO
+		state="death_laser"
+		var meta: Dictionary=EnemySheets.EditedArt.clip(sheet.kind,state).get("metadata",{})
+		if not meta.is_empty():
+			fps=float(meta.get("fps",fps));frames=int(meta.get("frame_count",frames))
+			hold=maxf(hold,frames/fps+1.4)
 	var effect := ShaderMaterial.new()
 	effect.shader=preload("res://enemies/beam_hole.gdshader")
 	effect.set_shader_parameter("hole_radius",radius)
+	effect.set_shader_parameter("seed",randf()*100.0)
 	material=effect
 
+## The chest comes from the clip's tracked per-frame anchor (tools/pixelstudio/track_chest.py); clips
+## without one fall back to the middle of the drawn body, 45% of the way down.
 func _position_hole(draw_state: String, frame: int, at: Vector2) -> void:
+	var meta: Dictionary=EnemySheets.EditedArt.clip(sheet.kind,draw_state).get("metadata",{})
+	var is_open: bool=frame>=int(meta.get("impact_frame",0))
+	if is_open and opened_at<0.0: opened_at=t
+	hole_open=is_open
 	var key := draw_state+str(frame)
 	if not hole_centers.has(key):
-		var region: Rect2=EnemySheets.frame(sheet,draw_state,frame)
-		var bounds: Rect2i=sheet.albedo.get_region(Rect2i(region)).get_used_rect()
-		var point := Vector2(bounds.position)+Vector2(bounds.size)*Vector2(0.5,0.45)
-		var origin := EnemySheets.frame_origin(sheet,draw_state)
-		var density:=EnemySheets.frame_density(sheet,draw_state)
-		hole_centers[key]=Vector2((point.x-origin.x)*face,point.y-origin.y)/density
+		if meta.get("chest_tracked",false):
+			var chest: Vector2=EnemySheets.anchor(sheet,draw_state,frame,"chest")
+			hole_centers[key]=Vector2(chest.x*face,chest.y)
+		else:
+			var region: Rect2=EnemySheets.frame(sheet,draw_state,frame)
+			var bounds: Rect2i=sheet.albedo.get_region(Rect2i(region)).get_used_rect()
+			var point := Vector2(bounds.position)+Vector2(bounds.size)*Vector2(0.5,0.45)
+			var origin := EnemySheets.frame_origin(sheet,draw_state)
+			var density:=EnemySheets.frame_density(sheet,draw_state)
+			hole_centers[key]=Vector2((point.x-origin.x)*face,point.y-origin.y)/density
 	hole_center=at+hole_centers[key]
 	material.set_shader_parameter("hole_center",hole_center)
-	material.set_shader_parameter("glow",maxf(0.0,1.0-t/0.65))
+	material.set_shader_parameter("opened",1.0 if is_open else 0.0)
+	material.set_shader_parameter("glow",maxf(0.0,1.0-(t-opened_at)/0.9) if is_open else 1.0)
 
 func launch(velocity: Vector2) -> void:
 	launched=true; launch_velocity=velocity; launch_vertical_speed=190.0
@@ -100,7 +123,7 @@ func _exit_tree() -> void: live -= 1
 func _process(dt: float) -> void:
 	t += dt; lift = maxf(0.0, lift - dt * 200.0)
 	_update_launch(dt)
-	if hole_radius>0.0 and t<1.3 and is_instance_valid(arena):
+	if hole_radius>0.0 and hole_open and t-opened_at<1.3 and is_instance_valid(arena):
 		smoke_t-=dt
 		if smoke_t<=0.0:
 			smoke_t=0.09

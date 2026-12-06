@@ -157,6 +157,15 @@ func _run() -> void:
 	await process_frame
 	Input.action_press("consume"); a._update_play(0.01); Input.action_release("consume")
 	_check(a.consumables.grenades.size() == 1 and a.consumables.cooldown("grenade") > 0.0, "X / Q throws one grenade and starts its cooldown")
+	if not a.consumables.grenades.is_empty():
+		var beaker: Dictionary = a.consumables.grenades.front()
+		var release := beaker.duplicate()
+		release.position = Vector2(800,550)
+		release.t = a.consumables.GRENADE_FUSE
+		var palm: Vector2 = release.position + beaker.release_offset
+		_check(palm.y < release.position.y - 20.0 and a.consumables.grenade_visual_position(release).is_equal_approx(palm), "the beaker is drawn above the street at the throwing hand on release")
+		release.t = 0.0
+		_check(a.consumables.grenade_visual_position(release).is_equal_approx(release.position), "the beaker falls back to its blast position at the end of the fuse")
 	a.consumables.use_cd = 0.0
 	_check(not a.use_ability_slot("x") and a.consumables.grenades.size() == 1, "the grenade cannot be thrown again during its cooldown")
 	for frame in 60: a.consumables.tick(a,1.0/60.0,false)

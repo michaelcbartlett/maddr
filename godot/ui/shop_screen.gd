@@ -17,16 +17,23 @@ var abilities_heading: Label
 var secondary_l: Label
 var swap_btn: Button   # ⇄ trade the main-hand and Bionic Arm melee weapons
 var arm_btn: Button    # 🦾 cycle which owned arm item is mounted
+var weapon_target_btn: Button
+var target_orb := false
 var shop_info_l: Label
 var odds_box: GridContainer
 var _offer_buy_buttons := {}
 var _offer_lock_buttons := {}
-const SUPPLY_DESCS := {"disguise":"Disguise · Lose pursuit for 4s. Firing reveals you.", "grenade":"Grenade · Throw along your aim; explodes after a short fuse.",
+const SUPPLY_DESCS := {"disguise":"Disguise · Lose pursuit for 4s. Firing reveals you.", "grenade":"Chem Beaker · Lob along your aim; shatters in a green blast after a short fuse.",
 	"shrink_pill":"Shrinking Pill · 55% size and hitbox for 10s. Replaces enlargement.",
 	"enlarge_pill":"Enlargement Pill · 160% size for 10s. Walk over small ground enemies to stomp them.",
+	"guard":"Guard · Raise a 0.4s guard: blocks all damage and shatters incoming shots. 6s cooldown.",
 	"tesla_coil":"Tesla Coil · Place for 15s. Stay within 240 units: random lightning pulses shock enemies between you and the coil. Walls block the link."}
-var intel_btn: Button
-var intel_s: Control     # RIG THE DEPOT overlay (ui/intel_screen.gd): Select/Back or the Intel button
+const IntelScreen = preload("res://ui/intel_screen.gd")
+var science_l: Label
+var odds_btn: Button
+var blueprints_btn: Button
+var intel_s: Control
+var _science_return: Button
 var _panel: Control
 var _confirm_id := ""   # owned item waiting for a second press to sell ("part:ammo"/"part:frame" = the main gun's parts)
 
@@ -36,7 +43,7 @@ func _ready() -> void:
 	# A fixed logical-height panel keeps buy/lock/reroll targets stationary as the build grows.
 	var shop_panel: PanelContainer = vb.get_parent()
 	shop_panel.custom_minimum_size.y = 540
-	var panel_style := UiKit.box(UiKit.PANEL, UiKit.LINE, 3, 14)
+	var panel_style := UiKit.box(Color("#101a20"), UiKit.LINE, 1, 14)
 	panel_style.content_margin_top = 10; panel_style.content_margin_bottom = 8
 	shop_panel.add_theme_stylebox_override("panel", panel_style)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 14); vb.add_child(row)
@@ -48,6 +55,9 @@ func _ready() -> void:
 	var loadout := HBoxContainer.new(); loadout.add_theme_constant_override("separation", 6); left.add_child(loadout)
 	swap_btn = UiKit.button("⇄ Swap hands", _on_swap_hands, true); swap_btn.add_theme_font_size_override("font_size", 11); loadout.add_child(swap_btn)
 	arm_btn = UiKit.button("🦾 Arm ▸", _on_cycle_arm, true); arm_btn.add_theme_font_size_override("font_size", 11); loadout.add_child(arm_btn)
+	weapon_target_btn = UiKit.button("", _on_toggle_weapon_target, true)
+	weapon_target_btn.add_theme_font_size_override("font_size", 11)
+	left.add_child(weapon_target_btn)
 	var stats_scroll := ScrollContainer.new(); stats_scroll.custom_minimum_size.y = 156
 	stats_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; left.add_child(stats_scroll)
 	stats_box = VBoxContainer.new(); stats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL; stats_scroll.add_child(stats_box)
@@ -56,16 +66,45 @@ func _ready() -> void:
 	odds_box.add_theme_constant_override("h_separation", 12); odds_box.add_theme_constant_override("v_separation", 1); left.add_child(odds_box)
 	var right := VBoxContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; right.add_theme_constant_override("separation", 4); row.add_child(right)
 	var top := HBoxContainer.new(); right.add_child(top)
-	title_l = UiKit.label("EVIL SUPPLY DEPOT", 18, UiKit.NEON); title_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(title_l)
-	scrap_l = UiKit.label("⚙ 0", 20, UiKit.GOLD); scrap_l.autowrap_mode = TextServer.AUTOWRAP_OFF; top.add_child(scrap_l)
+	title_l = UiKit.title("EVIL SUPPLY DEPOT", 24, UiKit.TEXT)
+	title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title_l)
+	var wallet := HBoxContainer.new()
+	wallet.alignment = BoxContainer.ALIGNMENT_END
+	wallet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	wallet.add_theme_constant_override("separation", 8)
+	top.add_child(wallet)
+	var wallet_label := UiKit.label("SCRAP", 10, UiKit.DIM)
+	wallet_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	wallet_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	wallet.add_child(wallet_label)
+	scrap_l = UiKit.label("⚙ 0", 18, UiKit.GOLD)
+	scrap_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	wallet.add_child(scrap_l)
+	science_l = UiKit.label("", 13, IntelScreen.INTEL)
+	science_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	science_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	wallet.add_child(science_l)
 	offers_box = HBoxContainer.new(); offers_box.add_theme_constant_override("separation", 8); right.add_child(offers_box)
 	var btns := HBoxContainer.new(); right.add_child(btns)
 	reroll_btn = UiKit.button("Reroll", _on_reroll, true); btns.add_child(reroll_btn)
 	reroll_btn.custom_minimum_size.x = 156
-	intel_btn = UiKit.button("🗂 Intel", open_intel, true); btns.add_child(intel_btn)
-	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; btns.add_child(sp)
+	odds_btn = UiKit.button("Use Science to\nInfluence Shop Odds", open_intel.bind(IntelScreen.Section.ODDS), true)
+	odds_btn.tooltip_text = "Assign Science to make unlocked modules appear more often."
+	blueprints_btn = UiKit.button("Use Science to\nUnlock Blueprints", open_intel.bind(IntelScreen.Section.BLUEPRINTS), true)
+	blueprints_btn.tooltip_text = "Develop discovered blueprints and reserve a funded module for an opening depot."
+	for button in [odds_btn, blueprints_btn]:
+		button.add_theme_font_size_override("font_size", 12)
+		button.custom_minimum_size.y = 44
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btns.add_child(button)
 	next_btn = UiKit.button("Next Wave ▶", func(): next_wave.emit()); btns.add_child(next_btn)
 	next_btn.custom_minimum_size.x = 112
+	next_btn.add_theme_stylebox_override("normal", UiKit.box(Color("#baf36a"), Color("#d5ff9a"), 1, 8))
+	next_btn.add_theme_stylebox_override("hover", UiKit.box(Color("#d0fba0"), Color("#edffd7"), 1, 8))
+	for state in ["font_color", "font_hover_color", "font_focus_color"]:
+		next_btn.add_theme_color_override(state, Color("#101a20"))
 	abilities_heading=UiKit.label("ABILITIES",11,UiKit.NEON);right.add_child(abilities_heading)
 	consumables_box = HFlowContainer.new(); consumables_box.add_theme_constant_override("h_separation", 6); right.add_child(consumables_box)
 	var owned_head := HBoxContainer.new(); owned_head.add_theme_constant_override("separation", 12); right.add_child(owned_head)
@@ -84,9 +123,9 @@ func refresh(focus_idx := -1) -> void:
 	shop_info_l.text = "CLEARED %d  →  WAVE %d" % [Run.shop_wave(), Run.wave]
 	next_btn.text = "Wave %d ▶" % Run.wave
 	for c in odds_box.get_children(): odds_box.remove_child(c); c.queue_free()
-	var chances: Array = Run.shop_tier_chances()
+	var chances: Array = Run.quality_chances()
 	for tier in range(1, 5):
-		var odds := UiKit.label("%s %.1f%%" % [Run.RULES.shop.tier_names[tier], float(chances[tier]) * 100.0], 10, UiKit.TIER[tier])
+		var odds := UiKit.label("%s %.1f%%" % [Run.GearQuality.NAMES[tier], float(chances[tier]) * 100.0], 10, UiKit.TIER[tier])
 		odds.autowrap_mode = TextServer.AUTOWRAP_OFF; odds_box.add_child(odds)
 	scrap_l.text = "⚙ %d" % Run.scrap
 	name_l.text = Run.display_name()
@@ -104,8 +143,23 @@ func refresh(focus_idx := -1) -> void:
 	if arm_btn.visible:
 		var nxt: String = arms[(arms.find(Run.mounted_arm_id()) + 1) % arms.size()]
 		arm_btn.text = "🦾 Mount %s" % Run.ITEM[nxt].name
+	weapon_target_btn.visible = Run.has_unlocked_orb()
+	if not weapon_target_btn.visible: target_orb = false
+	weapon_target_btn.text = "Upgrade Orb  ⇄" if target_orb else "Upgrade Main Blaster  ⇄"
+	weapon_target_btn.tooltip_text = "Choose where weapon purchases are installed. Body upgrades apply to the Doctor."
 	for c in stats_box.get_children(): stats_box.remove_child(c); c.queue_free()
-	var stat_grid := UiKit.stats_grid(Run.stats_rows())
+	var rows := Run.stats_rows()
+	if target_orb:
+		var weapon := Run.orb_weapon()
+		rows = [
+			["Orb ammo", Run.AMMO[int(weapon.ammo)].name, false],
+			["Orb frame", Run.FRAMES[int(weapon.frame)].name, false],
+			["Damage", String.num(Run.orb_derived.dmg, 1), false],
+			["Fire interval", "%s s" % String.num(Run.orb_derived.cd, 2), false],
+			["Projectiles", str(Run.orb_derived.shots), false],
+			["Range", str(roundi(Run.orb_derived.range)), false],
+		]
+	var stat_grid := UiKit.stats_grid(rows)
 	for i in stat_grid.get_child_count():
 		var stat: Label = stat_grid.get_child(i)
 		stat.tooltip_text = stat.text
@@ -120,12 +174,13 @@ func refresh(focus_idx := -1) -> void:
 	var focus_me: Control = null
 	for i in Run.offers.size():
 		if not Run.item_enabled(Run.offers[i].it):continue
+		if not Run.offers[i].sold and not Run.depot_blueprint_ready(Run.offers[i].it):continue
 		if Run.offers[i].it.get("swap","")=="ammo" and Run.AMMO[int(Run.offers[i].it.idx)].has("melee") and not Run.melee_enabled():continue
 		# Saved offers and a just-bought barrel may predate the current loadout.
-		if not Run.offers[i].sold and Run.owned_ammo_offer(Run.offers[i].it):continue
+		if not Run.offers[i].sold and not weapon_target_btn.visible and Run.owned_ammo_offer(Run.offers[i].it):continue
 		var card := _offer(i); offers_box.add_child(card[0])
 		if i == focus_idx: focus_me = card[1]
-	intel_btn.text = "🗂 Intel %d" % Run.intel.unspent
+	science_l.text = "🔬 SCIENCE %d" % Run.intel.unspent
 	var reroll_price: int = Run.current_reroll_cost()
 	reroll_btn.text = "Free reroll (%d)" % Run.free_rerolls if Run.free_rerolls > 0 else "Reroll ⚙ %d" % reroll_price
 	var held := Run.offers.filter(func(o): return not o.sold and o.get("locked", false)).size()
@@ -136,9 +191,9 @@ func refresh(focus_idx := -1) -> void:
 	abilities_heading.visible=not Run.owned_abilities().is_empty();consumables_box.visible=abilities_heading.visible
 	# Each owned ability: its name, then X and Y buttons to assign it (the current button is highlighted).
 	for id in Run.owned_abilities():
-		var seconds: float = Run.ABILITY_COOLDOWNS.get(id, 0.0)
+		var seconds: float = float(Run.ABILITY_COOLDOWNS.get(id, 0.0)) * Run.ability_recharge_scale(id)
 		var desc: String = "Required by the Revolver" if id=="reload" else SUPPLY_DESCS.get(id, Run.ability_name(id))
-		var name_l := UiKit.label("%s%s" % [Run.ability_name(id), (" · %ds" % seconds) if seconds > 0.0 else ""], 10, UiKit.DIM)
+		var name_l := UiKit.label("%s%s" % [Run.ability_name(id), (" · %ss" % String.num(seconds, 1)) if seconds > 0.0 else ""], 10, UiKit.DIM)
 		name_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		name_l.tooltip_text = desc; name_l.mouse_filter = Control.MOUSE_FILTER_STOP
 		consumables_box.add_child(name_l)
@@ -155,7 +210,11 @@ func refresh(focus_idx := -1) -> void:
 				button.add_theme_stylebox_override(state, UiKit.box(Color("#223031"), border, 1, 4))
 			consumables_box.add_child(button)
 	for c in owned_box.get_children(): owned_box.remove_child(c); c.queue_free()   # detach now so a stale button can never be pressed
-	for id in ["part:ammo", "part:frame"] + Run.CNT.keys():
+	var installed: Array = ["part:ammo", "part:frame"] + Run.CNT.keys()
+	if target_orb:
+		installed = ["orb:part:ammo", "orb:part:frame"]
+		for id in Run.orb_counts: installed.append("orb:" + id)
+	for id in installed:
 		var b := _sell_chip(id)
 		if focus_idx < 0 and id == _confirm_id: focus_me = b
 	if not _owned(_confirm_id): _confirm_id = ""
@@ -166,13 +225,14 @@ func refresh(focus_idx := -1) -> void:
 ## Explicit D-pad neighbours. Godot's geometric guess sent Right from a Buy button down to Reroll,
 ## and with the other cards sold nothing to the right qualified, so Next Wave was unreachable.
 ## Left/Right walk the usable buttons of a row (cards → Next Wave at the end); Up/Down move between
-## a card's Lock and Buy and the Reroll/Intel/Next Wave row.
+## a card's Lock and Buy and the depot action row.
 func _wire_focus() -> void:
 	var usable := func(c: Control) -> bool: return c != null and c.visible and c.focus_mode != Control.FOCUS_NONE
 	var keys: Array = _offer_buy_buttons.keys(); keys.sort()
 	var buys: Array = keys.map(func(k): return _offer_buy_buttons[k]).filter(usable)
 	var locks: Array = keys.map(func(k): return _offer_lock_buttons[k]).filter(usable)
-	var actions: Array = [reroll_btn, intel_btn, next_btn].filter(usable)
+	var action_row := [reroll_btn, odds_btn, blueprints_btn, next_btn]
+	var actions: Array = action_row.filter(usable)
 	var link := func(a: Control, side: StringName, b: Control) -> void:
 		a.set(side, a.get_path_to(b) if b != null else NodePath(""))
 	var chain := func(row: Array, tail: Control) -> void:
@@ -182,10 +242,9 @@ func _wire_focus() -> void:
 	chain.call(buys, next_btn if usable.call(next_btn) else null)
 	chain.call(locks, next_btn if usable.call(next_btn) else null)
 	chain.call(actions, null)
-	# Cards on the left half drop to Reroll/Intel; cards on the right half drop to Next Wave.
 	var below := func(k: int) -> Control:
-		var pick: Control = next_btn if k >= 2 else (reroll_btn if k == 0 else intel_btn)
-		return pick if usable.call(pick) else (actions[actions.size() - 1] if k >= 2 and not actions.is_empty() else (actions[0] if not actions.is_empty() else null))
+		var pick: Control = action_row[mini(k, action_row.size() - 1)]
+		return pick if usable.call(pick) else odds_btn
 	for k in keys:
 		var buy: Control = _offer_buy_buttons[k]; var lock: Control = _offer_lock_buttons[k]
 		var down: Control = below.call(int(k))
@@ -198,6 +257,11 @@ func _wire_focus() -> void:
 	var up_target: Control = buys[buys.size() - 1] if not buys.is_empty() else (locks[locks.size() - 1] if not locks.is_empty() else null)
 	var up_left: Control = buys[0] if not buys.is_empty() else (locks[0] if not locks.is_empty() else null)
 	for a in actions: link.call(a, &"focus_neighbor_top", up_target if a == next_btn else up_left)
+	if weapon_target_btn.visible:
+		for row in [buys, locks]:
+			if not row.is_empty(): link.call(row[0], &"focus_neighbor_left", weapon_target_btn)
+		link.call(weapon_target_btn, &"focus_neighbor_right", up_left if up_left != null else odds_btn)
+		link.call(reroll_btn, &"focus_neighbor_left", weapon_target_btn)
 
 ## Disabled buttons (unaffordable, SOLD, reroll without scrap) are skipped by the D-pad instead of being dead stops.
 func _focusable(b: Button) -> void:
@@ -235,22 +299,34 @@ func _chip(txt: String, col: Color, tip := "") -> void:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", UiKit.box(Color("#141d1c"), UiKit.LINE, 2, 4)); p.tooltip_text = tip
 	var l := UiKit.label(txt, 11, col); l.autowrap_mode = TextServer.AUTOWRAP_OFF; p.add_child(l); owned_box.add_child(p)
 
-func _owned(id: String) -> bool: return id.begins_with("part:") or Run.CNT.has(id)
+func _owned(id: String) -> bool:
+	if id.begins_with("orb:"):
+		return target_orb and (id.begins_with("orb:part:") or Run.orb_counts.has(id.trim_prefix("orb:")))
+	return id.begins_with("part:") or Run.CNT.has(id)
 
 ## Display info for an owned thing: a module id, or "part:ammo" / "part:frame" for the main gun's current parts.
 func _info(id: String) -> Dictionary:
-	if id.begins_with("part:"):
-		var part := id.substr(5); var i: int = Run.build[part]
+	var orb := id.begins_with("orb:")
+	var key := id.trim_prefix("orb:")
+	if key.begins_with("part:"):
+		var part := key.substr(5); var i: int = Run.orb_weapon()[part] if orb else Run.build[part]
 		var d: Dictionary = Run.AMMO[i] if part == "ammo" else Run.FRAMES[i]
 		var bought := Run.sell_block_reason(id) == ""
-		return {"name": d.name, "ic": "💥" if part == "ammo" else "🔧", "desc": d.desc, "n": 1,
-			"col": UiKit.TIER[int(Run.part_def(part, i).get("t", 1))] if bought else UiKit.TEXT}
-	var it: Dictionary = Run.ITEM[id]
-	return {"name": it.name, "ic": it.ic, "desc": it.desc, "n": int(Run.CNT[id]), "col": UiKit.TIER[int(it.t)]}
+		var quality := Run.orb_part_quality(part) if orb else Run.part_quality(part)
+		return {"name": d.name, "ic": "💥" if part == "ammo" else "🔧", "desc": d.desc, "n": 1, "quality": quality,
+			"col": UiKit.TIER[quality] if bought else UiKit.TEXT}
+	var it: Dictionary = Run.ITEM[key]
+	var quality := Run.item_quality(key)
+	if orb:
+		for copy in Run.orb_weapon().items:
+			if copy.id == key: quality = int(copy.quality)
+	var count: int = Run.orb_counts[key] if orb else Run.CNT[key]
+	return {"name": it.name, "ic": it.ic, "desc": Run.offer_description(it, quality), "n": count, "quality": quality, "col": UiKit.TIER[quality]}
 
 func _chip_text(id: String) -> String:
 	var f := _info(id)
-	return "%s %s%s" % [f.ic, f.name, (" ×%d" % f.n) if f.n > 1 else ""]
+	var grade: String = (" · " + Run.GearQuality.NAMES[f.quality]) if f.quality > 1 else ""
+	return "%s %s%s%s" % [f.ic, f.name, (" ×%d" % f.n) if f.n > 1 else "", grade]
 
 ## An owned module (or gun part) as a focusable button: first press arms the sale, second press sells one copy.
 func _sell_chip(id: String) -> Button:
@@ -305,8 +381,7 @@ func _on_sell(id: String) -> void:
 	# keep the controller on the owned list
 	var target: Control = null
 	for c in owned_box.get_children():
-		if c is Button and Run.CNT.has(id) and c.text.contains(Run.ITEM[id].name): target = c
-		elif c is Button and id.begins_with("part:") and c.text == _chip_text(id): target = c
+		if c is Button and _owned(id) and c.text == _chip_text(id): target = c
 	if target == null:
 		for c in owned_box.get_children():
 			if c is Button: target = c
@@ -314,37 +389,49 @@ func _on_sell(id: String) -> void:
 	else: call_deferred("focus_default")
 
 func _offer(i: int) -> Array:
-	var o: Dictionary = Run.offers[i]; var it: Dictionary = o.it; var tc: Color = UiKit.TIER[int(it.t)]
+	var o: Dictionary = Run.offers[i]; var it: Dictionary = o.it
+	var to_orb := target_orb and Run.orb_compatible(it)
+	var quality := int(o.get("quality", 1))
+	var tc: Color = UiKit.TIER[quality]
 	var locked: bool = bool(o.get("locked", false)) and not o.sold
 	var p := PanelContainer.new(); p.size_flags_horizontal = Control.SIZE_EXPAND_FILL; p.custom_minimum_size = Vector2(0, 276)
 	p.set_meta("offer_index", i)
-	p.add_theme_stylebox_override("panel", UiKit.box(Color("#1d2d27") if locked else Color("#141d1c"), tc, 3, 7))
-	if o.sold: p.modulate.a = 0.25
+	var surface := Color("#1a2a29") if locked else Color("#17232a")
+	var card_style := UiKit.box(surface, Color(tc, 0.68), 1, 7)
+	card_style.border_width_top = 3
+	p.add_theme_stylebox_override("panel", card_style)
+	if o.sold: p.modulate.a = 0.65
 	var vb := VBoxContainer.new(); p.add_child(vb)
-	vb.add_child(UiKit.label(it.ic, 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
-	var name_text: String = it.name
-	var description: String = it.desc
-	if it.id in Run.CAPACITORS and Run.capacitor_id()!="":
-		description += "\nReplaces " + Run.ITEM[Run.capacitor_id()].name
-	if it.id == "telescope" and Run.aim_guide_level() >= 1:
-		name_text += " II"
-		description = "Crosshair at max range. Mouse aim: follows the cursor."
-	vb.add_child(UiKit.label(name_text, 13, UiKit.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
-	var tier_text: String = Run.RULES.shop.tier_names[int(it.t)]
+	var tier_text: String = Run.GearQuality.NAMES[quality].to_upper()
 	if it.has("luck_dose"): tier_text += " · CONSUMABLE"
+	if locked and o.get("reserved", false): tier_text += " · RESERVED"
 	# Stacking modules show how many are already installed.
-	var owned := int(Run.CNT.get(it.id, 0))
+	var counts := Run.orb_counts if to_orb else Run.CNT
+	var owned := int(counts.get(it.id, 0))
 	if owned > 0 and not o.sold: tier_text += " · owned ×%d" % owned
-	vb.add_child(UiKit.label(tier_text, 10, tc, HORIZONTAL_ALIGNMENT_CENTER))
+	var rarity := PanelContainer.new()
+	rarity.add_theme_stylebox_override("panel", UiKit.box(Color(tc, 0.10), Color.TRANSPARENT, 0, 2))
+	rarity.add_child(UiKit.label(tier_text, 10, tc, HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(rarity)
+	vb.add_child(UiKit.label(it.ic, 24, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
+	var name_text: String = it.name
+	var description := Run.offer_description(it, quality)
+	if it.id in Run.CAPACITORS and Run.capacitor_id(to_orb)!="":
+		description += "\nReplaces " + Run.ITEM[Run.capacitor_id(to_orb)].name
+	if not to_orb and it.id == "telescope" and Run.aim_guide_level() >= 1:
+		name_text += " II"
+		description = description.replace(it.desc, "Crosshair at max range. Mouse aim follows the cursor.")
+	vb.add_child(UiKit.label(name_text, 13, UiKit.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	var d := UiKit.label(description, 11, UiKit.TEXT); d.size_flags_vertical = Control.SIZE_EXPAND_FILL; vb.add_child(d)
 	var back := 0
 	if it.has("swap"):
 		# ammo/frame swap: a bought part being replaced is traded in towards the price
-		back = Run.part_trade_in(it.swap)
-		var cur: String = (Run.AMMO[Run.build.ammo] if it.swap == "ammo" else Run.FRAMES[Run.build.frame]).name
+		back = Run.orb_part_trade_in(it.swap) if to_orb else Run.part_trade_in(it.swap)
+		var build := Run.orb_weapon() if to_orb else Run.build
+		var cur: String = (Run.AMMO[int(build.ammo)] if it.swap == "ammo" else Run.FRAMES[int(build.frame)]).name
 		vb.add_child(UiKit.label(("Trade in %s: −⚙ %d" % [cur, back]) if back > 0 else "Replaces %s" % cur, 10, UiKit.GOLD))
-		if not Run.has_primary_melee() and Run.ammo_id() != "hook" and not (it.swap == "ammo" and (Run.AMMO[int(it.idx)].id == "hook" or Run.AMMO[int(it.idx)].has("melee"))):
-			var dps := Run.part_dps_change(it)
+		if not to_orb and not Run.has_primary_melee() and Run.ammo_id() != "hook" and not (it.swap == "ammo" and (Run.AMMO[int(it.idx)].id == "hook" or Run.AMMO[int(it.idx)].has("melee"))):
+			var dps := Run.part_dps_change(it, quality)
 			var pellets: String = " (all pellets hit)" if it.swap == "frame" and int(Run.FRAMES[int(it.idx)].get("add", {}).get("shots", 0)) > 0 else ""
 			vb.add_child(UiKit.label("Gun DPS %+d%%%s" % [roundi(dps * 100.0), pellets], 10, Color("#7dff8a") if dps >= 0.0 else Color("#ff7a7a")))
 	var short: int = o.price - back - Run.scrap   # scrap still missing; offers are only ever disabled for this (or SOLD)
@@ -359,10 +446,20 @@ func _offer(i: int) -> Array:
 	lock.disabled = o.sold; _focusable(lock); vb.add_child(lock)
 	_offer_lock_buttons[i] = lock
 	var b := UiKit.button("SOLD" if o.sold else ("⚙ %d" % (o.price - back)), _on_buy.bind(i))
-	b.disabled = o.sold or short > 0 or not Run.item_available(it); _focusable(b)
+	var available := Run.item_available(it, false, to_orb)
+	b.disabled = o.sold or short > 0 or not available; _focusable(b)
+	if not o.sold and not available and weapon_target_btn.visible:
+		b.tooltip_text = "Requires a compatible %s loadout." % ("orb" if to_orb else "main blaster")
+	if not o.sold and to_orb: b.text = "Orb · " + b.text
+	b.add_theme_stylebox_override("normal", UiKit.box(Color("#27291f"), Color("#6c6138"), 1, 8))
+	b.add_theme_stylebox_override("hover", UiKit.box(Color("#373426"), UiKit.GOLD, 1, 8))
+	b.add_theme_stylebox_override("disabled", UiKit.box(Color("#142022"), Color("#3a4646"), 1, 8))
+	b.add_theme_color_override("font_color", UiKit.GOLD)
+	b.add_theme_color_override("font_hover_color", UiKit.GOLD)
+	b.add_theme_color_override("font_disabled_color", UiKit.DIM)
 	if it.has("luck_dose"):
 		if not o.sold: b.text = "Drink · ⚙ %d" % o.price
-		b.tooltip_text = "Tonic already active for wave %d." % Run.tonic_wave if not o.sold and not Run.item_available(it) else it.desc
+		b.tooltip_text = "Tonic already active for wave %d." % Run.tonic_wave if not o.sold and not Run.item_available(it) else description
 	vb.add_child(b)
 	_offer_buy_buttons[i] = b
 	return [p, b]
@@ -371,12 +468,18 @@ func _on_buy(i: int) -> void:
 	if i < 0 or i >= Run.offers.size(): return
 	var it: Dictionary = Run.offers[i].it
 	_confirm_id = ""
-	if Run.buy(i):
+	if Run.buy(i, target_orb):
 		Sfx.play("buy1"); get_tree().create_timer(0.07).timeout.connect(Sfx.play.bind("buy2"))
 		refresh(i)
 		if (it.has("arm") or (it.has("swap") and it.swap == "ammo")) and Run.can_swap_hands():
 			# offer the hand choice for the new weapon: A on the highlighted button swaps it into the other hand
 			_focus_later(swap_btn)
+
+func _on_toggle_weapon_target() -> void:
+	target_orb = not target_orb
+	_confirm_id = ""
+	refresh()
+	_focus_later(weapon_target_btn)
 
 func _on_lock(i: int) -> void:
 	if not Run.toggle_offer_lock(i): return
@@ -407,12 +510,13 @@ func focus_default() -> void:
 	if not reroll_btn.disabled: reroll_btn.grab_focus(); return
 	next_btn.grab_focus()
 
-func open_intel() -> void:
+func open_intel(section := IntelScreen.Section.ODDS) -> void:
+	_science_return = blueprints_btn if section == IntelScreen.Section.BLUEPRINTS else odds_btn
 	if intel_s == null:
-		intel_s = preload("res://ui/intel_screen.gd").new(); add_child(intel_s)
+		intel_s = IntelScreen.new(); add_child(intel_s)
 		intel_s.closed.connect(func():
-			_panel.visible = true; refresh(); _focus_later(intel_btn))
-	_panel.visible = false; intel_s.open()
+			_panel.visible = true; refresh(); _focus_later(_science_return))
+	_panel.visible = false; intel_s.open(section)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not visible or (intel_s != null and intel_s.visible): return

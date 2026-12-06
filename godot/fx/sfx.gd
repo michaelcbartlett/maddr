@@ -11,11 +11,12 @@ const P := {
 	"disguise_poof": [750, .2, "noise", .045, .15, false],
 	"break": [2400, .22, "saw", .045, .12, true],
 	"las": [900, .07, "saw", .018, .5, true], "bul": [300, .05, "square", .02, .5, true], "raz": [1400, .06, "tri", .02, .6, true],
-	"hum": [120, .12, "saw", .012, 1.1, true], "kill": [220, .06, "square", .03, .5, true], "bosskill": [80, .6, "square", .03, .5, false],
+	"hum": [120, .12, "saw", .012, 1.1, true], "bosskill": [80, .6, "square", .03, .5, false],
 	"pick": [1200, .04, "square", .02, 1.3, true], "cash": [1600, .04, "square", .02, 1.3, true], "hurt": [150, .15, "saw", .06, .5, false],
 	"boom": [90, .25, "saw", .06, .4, true], "zap": [1800, .05, "saw", .02, .4, true], "frz": [1200, .08, "tri", .04, 1.5, true],
 	"mind": [330, .25, "sine", .05, 2.0, true], "ebul": [500, .05, "square", .015, .7, true], "slam": [50, .45, "saw", .08, .4, false],
 	"charge": [120, .3, "saw", .05, 2.0, false], "leap": [220, .4, "square", .04, 2.0, false], "blink": [1600, .15, "saw", .05, .3, false],
+	"dash": [1600, .15, "saw", .05, .3, false],
 	"shard": [1400, .08, "tri", .04, .6, false], "nova": [300, .5, "sine", .06, .3, false], "eyelaser": [200, .9, "saw", .06, 1.5, false],
 	"moon": [60, .4, "saw", .07, .3, false], "crate": [660, .15, "square", .05, 1.5, false], "key": [880, .3, "tri", .06, 1.5, false],
 	"gotkey": [1200, .3, "tri", .06, 1.5, false], "vault": [80, .6, "saw", .07, .5, false], "clear1": [523, .12, "square", .05, 0.0, false],
@@ -34,18 +35,29 @@ const P := {
 	"logo": [110, .35, "saw", .08, .5, false], "logo2": [1760, .25, "tri", .05, .6, false],   # studio name sting
 }
 
-## Recorded or built weapon sounds: res://audio/weapons/<group>_1.wav (or .ogg) .. _N. Drop in replacements with
+## Recorded sounds: res://audio/weapons/<group>_1.wav (or .ogg) .. _N. Drop in replacements with
 ## the same names. group: [volume dB, throttle ms]
 const GROUPS := {
 	"gun_pistol": [-9.0, 45], "gun_blunder": [-7.0, 60], "gun_rifle": [-8.0, 60], "gun_repeater": [-11.0, 40],
 	"blade": [-10.0, 45], "blade_ping": [-14.0, 60], "sword": [-9.0, 60], "knife": [-10.0, 50], "ricochet": [-17.0, 70], "bullet_hit": [-14.0, 45],
+	"microwave_impact": [6.0, 0], "slug_muzzle": [5.0, 45],
+	"laser_rifle": [-7.0, 55], "laser_repeater": [-6.5, 45],
+	"ironclad_landing": [-5.0, 0],
+	"beaker_land": [0.5, 0],
+	"prop_break": [-2.0, 55], "glass_break": [-2.0, 55],
+	"light_shot": [-8.0, 40], "heavy_shot": [-2.0, 60],
+	"revolver_reload": [-7.0, 0], "revolver_seat": [-10.0, 0],
+	"tesla_coil": [-5.0, 90], "chain_lightning": [-3.5, 55],
+	"focused_laser": [0.0, 55], "heavy_laser": [0.0, 55], "beam_release": [0.0, 55],
 }
 var _groups := {}
 var _last_variant := {}
+var _microwave_impacts: Array = []
 var _streams := {}
 var _last := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
+var _variation_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -63,6 +75,7 @@ static func recording(path: String) -> AudioStream:
 	return load(path) if ResourceLoader.exists(path) else null
 
 func _variants(group: String) -> Array:
+	if group == "slug_muzzle": return _variants("microwave_impact")
 	if not _groups.has(group):
 		var paths := []
 		for i in range(1,17):
@@ -73,22 +86,37 @@ func _variants(group: String) -> Array:
 		_groups[group]=paths
 	return _groups[group]
 
+func _variant_index(group: String, count: int) -> int:
+	var previous := int(_last_variant.get(group, -1))
+	if group == "microwave_impact":
+		if _microwave_impacts.is_empty():
+			_microwave_impacts = range(count)
+			_microwave_impacts.shuffle()
+			if count > 1 and _microwave_impacts.back() == previous:
+				_microwave_impacts.push_front(_microwave_impacts.pop_back())
+		return int(_microwave_impacts.pop_back())
+	var index := _variation_rng.randi_range(0, count - 1)
+	if count > 1 and index == previous: index = (index + _variation_rng.randi_range(1, count - 1)) % count
+	return index
+
 ## Plays a random variant, never the same one twice in a row, with slight pitch and level drift.
-func play_group(group: String) -> bool:
+func play_group(group: String, gain_db := 0.0) -> bool:
 	if not GROUPS.has(group):return false
 	var list: Array = _variants(group)
 	if list.is_empty(): return false
 	var now := Time.get_ticks_msec()
 	if _last.has(group) and now-_last[group] < int(GROUPS[group][1]): return true
 	_last[group] = now
-	var index := randi()%list.size()
-	if list.size()>1 and index == int(_last_variant.get(group,-1)): index = (index+1+randi()%(list.size()-1))%list.size()
+	var index := _variant_index(group, list.size())
 	_last_variant[group] = index
 	var p := _players[_next]; _next = (_next + 1) % _players.size()
 	var path: String=list[index]
 	if not _streams.has(path):_streams[path]=recording(path)
 	if _streams[path]==null:return false
-	p.stream = _streams[path]; p.pitch_scale = randf_range(0.96,1.04); p.volume_db = MIX_DB+float(GROUPS[group][0])+randf_range(-1.0,0.6); p.play()
+	p.stream = _streams[path]
+	p.pitch_scale = _variation_rng.randf_range(0.96, 1.04)
+	p.volume_db = MIX_DB + float(GROUPS[group][0]) + gain_db + _variation_rng.randf_range(-1.0, 0.6)
+	p.play()
 	return true
 
 func _render(d: Array) -> AudioStreamWAV:

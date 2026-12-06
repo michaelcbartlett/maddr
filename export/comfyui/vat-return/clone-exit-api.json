@@ -1,0 +1,317 @@
+{
+  "2568": {
+    "class_type": "DaSiWa_EnhancedVideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "2730",
+        8
+      ],
+      "codec": "Auto",
+      "container": "Auto",
+      "bit_depth": "Auto",
+      "quality": 25,
+      "log_level": "Standard",
+      "pingpong": false,
+      "save_metadata": true,
+      "filename_prefix": "video/mad-villain/vat-return/clone-exit",
+      "save_output": true,
+      "pass_frames": false,
+      "crop_to_audio": false,
+      "audio_codec": "Auto",
+      "audio_bitrate": "192k",
+      "save_first_frame": false,
+      "save_last_frame": false,
+      "free_memory_if_needed": false,
+      "images": [
+        "1512:2671",
+        0
+      ],
+      "audio": [
+        "1512:2671",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "DaSiWa Enhanced Video Combine"
+    }
+  },
+  "2730": {
+    "class_type": "MiniMaxH3Director",
+    "inputs": {
+      "mode": "I2VA",
+      "prompt": "One fixed camera in the same illustrated gothic lab. Start exactly on the supplied frame with the complete sleeping scientist submerged in the center vat. In the first 1.5 seconds, lower the bright cyan liquid surface visibly from his head to below his feet, exposing him from top to bottom. The center vat's two glass doors separate to the sides. He wakes with a small shoulder jerk, reaches forward, slips over the rim, and pitches forward under gravity. Animate the head, arms and knees separately as he tumbles down and to screen right, then catches himself on his hands and knees on the wet tiles. Hold the landing briefly. Keep his entire body inside the frame and the other vats, machinery, composition and pixel-art shading fixed. Silent.",
+      "width": 768,
+      "height": 576,
+      "duration": 4.0,
+      "ref_image_size": "match",
+      "timeline_data": "{\"version\": 1, \"items\": [{\"id\": \"vat-frame-0\", \"type\": \"image\", \"slot\": 0, \"order\": 0, \"enabled\": true, \"start\": 0.0, \"duration\": 1, \"value\": \"mad-villain/vat-return/clone-in-vat.png\", \"source_width\": 768, \"source_height\": 576}], \"prompt_blocks\": []}",
+      "builder_state": "",
+      "frame_rate": 24.0,
+      "fl2va_model": [
+        "1512:1536",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Scientist: Subject + Item + Motion / 01-near-shoulder"
+    }
+  },
+  "2737": {
+    "class_type": "ModelPreviewOverrideKJ",
+    "inputs": {
+      "max_resolution": 512,
+      "jpeg_quality": 80,
+      "suppress_default_preview": false,
+      "preview_frames": 120,
+      "preview_fps": 8,
+      "tiny_vae": "taeh3.safetensors",
+      "model": [
+        "1512:2692",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Model Preview Override"
+    }
+  },
+  "2739": {
+    "class_type": "DaSiWa_SeedControl",
+    "inputs": {
+      "seed_value": 15189716404291402000,
+      "seed_control_state": "{\"mode\":\"random\",\"last_seed\":\"15189716404291402554\",\"recent\":[\"15189716404291402554\",\"16163098128516915011\",\"1073766285531682523\",\"14719050624468405091\",\"1411386264200088967\",\"18198207011397161696\",\"14371646594546444493\",\"1176002127602395864\",\"16312356272260500506\",\"10692305977776190887\"]}"
+    },
+    "_meta": {
+      "title": "Seed Control"
+    }
+  },
+  "2797": {
+    "class_type": "DaSiWaH3ContinuityPublish",
+    "inputs": {
+      "filename": [
+        "2568",
+        1
+      ],
+      "ticket": [
+        "1512:2796",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "MiniMaxH3 Continuity • Publish Export"
+    }
+  },
+  "1512:2586": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "1512:2587": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Load CLIP"
+    }
+  },
+  "1512:2584": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "_meta": {
+      "title": "Load VAE Video"
+    }
+  },
+  "1512:2719": {
+    "class_type": "ModelAttentionBackend",
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "1512:2586",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core"
+    }
+  },
+  "1512:1536": {
+    "class_type": "ModelPatchTorchSettings",
+    "inputs": {
+      "enable_fp16_accumulation": true,
+      "model": [
+        "1512:2719",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Model Patch Torch Settings",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "1.2.6"
+    }
+  },
+  "1512:2671": {
+    "class_type": "DaSiWaH3ContinuitySegmentDecode",
+    "inputs": {
+      "latent": [
+        "1512:2796",
+        0
+      ],
+      "vae": [
+        "1512:2584",
+        0
+      ],
+      "audio_vae": [
+        "1512:2585",
+        0
+      ],
+      "context": [
+        "1512:2796",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "MiniMaxH3 Continuity • Segment Decode"
+    }
+  },
+  "1512:2590": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1.0,
+      "model": [
+        "1512:2692",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BasicScheduler"
+    }
+  },
+  "1512:2598": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "1512:2585": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "_meta": {
+      "title": "Load VAE Audio"
+    }
+  },
+  "1512:2592": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "2737",
+        0
+      ],
+      "conditioning": [
+        "1512:2701",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Basic Guider"
+    }
+  },
+  "1512:2692": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "shift_video": 10.0,
+      "shift_audio": 3.0,
+      "model": [
+        "1512:1536",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ModelSamplingMiniMaxH3"
+    }
+  },
+  "1512:2701": {
+    "class_type": "MiniMaxH3DirectorGuide",
+    "inputs": {
+      "clip": [
+        "1512:2587",
+        0
+      ],
+      "vae": [
+        "1512:2584",
+        0
+      ],
+      "guide": [
+        "2730",
+        0
+      ],
+      "audio_vae": [
+        "1512:2585",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "MiniMaxH3 Director Guide"
+    }
+  },
+  "1512:2591": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "2739",
+        1
+      ],
+      "guider": [
+        "1512:2592",
+        0
+      ],
+      "sampler": [
+        "1512:2598",
+        0
+      ],
+      "sigmas": [
+        "1512:2590",
+        0
+      ],
+      "latent_image": [
+        "1512:2701",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "1512:2796": {
+    "class_type": "DaSiWaH3ContinuitySegmentPrepare",
+    "inputs": {
+      "sampled": [
+        "1512:2591",
+        0
+      ],
+      "context": [
+        "1512:2701",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "MiniMaxH3 Continuity • Segment Prepare"
+    }
+  }
+}

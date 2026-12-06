@@ -3,11 +3,14 @@
   "native": true,
   "kind": "medic_female",
   "animation": "death_melt",
-  "frame_width": 141,
-  "frame_height": 111,
-  "frame_count": 35,
+  "frame_width": 137,
+  "frame_height": 110,
+  "frame_count": 38,
   "fps": 14,
   "holds": [
+    1,
+    1,
+    1,
     1,
     1,
     1,
@@ -45,10 +48,100 @@
     1
   ],
   "origin": [
-    72,
+    68,
     94
   ],
   "anchors": [
+    {
+      "head": [
+        13.76,
+        -68.8
+      ],
+      "eye": [
+        18.92,
+        -61.919999999999995
+      ],
+      "eye_far": [
+        10.32,
+        -61.919999999999995
+      ],
+      "chest": [
+        0,
+        -36.12
+      ],
+      "hand_n": [
+        21.5,
+        -34.4
+      ],
+      "hand_f": [
+        -17.2,
+        -30.099999999999998
+      ],
+      "muzzle": [
+        36.12,
+        -47.300000000000004
+      ]
+    },
+    {
+      "head": [
+        13.76,
+        -68.8
+      ],
+      "eye": [
+        18.92,
+        -61.919999999999995
+      ],
+      "eye_far": [
+        10.32,
+        -61.919999999999995
+      ],
+      "chest": [
+        0,
+        -36.12
+      ],
+      "hand_n": [
+        21.5,
+        -34.4
+      ],
+      "hand_f": [
+        -17.2,
+        -30.099999999999998
+      ],
+      "muzzle": [
+        36.12,
+        -47.300000000000004
+      ]
+    },
+    {
+      "head": [
+        13.76,
+        -68.8
+      ],
+      "eye": [
+        18.92,
+        -61.919999999999995
+      ],
+      "eye_far": [
+        10.32,
+        -61.919999999999995
+      ],
+      "chest": [
+        0,
+        -36.12
+      ],
+      "hand_n": [
+        21.5,
+        -34.4
+      ],
+      "hand_f": [
+        -17.2,
+        -30.099999999999998
+      ],
+      "muzzle": [
+        36.12,
+        -47.300000000000004
+      ]
+    },
     {
       "head": [
         13.76,
@@ -1102,9 +1195,9 @@
   ],
   "loop": false,
   "normal_mode": "moge-2",
-  "source_clip": "618-paramedic-female-death-melt",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\618-paramedic-female-death-melt\\150451_00001_audio.mp4",
-  "source_sha256": "92c62daa279d70433754412fece88313769eeac7fd04a2e5328c89b999cb22c3",
+  "source_clip": "741-illustrated-medic-death-melt",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\741-illustrated-medic-death-melt\\231227_00001_audio.mp4",
+  "source_sha256": "52c72d18c19e19b9d96412dd886c1735b2427efbf7a71d3244ab2fb1582d0b0e",
   "source_frames": [
     8,
     11,
@@ -1140,43 +1233,49 @@
     101,
     104,
     107,
-    110
+    110,
+    113,
+    116,
+    119
   ],
   "normal_frame_keys": [
-    "20dde1e33390707e7e69a8c3",
-    "67700ee406ff7af7e324ad43",
-    "84ebd4fb963039c57d5bb007",
-    "2532f340f606a0d3d2aa328c",
-    "f9c0751831105c29a581a090",
-    "c0e4f3e12736ee7b7e0a523d",
-    "9acbe3c6231da3bbe7da51b8",
-    "3ceeada7393894aaabf8d0a0",
-    "38bbaf5e0c4deea2b8d6e824",
-    "9be5303b8b04c64e6e99a595",
-    "6a657fd67e37f76ebabe11ea",
-    "68c2031487c9e7e00bebbe20",
-    "0eb75fc132a6118baccd0468",
-    "91f77967235f4326b2f05978",
-    "cbf2a00fa1d29977d943e3e7",
-    "c067183c8e78a788bd165e05",
-    "58c847a11dee777bcb871a7c",
-    "e28255219f566456513ba766",
-    "8562026033637dc2e7ce9d4d",
-    "a4c2bd5b33679bd071cf41ed",
-    "18aac4e7889f7035b526db81",
-    "5b9d6f7557039a106732151a",
-    "52d0584ed60cce302da5b01b",
-    "fcc9857c5a82024fdb37d91a",
-    "5c381372d543309bd7a72831",
-    "f6f88651a36c6c4b5e5ec27f",
-    "59d5c324693f1d3459e2b198",
-    "03a164b8d4bb274603f5573a",
-    "d0a707591473f5370d8dafe8",
-    "339bcd5d8f9ece9aa5aa40ef",
-    "a60f2e48b6a583b50b258d2a",
-    "68027cfdd09932351f2f6fd6",
-    "0b7b78d7046e3e14e2d31d4a",
-    "09ea374624dcfbbb57d3b8a6",
-    "9ddaccc89e2d0abff90cbada"
+    "898b47d52163a99e805361db",
+    "f077a75adb727704ee34ad89",
+    "ac7a1e64130adc8e508b8aff",
+    "1ccadec4aa3df0e162ece9ae",
+    "24720a487d77ced86c17c859",
+    "19d192c17974913445307990",
+    "99d31e61fc8a7ecddcb3f3ee",
+    "1799140a75b93734bf95d2f4",
+    "9c5ba7dc4cc22835c9b48566",
+    "76ff25d49f2ac98e19ff3f5b",
+    "9d22886d41d2fed4ee06d698",
+    "81cb8bbcf11b5f7956dbdcff",
+    "a65f5a18af4e50a8be812ef1",
+    "9b5fc9e4daf9c6c1ca087374",
+    "63dc82f79f4de9a10b99a832",
+    "592dbe7cf7bc7fc986205689",
+    "c6081a4d52c6e7f98301eb3a",
+    "140704ab02f3c506d605f87d",
+    "93179d5507a8351af01438e3",
+    "aceb7bfa047c686ae56e215d",
+    "8cf28752d9cfaa7c6e568299",
+    "eb0223222b7b79b72b2d1afc",
+    "5ff221f16873cf676408bbdc",
+    "1752cbcb9f71e2e3c23a0a8f",
+    "206c9a4e046255e302ab2529",
+    "858f371536df5128cc44183b",
+    "b092550dc573fba6393da115",
+    "7a9484c182984466965f64b6",
+    "701f106d576110e412f4a5da",
+    "0b112573478476c6ebf6b0f2",
+    "28bc795c10986789a0a8e2cb",
+    "3231a5aa3368cf5c6fda3257",
+    "c2c7bbfa983c85737fee36e1",
+    "779099721dc3d038a154cb8d",
+    "e068df6507c6461798e56a4b",
+    "e45385a0262dc53261b67c55",
+    "ca53490e23652326dbca6059",
+    "eec42e6366f6005905c6eed7"
   ]
 }

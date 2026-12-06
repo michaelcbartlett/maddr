@@ -13,6 +13,8 @@ func configure(walls: Array, size: Vector2) -> void:
 	grid.cell_size = Vector2.ONE*CELL
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	grid.update()
+	# Opening doors and breaking props preserve the region, so stale solids need an explicit reset.
+	grid.fill_solid_region(grid.region, false)
 	for wall in walls:
 		if wall.open: continue
 		var rect = (wall.rect as Rect2).grow(20.0)

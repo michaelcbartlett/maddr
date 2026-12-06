@@ -3,8 +3,8 @@
   "native": true,
   "kind": "medic_female",
   "animation": "run",
-  "frame_width": 89,
-  "frame_height": 107,
+  "frame_width": 98,
+  "frame_height": 108,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    47,
-    95
+    45,
+    96
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "613-paramedic-female-run",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\613-paramedic-female-run\\145012_00001_audio.mp4",
-  "source_sha256": "9962c1db8e870931015748985260d5ea7b7d70c1ab517c0e18bc1c90363a8ec3",
+  "source_clip": "725-illustrated-medic-run",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\725-illustrated-medic-run\\172251_00001_audio.mp4",
+  "source_sha256": "8cd29b9ee5ace20443a2d4853ecedeb0992890eff773309b73f460121b896453",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "169d1a11ca33d6fce48087fc",
-    "9dd329c430a61046c08de15b",
-    "47f8854adf130e657c7f08b8",
-    "d365116b921063dc6257a008",
-    "98b8d2a7d383f418ab6acab8",
-    "8d1d74930ece40a175b0dad6",
-    "20bc7bae5eddd961d64c0780",
-    "61f54a2afa38dfc762981c54",
-    "c7e54d3f2ae9f58611c3a5af",
-    "c6a1989ac2c01209f0623664",
-    "26038501f2a28219a0554751",
-    "048f9108fb37e922dc8c3769",
-    "87e3206031712fe2f0287801",
-    "d47bd90edf61f9d9df62c30c",
-    "4b2d6fd53552f7ea8aa5fbea",
-    "9515cfe9cbd7729fd29168de"
+    "d14622604cc9a62a815e71a3",
+    "a8bdff69474d15e54c588776",
+    "0d04dc339106cc057b755e71",
+    "859bd5a11f34cbafe3f41982",
+    "5540cb1ba6442bdff3a4b2e3",
+    "6f0707034678cd605e9e9fcf",
+    "ee5e618f2310538af82a33b3",
+    "890e875303dc1b04bf27f944",
+    "31b99897ed6a5c4f76f3a28b",
+    "04a3e9fcc0ebfdb0ca39f3ba",
+    "a4894b97f72057ff8cfb489e",
+    "581ceab60cf94a43af3ae678",
+    "3a4a8ad93069ce1c747ed464",
+    "40dd3713bdb6e55360dabd6b",
+    "d684733748899b70a97b23c4",
+    "40032453428db9bd564397cb"
   ]
 }

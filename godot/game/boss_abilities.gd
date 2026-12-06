@@ -1,20 +1,11 @@
 extends RefCounted
-## Boss blueprint rewards: a secondary seeker rack and X/Y movement abilities.
+## Boss blueprint gear: a secondary seeker rack and X/Y movement abilities.
 const Viper = preload("res://game/viper_boss.gd")
 const Geometry = preload("res://game/shot_geometry.gd")
-const RARE_DROP_CHANCE := 0.2
-
-static func drop_rewards(a, hero: String, at: Vector2, rare_roll: float) -> void:
-	var current_run = Engine.get_main_loop().root.get_node("Run")
-	if hero == "viper":
-		a.drop_blueprint("seeker_rack", at)
-		if rare_roll < current_run.luck_chance(RARE_DROP_CHANCE): a.drop_blueprint("zigzag", at + Vector2(38,0))
-	elif hero == "ironclad":
-		a.drop_blueprint("boots", at)
-		if rare_roll < current_run.luck_chance(RARE_DROP_CHANCE): a.drop_blueprint("iron_slam", at + Vector2(38,0))
+const CHARGE_COLOR := Color("#ffd23c")
 
 static func targets(a, center: Vector2, radius: float) -> Array:
-	var foes: Array = a.enemies.filter(func(e): return not e.dead and not e.ally and not e.civ and center.distance_to(Vector2(e.x,e.y)) <= radius)
+	var foes: Array = a.enemies.filter(func(e): return e.targetable() and not e.civ and center.distance_to(Vector2(e.x,e.y)) <= radius)
 	foes.sort_custom(func(e,f): return center.distance_squared_to(Vector2(e.x,e.y)) < center.distance_squared_to(Vector2(f.x,f.y)))
 	return foes
 
@@ -36,7 +27,7 @@ static func update_rocket(a, p: Dictionary, dt: float) -> void:
 	p.life -= dt
 	if p.life <= 0.0: return
 	var old := Vector2(p.x,p.y)
-	if not is_instance_valid(p.target) or p.target.dead or p.target.ally or p.target.civ:
+	if not is_instance_valid(p.target) or not p.target.targetable() or p.target.civ:
 		var foes := targets(a, old, 700.0)
 		p.target = null if foes.is_empty() else foes[0]
 	var velocity := Vector2(p.vx,p.vy)
@@ -47,7 +38,7 @@ static func update_rocket(a, p: Dictionary, dt: float) -> void:
 	if not wall.is_empty(): finish = old.lerp(finish, wall.fraction)
 	var first := 2.0
 	for e in a.enemies:
-		if e.dead or e.ally or e.civ: continue
+		if not e.targetable() or e.civ: continue
 		var f := Geometry.body_fraction(old, finish, EnemyView.hurt_shape(e), p.r)
 		if f >= 0.0: first = minf(first, f)
 	Viper.intercept(a, old, old.lerp(finish,minf(first,1.0)), p.r)
@@ -55,16 +46,17 @@ static func update_rocket(a, p: Dictionary, dt: float) -> void:
 	p.x = finish.x; p.y = finish.y; p.vx = velocity.x; p.vy = velocity.y; p.trail.append(finish)
 	if p.trail.size() > 16: p.trail.remove_at(0)
 	if first <= 1.0 or not wall.is_empty():
-		p.life = 0.0; a.explode(p.x,p.y,p.dmg,48.0 * sqrt(run.S.boomMul),Color("#83f4d0"))
+		p.life = 0.0; a.explode(p.x,p.y,p.dmg,48.0 * sqrt(run.S.boomMul),Color("#83f4d0"),null,a.UNBOUND_SHOT,"",&"metal")
 
 static func start_action(a, kind: String) -> bool:
 	if kind == "teleport": return a.consumables.place_pad(a)
-	if kind not in ["zigzag", "iron_slam"] or not a.boss_move.is_empty() or a.consumables.cooldown(kind) > 0.0: return false
+	if kind not in ["zigzag", "iron_slam", "iron_charge"] or not a.boss_move.is_empty() or a.consumables.cooldown(kind) > 0.0: return false
 	var origin := Vector2(a.P.x,a.P.y)
 	var direction: Vector2 = a.get_node("/root/Controls").move_vec()
 	if direction.length() < 0.2: direction = Vector2.from_angle(a.P.aim)
 	direction = direction.normalized()
-	var points := Viper.zigzag(origin, direction, 100.0, 65.0) if kind == "zigzag" else PackedVector2Array([origin + direction * 245.0])
+	var distance := 330.0 if kind == "iron_charge" else 245.0
+	var points := Viper.zigzag(origin, direction, 100.0, 65.0) if kind == "zigzag" else PackedVector2Array([origin + direction * distance])
 	var previous := origin
 	for i in points.size():
 		points[i] = points[i].clamp(Vector2.ONE * 28.0, Vector2(a.AW - 28,a.AH - 28))
@@ -76,9 +68,9 @@ static func start_action(a, kind: String) -> bool:
 	if origin.distance_to(points[0]) < 5.0: return false
 	a.P.disguise_t = 0.0; a.grapple.reset()
 	a.boss_move = {"kind":kind, "points":points, "cursor":0, "hit":{}, "time":0.0, "origin":origin}
-	a.action_cooldown = 7.0 if kind == "zigzag" else 10.0
+	a.action_cooldown = a.ability_cooldown_max(kind)
 	a.consumables.cooldowns[kind] = a.action_cooldown
-	a.snd("charge" if kind == "zigzag" else "leap")
+	a.snd("leap" if kind == "iron_slam" else "charge")
 	return true
 
 static func update_action(a, dt: float) -> void:
@@ -89,23 +81,27 @@ static func update_action(a, dt: float) -> void:
 	var old := Vector2(a.P.x,a.P.y)
 	var goal: Vector2 = m.points[m.cursor]
 	m.time += dt
-	var finish := old.move_toward(goal, 760.0 * dt)
+	var speed := 1060.0 if m.kind == "iron_charge" else 760.0
+	var finish := old.move_toward(goal, speed * dt)
 	if m.kind == "iron_slam": finish = m.origin.lerp(goal,minf(1.0,m.time / 0.65))
 	# Keep the stored path valid even if scenery changed after activation.
 	var contact: Dictionary = a._projectile_wall_hit(old,finish,a.P.r)
 	if not contact.is_empty(): finish = old.lerp(finish,maxf(0.0,contact.fraction - 0.01))
 	a.P.x = finish.x; a.P.y = finish.y; a.P.moving = true; a.P.walk += dt * 20.0
 	a.P.inv = maxf(a.P.inv,0.12)
-	if m.kind == "zigzag":
+	if m.kind in ["zigzag", "iron_charge"]:
+		var charge: bool = m.kind == "iron_charge"
+		var tint := CHARGE_COLOR if charge else Viper.COLOR
+		var damage: float = run.D.dmg * 2.0 + 12.0 if charge else run.D.dmg * 1.8 + 10.0
 		for e in a.enemies.duplicate():
-			if e.dead or e.ally or e.civ or m.hit.has(e): continue
+			if not e.targetable() or e.civ or m.hit.has(e): continue
 			if Geometry.circle_fraction(old,finish,Vector2(e.x,e.y),e.r + a.P.r + 10.0) >= 0.0:
-				m.hit[e] = true; a.hit(e,run.D.dmg * 1.8 + 10.0,{"col":Viper.COLOR})
-		a.part(finish.x,finish.y - 8,0,0,0.18,Viper.COLOR,6)
+				m.hit[e] = true; a.hit(e,damage,{"col":tint})
+		a.part(finish.x,finish.y - 8,0,0,0.36 if charge else 0.30,tint,6)
 	if finish.distance_to(goal) < 1.0 or not contact.is_empty():
 		m.cursor += 1
 		if m.cursor >= m.points.size():
 			if m.kind == "iron_slam":
-				a.explode(finish.x,finish.y,run.D.dmg * 3.0 + 20.0,115.0 * sqrt(run.S.boomMul),Color("#ffd890"))
+				a.explode(finish.x,finish.y,run.D.dmg * 3.0 + 20.0,115.0 * sqrt(run.S.boomMul),Color("#ffd890"),null,a.UNBOUND_SHOT,"",&"dust")
 				a.shake = 10.0; a.snd("slam")
 			a.boss_move = {}

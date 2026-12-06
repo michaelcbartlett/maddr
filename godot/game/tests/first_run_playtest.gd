@@ -87,7 +87,9 @@ func prepare_trial_profile() -> void:
 	if progress == "funded":
 		# Repeat profile: discovered three projects, banked 16 Intel on prior clears, and invested it.
 		# No extra combat stats, starting items or scrap. Eligible modules must still be bought.
-		run.unlocks.note_wave(5); run.unlocks.note_ironclad_progress(0.6)
+		run.note_wave_reached(5)
+		for id in ["focused_emitter", "stabilized_clone"]: run.unlocks.collect_blueprint(id)
+		run.unlocks.bank_pending()   # their blueprints were dropped and kept by clearing the wave
 		run.intel.collect(16)
 		for id in ["reinforced_clone", "focused_emitter", "stabilized_clone"]:
 			if not run.invest_unlock(id, run.unlock_cost(id)): violations.append("Counterfactual blueprint funding failed")
@@ -232,7 +234,7 @@ func write_report() -> void:
 		"movement": "Same collision-aware 16-heading pickup/threat planner, with exact threat knowledge. Navigation and defensive input polling intervals are independent from aim settings. All arena/UI/FX canvases hidden; automatic scene/arena processing disabled; arena and gameplay corpses advance explicitly at30Hz. Recorded sound variants suppressed to isolate gameplay RNG from real-time audio throttling.",
 		"navigation_seconds": navigation_seconds, "defense_seconds": defense_seconds,
 		"economy": "Actual combat earnings and actual shops. Original policy or positive-value spending with at most four affordable paid rerolls. Spending does not optimize every synergy.",
-		"health": "Actual game restores full HP each wave; no artificial healing. Wave5 Ironclad and wave10 Surge require defeat; wave20 Overdrive allows survival timeout.",
+		"health": "Actual game restores full HP each wave. Wave 5 can clear on survival. Wave 10 requires defeating Surge, including in overtime.",
 		"limits": "Bot outcomes are not human first-attempt clear percentages. Seeds initialize RNG streams, but actions and cache/lifecycle history can diverge. Fresh means zero previous unlocks/Intel; funded is a counterfactual that discovered three depot blueprints and spent 16 previously banked Intel to fund them. No free combat stats/items/scrap. Bot leaves newly banked Intel unspent during a trial. Probe stops after wave duration plus overtime_limit, not a game-imposed boss timeout. Boss-wave seizure/collection fractions are incomplete for early kills. Demo milestone measured at15 without ending full run.", "overtime_limit": float(arg("--overtime-limit", "300"))}}
 	var file := FileAccess.open(output_dir.path_join(tag + ".json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(report, "  ")); file.close()

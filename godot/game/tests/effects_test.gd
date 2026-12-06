@@ -24,6 +24,8 @@ func _run() -> void:
 	_test_projectile_sweeps()
 	_test_sustained_damage()
 	_test_particles()
+	_test_drone_fx()
+	_test_chain_lightning_fx()
 	if _screenshot: await _capture_examples()
 	print("GUN EFFECT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -179,6 +181,89 @@ func _test_particles() -> void:
 	_check(arena.lights._lights[0].color==Color("#ff4a4a"),"impact light matches the blaster color")
 	fx.update(1.0)
 	_check(fx.particles.is_empty() and fx.impacts.is_empty(),"sparks and impact lights expire")
+
+func _test_drone_fx() -> void:
+	_reset()
+	arena.lights.begin()
+	arena._add_lights()
+	var baseline: int = arena.lights.count()
+	var drone = arena.make_enemy("drone", arena.P.x + 130, arena.P.y)
+	drone.sync()
+	arena.lights.begin()
+	arena._add_lights()
+	_check(arena.lights.count() == baseline + 1, "a nearby drone lights the floor")
+	drone.time_lock = 1.0
+	arena.lights.begin()
+	arena._add_lights()
+	_check(arena.lights.count() == baseline, "time lock shuts off the drone lamp")
+	drone.time_lock = 0.0
+	var neighbor = arena.make_enemy("cop", drone.x + 14, drone.y)
+	var hp: float = neighbor.hp
+	arena.hit(drone, drone.hp + 1.0)
+	var fx = arena.blaster_fx
+	_check(drone.dead and fx.impacts.size() == 1 and fx.particles.size() >= 16, "a destroyed drone emits its own flash and spark burst")
+	_check(neighbor.hp == hp, "drone sparks deal no splash damage")
+	if not fx.impacts.is_empty():
+		_check(fx.impacts[0].position.is_equal_approx(EnemyView.drone_lens_world(drone)), "the burst originates from the airborne chassis")
+	var count: int = fx.particles.size()
+	arena.kill(drone)
+	_check(fx.particles.size() == count, "the burst only emits once")
+	var bouncing: Dictionary = fx.particles[0]
+	var settling: Dictionary = fx.particles[1]
+	var height := func(spark: Dictionary) -> float:
+		var offset: Vector2 = spark.position - spark.arc.floor
+		return offset.x * spark.velocity.y / spark.velocity.x - offset.y
+	_check(bouncing.arc.hop > 0.0 and settling.arc.hop == 0.0, "only some sparks bounce")
+	fx.update(0.04)
+	_check(bouncing.position.y < bouncing.origin.y, "the spark rises after launch")
+	fx.update(bouncing.arc.landing - 0.04)
+	_check(absf(height.call(bouncing)) < 0.01, "the arc reaches the floor before bouncing")
+	fx.update(bouncing.arc.hop * 0.5)
+	_check(height.call(bouncing) > 1.0, "the rebound lifts the spark off the floor")
+	fx.update(bouncing.arc.hop * 0.5 + 0.03)
+	_check(absf(height.call(bouncing)) < 0.01, "after its second contact the spark stays on the floor")
+	fx.update(1.0)
+	_check(fx.particles.is_empty() and fx.impacts.is_empty(), "all drone sparks and lights expire")
+	var frozen = arena.make_enemy("drone", drone.x, drone.y)
+	frozen.frozen_t = 1.0
+	arena.hit(frozen, frozen.hp + 1.0)
+	_check(frozen.dead and fx.particles.is_empty(), "a frozen drone shatters without electrical sparks")
+
+func _test_chain_lightning_fx() -> void:
+	_reset()
+	var source = arena.make_enemy("cop", arena.P.x + 100, arena.P.y)
+	var target = arena.make_enemy("cop", source.x + 110, source.y + 50)
+	var before: float = target.hp
+	run.S.chain = 1
+	arena.chain_from(source, 2.0)
+	_check(arena.arcs.size() == 1 and target.hp == before - 2.0, "one lightning jump hits once")
+	var sounds = root.get_node("Sfx")
+	_check(sounds._last.has("chain_lightning"), "a connected chain uses the recorded lightning cue")
+	_check(arena.gore.drops.is_empty() and arena.gore.batches.is_empty(), "a lightning wound emits no blood or stains")
+	if arena.arcs.is_empty(): return
+	var arc: Dictionary = arena.arcs[0]
+	var path: PackedVector2Array = arena.blaster_fx._lightning_points(arc)
+	_check(path[0] == arena.body_middle(source) and path[-1] == arena.body_middle(target), "the arc connects its original endpoints")
+	var particle_count: int = arena.blaster_fx.particles.size()
+	_check(particle_count > 6, "the chain emits both side sparks and a contact burst")
+	arena._update_fx(0.05)
+	_check(arena.blaster_fx.particles.size() == particle_count and target.hp == before - 2.0, "the fading link emits no more sparks or damage")
+	arena._update_fx(0.3)
+	_check(arena.arcs.is_empty() and arena.blaster_fx.particles.is_empty(), "chain sparks and links expire")
+	arena.chain_from(source, target.max_hp * 3.0)
+	_check(target.dead and not target.gfx.get("skip_corpse", false), "fatal lightning overkill leaves an intact corpse")
+	var gore = arena.gore
+	_check(gore.drops.is_empty() and gore.batches.is_empty() and gore.pools.is_empty() and gore.gibs.is_empty(),
+		"fatal lightning emits no blood, stains, pools, or gibs")
+	_check(not arena.blaster_fx.particles.is_empty(), "fatal lightning still emits electrical sparks")
+	var player := Vector2(arena.P.x, arena.P.y)
+	var coil := {"position":player + Vector2(300, 0), "arc_t":0.0}
+	sounds._last.erase("tesla_coil")
+	arena.consumables.pulse_coil(arena, coil)
+	_check(not sounds._last.has("tesla_coil"), "an out-of-range coil stays quiet")
+	coil.position = player + Vector2(100, 0)
+	arena.consumables.pulse_coil(arena, coil)
+	_check(coil.arc_t > 0.0 and sounds._last.has("tesla_coil"), "a live coil pulse plays its own recording")
 
 func _capture_examples() -> void:
 	for ammo in [0,1,2]:

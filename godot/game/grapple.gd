@@ -34,7 +34,7 @@ static func flight_damage(D: Dictionary) -> float: return float(D.dmg) * 1.2
 
 ## One play step. `muzzle` is the rendered muzzle, `aim` the gun angle, `D` the derived gun stats (Run.D).
 ## Returns "launch" or "bite" on the frame that happens (the arena adds recoil/rumble), otherwise "".
-func update(A, dt: float, firing: bool, muzzle: Vector2, aim: float, D: Dictionary) -> String:
+func update(A, dt: float, firing: bool, muzzle: Vector2, aim: float, D: Dictionary, source := 0) -> String:
 	cd = maxf(0.0, cd - dt); bite_t = maxf(0.0, bite_t - dt)
 	for e in shock_cd.keys():
 		shock_cd[e] -= dt
@@ -54,7 +54,7 @@ func update(A, dt: float, firing: bool, muzzle: Vector2, aim: float, D: Dictiona
 			# the arena edge holds the hook too
 			var edge := _edge_hit(A, head, finish)
 			if edge >= 0.0: finish = head.lerp(finish, edge); length *= edge
-			_strike_in_flight(A, head, finish, D)
+			_strike_in_flight(A, head, finish, D, source)
 			head = finish; travelled += length
 			if length < step - 0.01 or edge >= 0.0: _bite(A); return "bite"
 			elif travelled >= chain_length(D) - 0.01: state = "reel"
@@ -69,7 +69,7 @@ func update(A, dt: float, firing: bool, muzzle: Vector2, aim: float, D: Dictiona
 				if A.ray_len(origin.x, origin.y, n.x, n.y, span.length()) < span.length() - 6.0:
 					A.blaster_fx.impact(head, -n, COLOR); A.poof(head.x, head.y, COLOR, 6, 120, 2); A.snd("hum")
 					state = "reel"; return ""
-			_shock(A, origin, head, D)
+			_shock(A, origin, head, D, source)
 		"reel":
 			var to := muzzle - head; var d := to.length()
 			if d <= REEL * dt + 4.0: state = "idle"; cd = 0.18; head = muzzle
@@ -94,13 +94,13 @@ func _edge_hit(A, start: Vector2, finish: Vector2) -> float:
 		if f >= 0.0 and (best < 0.0 or f < best): best = clampf(f, 0.0, 1.0)
 	return best
 
-func _strike_in_flight(A, start: Vector2, finish: Vector2, D: Dictionary) -> void:
+func _strike_in_flight(A, start: Vector2, finish: Vector2, D: Dictionary, source := 0) -> void:
 	preload("res://game/viper_boss.gd").intercept(A,start,finish,5.0)
 	for e in A.live_foes():
 		if flown.has(e): continue
 		if preload("res://game/shot_geometry.gd").body_fraction(start, finish, EnemyView.hurt_shape(e), 5.0) < 0.0: continue
 		flown[e] = true
-		A.hit(e, flight_damage(D), {"proc": true, "kx": dir.x * 0.5, "ky": dir.y * 0.5, "col": COLOR})
+		A.hit(e, flight_damage(D), {"source":source,"proc": true, "kx": dir.x * 0.5, "ky": dir.y * 0.5, "col": COLOR})
 		A.blaster_fx.impact(Vector2(e.x, e.y), -dir, COLOR)
 
 ## The chain doesn't stretch: the villain can't walk further than its length from the anchor.
@@ -112,7 +112,7 @@ func _tether(A, D: Dictionary) -> void:
 		P.x = p.x; P.y = p.y
 		if not A.walls.is_empty(): A.collide_walls(P, P.r)
 
-func _shock(A, origin: Vector2, anchor: Vector2, D: Dictionary) -> void:
+func _shock(A, origin: Vector2, anchor: Vector2, D: Dictionary, source := 0) -> void:
 	var reach := float(D.width) * 0.5 + 3.0
 	var interval := shock_interval(D)
 	preload("res://game/viper_boss.gd").intercept(A,origin,anchor,reach)
@@ -122,8 +122,8 @@ func _shock(A, origin: Vector2, anchor: Vector2, D: Dictionary) -> void:
 		var near := _closest(pos, origin, anchor)
 		if preload("res://game/shot_geometry.gd").body_fraction(origin, anchor, EnemyView.hurt_shape(e), reach) < 0.0: continue
 		shock_cd[e] = interval
-		A.hit(e, shock_damage(D), {"proc": true, "pfm": interval / float(D.cd), "col": COLOR, "silent": randf() < 0.5, "element":"lightning"})
-		A.arcs.append({"x1": near.x, "y1": near.y, "x2": e.x, "y2": e.y, "t": 0.12})
+		A.hit(e, shock_damage(D), {"source":source,"proc": true, "pfm": interval / float(D.cd), "col": COLOR, "silent": randf() < 0.5, "element":"lightning"})
+		A.add_lightning_arc(near, A.body_middle(e), COLOR, 0.12)
 		if randf() < 0.4: A.snd("hum")
 
 static func _closest(p: Vector2, a: Vector2, b: Vector2) -> Vector2:

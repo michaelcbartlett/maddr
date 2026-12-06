@@ -3,8 +3,8 @@
   "native": true,
   "kind": "medic",
   "animation": "stunned",
-  "frame_width": 84,
-  "frame_height": 105,
+  "frame_width": 95,
+  "frame_height": 107,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    39,
-    94
+    43,
+    95
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "606-paramedic-male-stunned",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\606-paramedic-male-stunned\\142514_00001_audio.mp4",
-  "source_sha256": "6561e58692e9d667197ae7cd02fc0172c2a9cfb50150656beb1aa7f033769c54",
+  "source_clip": "809-illustrated-medic-male-stunned",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\809-illustrated-medic-male-stunned\\111936_00001_audio.mp4",
+  "source_sha256": "80e974733f7fef62cf44d8038363a8245b49d9f36f421929f72ea3b7086d4ccf",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "2fefd2ee592740089cf06ccd",
-    "35ea0188176908d6113766e1",
-    "a489af29fdb61919e1fc33cd",
-    "05560494f4d872c859efe67b",
-    "f5f3803562aae1590aa04e57",
-    "bce30bd9a7653280adcc4230",
-    "3ed9557f90bda0fef9896886",
-    "43e81ac926ae248168372352",
-    "aceda2bee3c45a7e39407a81",
-    "be986acc8d20e15788862ce9",
-    "35d8cc955a4c9b23801f7003",
-    "54fba2b76389ad71ce143cf5",
-    "ef1a65aac3073b8cf9be630a",
-    "9d1bc6f4543f5809fcceda18",
-    "aee7dea8e040f1afdbb918f2",
-    "0ad0fcb6992ab8e2e1c04ea4"
+    "0c136eb57290cde2922a6e2d",
+    "8fd1c8272a5aceb97fbf5068",
+    "eed230d40c09f3e2266c0c88",
+    "01d6f5cb4cba11044a57f682",
+    "99b709d9d145693a5245c01c",
+    "0dc311c2cb7568f660288812",
+    "a3e5f63d18598dca801898bf",
+    "8778d6e494c9f63c438ee5db",
+    "206836668c188dc0a8646a89",
+    "ad4776db123cb4f69799496e",
+    "6d032c698175f93e527843cd",
+    "f37d8eb4c6c5f547514ed2c3",
+    "c887fdfaaa0d969b5ffc97d1",
+    "a527b631679645789a63a1ed",
+    "ce43152cabf60a75000e1440",
+    "5a4dfe2dca9f2ccf437ad216"
   ]
 }

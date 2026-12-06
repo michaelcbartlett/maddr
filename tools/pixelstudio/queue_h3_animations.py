@@ -150,7 +150,7 @@ def prepare_jobs(pack,rows,template,ui,steps=None,seed=None,subject=None,item=No
                 'forge_role':'subject' if slot==0 else 'custom','prompt':fields['subject_definitions']})
         if motion:items.append({'id':'batch-motion','type':'video','value':assets['motion']['server_path'],'enabled':True,
             'slot':0,'start':0,'order':2,'duration':min(seconds,5),'trim_start':0,'trim_end':min(seconds,5),'media_mode':'video',
-            'forge_role':'pose','prompt':'Motion and camera only; do not copy mannequin appearance.'})
+            'forge_role':'pose','prompt':'Motion, timing and camera only; never copy the appearance in this video.'})
         builder={'version':2,'mode':'REF2VA','duration':seconds,'prompt_mode':'simple','simple_prompt':row['prompt'],
             'ref':{**fields,'soundscape':fields['overall_soundscape'],'music':fields['non_diegetic_music']}}
         # Rebuild the complete timeline and builder together: no old prompt or video can survive.
@@ -237,7 +237,7 @@ def check_server(client,jobs):
     return client.get('/queue')
 
 
-def submit_jobs(client,jobs,state_dir,force=False):
+def submit_jobs(client,jobs,state_dir,force=False,front=False):
     ledger_path=state_dir/'queue-log.json'
     ledger=read_json(ledger_path) if ledger_path.exists() else {'version':1,'jobs':{}}
     pending=[]
@@ -261,6 +261,7 @@ def submit_jobs(client,jobs,state_dir,force=False):
         ledger['jobs'][ledger_key]=record;atomic_json(ledger_path,ledger)
         payload={'prompt_id':prompt_id,'client_id':'mad-villain-sprite-batch','prompt':job['api'],
             'extra_data':{'sprite_batch':{'shot':job['id'],'job_key':job['key']},'extra_pnginfo':{'workflow':job['workflow']}}}
+        if front:payload['front']=True
         atomic_json(state_dir/'requests'/(job['id']+'-'+prompt_id+'.json'),payload)
         try:
             response=client.post('/prompt',payload)
@@ -286,6 +287,7 @@ def main(argv=None):
     p.add_argument('--limit',type=int);p.add_argument('--steps',type=int);p.add_argument('--seed',type=int)
     p.add_argument('--subject',type=Path);p.add_argument('--item',type=Path);p.add_argument('--motion-dir',type=Path)
     p.add_argument('--state-dir',type=Path,default=DEFAULT_STATE);p.add_argument('--force',action='store_true',help='Deliberately requeue jobs already in the log')
+    p.add_argument('--front',action='store_true',help='Put submitted jobs at the front of the ComfyUI queue')
     args=p.parse_args(argv)
     if args.limit is not None and args.limit<1:p.error('--limit must be positive')
     if args.steps is not None and args.steps<1:p.error('--steps must be positive')
@@ -304,7 +306,7 @@ def main(argv=None):
         client=connect(args.url);queue=check_server(client,jobs)
         print(f'Connected to {client.url}; server schema preflight passed. Existing pending jobs: {len(queue.get("queue_pending",[]))}')
         if args.check:print('CHECK ONLY: no uploads or generation submissions.');return 0
-        with submission_lock(args.state_dir):count=submit_jobs(client,jobs,args.state_dir,args.force)
+        with submission_lock(args.state_dir):count=submit_jobs(client,jobs,args.state_dir,args.force,args.front)
         print(f'Submitted {count} jobs. ComfyUI will process its queue; the launcher does not need to remain open.\nLog: {args.state_dir/"queue-log.json"}')
         return 0
     except BatchError as exc:print('ERROR:',exc,file=sys.stderr);return 1

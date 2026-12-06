@@ -10,10 +10,10 @@ const COOLDOWN := 0.75         # from the start of one dash to the next
 const SPRINT := 1.45
 const BUFFER := 0.12           # a press this early still counts
 const GHOST_EVERY := 0.03
-const GHOST_LIFE := 0.28
+const GHOST_LIFE := 0.48
 const Status=preload("res://game/mobility_status.gd")
-const EnergyStroke=preload("res://fx/energy_stroke.gd")
-const TRAIL_LIFE:=1.5
+const StatusTrail=preload("res://fx/status_trail.gd")
+const TRAIL_LIFE:=2.0
 const TRAIL_RADIUS:=14.0
 var trails: Array=[]
 var _trail: Dictionary={}
@@ -62,7 +62,7 @@ func update(a, dt: float, move: Vector2, aim: float, held: bool, firing: bool) -
 	a.P.x = to.x; a.P.y = to.y; a.P.idle_t = 0.0
 	if not _coating.is_empty() and from.distance_squared_to(to)>0.001:
 		if _trail.is_empty():
-			_trail={"a":from,"b":to,"t":TRAIL_LIFE,"effects":_coating.duplicate(),"hit":{}};trails.append(_trail)
+			_trail={"a":from,"b":to,"t":TRAIL_LIFE,"effects":_coating.duplicate(),"hit":{},"seed":randf()*1000.0};trails.append(_trail)
 		else:_trail.b=to;_trail.t=TRAIL_LIFE
 		_touch_trail(a,_trail)
 	_ghost_t -= step_dt
@@ -79,7 +79,7 @@ func _start(a, move: Vector2, aim: float) -> void:
 	distance = float(a.get_node("/root/Run").D.get("dashDistance",DISTANCE))
 	t = DURATION; cd = float(a.get_node("/root/Run").D.get("dashCooldown",COOLDOWN)); buffer_t = 0.0; _ghost_t = 0.0; _carry = true
 	a.grapple.reset()
-	_burst(a); a.snd("blink"); a.get_node("/root/Controls").rumble(0.25, 0.15, 70)
+	_burst(a); a.snd("dash"); a.get_node("/root/Controls").rumble(0.25, 0.15, 70)
 
 func _burst(a) -> void:
 	a.poof(a.P.x, a.P.y - 14.0, color(a), 9, 130, 2.5)
@@ -101,23 +101,14 @@ func _update_trails(a,dt: float) -> void:
 
 func _touch_trail(a,trail: Dictionary) -> void:
 	for e in a.enemies:
-		if e.dead or e.ally or e.civ or e.arrival_t>0.0 or trail.hit.has(e):continue
+		if not e.targetable() or e.civ or e.arrival_t>0.0 or trail.hit.has(e):continue
 		var pair:=Geometry2D.get_closest_points_between_segments(trail.a,trail.b,Vector2(e.px,e.py),Vector2(e.x,e.y))
 		if pair[0].distance_to(pair[1])>TRAIL_RADIUS+e.r:continue
 		if not a.nav.clear_segment(pair[0],pair[1],0.0):continue
 		trail.hit[e]=true;Status.apply(a,e,trail.effects)
 
 func draw(g: Node2D, a) -> void:
-	for trail in trails:
-		var c:=Status.color(trail.effects,a.time);var alpha:=minf(1.0,float(trail.t)/0.3)
-		# Nested capsules fade across the width and around both ends. A wide
-		# draw_line leaves a hard rectangular strip on the additive layer.
-		for layer in range(12,0,-1):
-			var radius:=TRAIL_RADIUS*float(layer)/12.0
-			EnergyStroke.capsule(g,trail.a,trail.b,radius,Color(c,alpha*(0.003+0.055*pow(1.0-float(layer)/12.0,2.0))))
-		for i in range(0,int(Vector2(trail.a).distance_to(trail.b)),16):
-			var point: Vector2=trail.a+Vector2(trail.a).direction_to(trail.b)*i
-			g.draw_circle(point+Vector2(0,sin(a.time*7.0+i)*3.0),2.0,Color(c,0.6*alpha))
+	for trail in trails:StatusTrail.draw(g,trail,a.time,TRAIL_RADIUS,TRAIL_LIFE)
 	var tint := color(a)
 	for ghost in ghosts:
 		g.draw_set_transform_matrix(g.global_transform.affine_inverse() * ghost.xf)

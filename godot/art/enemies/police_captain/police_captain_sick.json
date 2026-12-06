@@ -3,8 +3,8 @@
   "native": true,
   "kind": "police_captain",
   "animation": "sick",
-  "frame_width": 99,
-  "frame_height": 110,
+  "frame_width": 107,
+  "frame_height": 100,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    51,
-    99
+    50,
+    89
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "510-police-captain-sick",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\510-police-captain-sick\\044413_00001_audio.mp4",
-  "source_sha256": "d8d229ffedecbb2650423ca275251e8e9ed794cbb615a673ad984e0505272338",
+  "source_clip": "758-illustrated-police-captain-sick",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\758-illustrated-police-captain-sick\\235213_00001_audio.mp4",
+  "source_sha256": "5576c824819fc65a5a82073b215bbb2dbc8743aee6ad40ea469fc80b5c996537",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "170a4d61fea054cf810c74dd",
-    "e408df99e663cfc7f1a97e86",
-    "58136648ff48d1f154a73df4",
-    "a6b1068e76d1f9828e871aff",
-    "88906777a8b9599deb02727e",
-    "c35f0c273672854dd9ee6030",
-    "6a3be234e27b736b36a8208e",
-    "5314145383a12046bdb14d49",
-    "ca1dcfefc06d36eb5acfef06",
-    "0f20aecf314f89a1eebd4654",
-    "e7bd29e9a677f500e3088f0f",
-    "dc5efb8d7f6495227aa40376",
-    "67fdc8c8b9c70ab745af62aa",
-    "0e46e124326c6447c2f61b55",
-    "0fe49092ddadb8743fcf83e1",
-    "fc4a8c9b7388342ba425e827"
+    "84ddcdb600b63edd47f7822c",
+    "819332caea97927d10405434",
+    "d47d2df26480f27c6f637d5f",
+    "1e71e8abb56559d8ebc2bb4e",
+    "9d60cf3ebd32e58ebdde135b",
+    "8505fd712479ccc64894b111",
+    "eb3ddcd3c4b1780fffc1eda0",
+    "32fe0dbc004894f9bbfa3d2b",
+    "9a46ba12ea1684915d0ea24a",
+    "9dc03135424fcb317e50ee9e",
+    "67ea57a39b58e6bfaec582af",
+    "2b17998e28d2795f2e0c6154",
+    "118bb42d0541c6297fdff12e",
+    "f5516a07e1be68de2565831f",
+    "bc44240b0300c572c26cdd44",
+    "2f24490aab88778a5bbc94bc"
   ]
 }

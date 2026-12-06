@@ -4,7 +4,7 @@ extends "res://game/tests/first_run_playtest.gd"
 ##   --full-game --campaign-seeds 77,178,902 --attempts 6 --skills reference,slower,expert
 ##   --profiles defense --waves 20 --tag longitudinal
 const PROJECTS := ["reinforced_clone", "focused_emitter", "stabilized_clone"]
-const PROJECT_COSTS := [3, 5, 8]
+const PROJECT_COSTS := [15, 20, 40]
 const UNLOCK_FIELDS := ["best_wave", "bosses", "unlocked", "highest_difficulty", "heists", "banks"]
 const INTEL_FIELDS := ["unspent", "alloc", "investments"]
 var carried_profile: Dictionary = {}
@@ -209,7 +209,8 @@ func invest_between_attempts() -> Array:
 		var before: int = run.intel.investment(id)
 		if before >= cost: continue
 		# Preserve project order and require its real discovery; no synthetic milestones.
-		if not run.unlocks.is_unlocked("item", id) or run.intel.unspent <= 0: break
+		if run.intel.unspent <= 0: break
+		if not run.unlocks.is_unlocked("item", id): continue
 		var amount := mini(int(run.intel.unspent), cost - before)
 		var bank_before: int = run.intel.total()
 		if not run.invest_unlock(id, amount):
@@ -245,7 +246,8 @@ func sample_playtest_frame() -> void:
 	# Keep the pre-frame boss reference, since arena.boss is cleared in the real kill path.
 	if is_instance_valid(observed_boss):
 		var wave: int = run.wave
-		if observed_boss.dead or float(observed_boss.hp) <= 0.0:
+		# Wave cleanup marks a boss who escaped as dead without dealing damage.
+		if float(observed_boss.hp) <= 0.0:
 			if not attempt_bosses.has(wave): attempt_bosses[wave] = {"seen": true, "max_hp": observed_boss.max_hp}
 			attempt_bosses[wave].defeated = true; attempt_bosses[wave].min_hp_seen = 0.0
 
@@ -255,7 +257,7 @@ func write_report() -> void:
 		"skills": SKILLS, "project_order": PROJECTS, "project_costs": PROJECT_COSTS,
 		"violations": violations, "campaigns": campaigns, "attempts": trials, "waves": rows,
 		"assumptions": {"difficulty": 1, "dt": DT, "full_game": true, "starting_body": "Doctor, default Laser/Ray Pistol, 30 HP, 8 damage, zero items and scrap every attempt.",
-			"meta": "Independent empty profile per campaign. Only actual preceding attempts supply discoveries and banked Intel. All persistent fields are deep-copied through the parent's profile hook. Funding uses Run.invest_unlock between attempts in 3/5/8 project order after discovery; partial investments persist. No grants, alternate starting parts, or depot rigging. Funded modules still require actual shop purchase.",
+			"meta": "Independent empty profile per campaign. Only actual preceding attempts supply discoveries and banked Intel. All persistent fields are deep-copied through the parent's profile hook. Funding uses Run.invest_unlock between attempts at costs of 15/20/40 Science after discovery. Partial investments persist. Funded modules still require actual shop purchase.",
 			"seed": "attempt_seed = campaign_seed + (one-based attempt number)*1009; gameplay, aim and cosmetic feel RNG streams initialized per attempt. Actions and lifecycle history can cause later divergence.",
 			"movement": "Inherited collision-aware 16-heading planner with exact nearby threat knowledge, pickup seeking, automatic dash/shove and owned abilities. Navigation and defensive decisions are gated by the reported simulated-time intervals; threat planning remains strong. Skills alter aiming only and are not calibrated human competence levels.",
 			"navigation_seconds": float(arg("--navigation-seconds", "0.13")), "defense_seconds": float(arg("--defense-seconds", "0")),

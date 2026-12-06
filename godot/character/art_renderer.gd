@@ -1220,9 +1220,9 @@ func render_weapon(bend = WBEND0, spec = null, off = false, include_arm: bool = 
 	var n = func(id = null):
 		return (getv(getv(X, "cnt"), id) if truth(getv(getv(X, "cnt"), id)) else 0)
 	var ammo = getv(AMMO, getv(X, "ammo"))
-	if getv(ammo,"id") in ["pulse","recall_disc"]:
+	if getv(ammo,"id") in ["pulse","recall_disc","mirror","repulsor"]:
 		ammo=ammo.duplicate()
-		ammo.id="laser" if ammo.id=="pulse" else "razor"
+		ammo.id={"pulse":"laser","recall_disc":"razor","mirror":"razor","repulsor":"bullet"}[ammo.id]
 	var fr = getv(getv(FRAMES, getv(X, "frame")), "id")
 	var anims = []
 	var gold = (n.call("greed") > 0)
@@ -1467,7 +1467,14 @@ func render_weapon(bend = WBEND0, spec = null, off = false, include_arm: bool = 
 	R.call((G + 9), 4, 1, 5, dark)
 	R.call((G + 5), 8, 5, 1, dark)
 	R.call((G + 6), 5, 1, 2, "#aaa")
-	if truth((getv(ammo, "id") == "laser")):
+	if ammo.id == "microwave":
+		layer.call(27, barrelP)
+		box.call(L - 12, -h0 - 4, 11, h0 * 2 + 8, dark)
+		for offset in [3, 6, 9]:
+			R.call(L - offset, -h0 - 4, 1, h0 * 2 + 8, "#be8045")
+		R.call(L - 2, -h0 - 2, 2, h0 * 2 + 4, "#ffb65c")
+		A2.call({"k":"pulse", "x":L - 2, "y":0, "r":3, "c":"#ffb65c", "a":0.25})
+	elif truth((getv(ammo, "id") == "laser")):
 		layer.call(27, Profiles.slab(G, (-6), (G + 7), 4, 2.5, 2))
 		lift.call(0.6)
 		R.call((G + 1), (-6), 1, 11, "#ff4a4a")
@@ -1874,7 +1881,9 @@ func render_weapon(bend = WBEND0, spec = null, off = false, include_arm: bool = 
 		A2.call({"k": "drill", "x": x0, "y": 0, "len": 9})
 		muz = (x0 + 9)
 	anims.append({"k": "muzzle", "x": muz, "y": 0})
-	var anchors = {"shoulder": {"x": 0, "y": 0}, "elbow": {"x": elb, "y": ey}, "grip": {"x": (G + 1), "y": 4}, "trigger": {"x": (G + 7), "y": 6}, "stock": {"x": (G - 14), "y": 0}, "railTop": {"x": (G - 2), "y": topBase}, "railBottom": {"x": (G + 15), "y": (h0 + 2)}, "wrap": {"x": (G + 15), "y": 0}, "barrelEnd": {"x": L, "y": 0}, "muzzle": {"x": muz, "y": 0}}
+	# Seat the detached rifle's grip deeper in the drawn hand, near the trigger.
+	var grip_y := 7 if fr == "rifle" and not include_arm else 4
+	var anchors = {"shoulder": {"x": 0, "y": 0}, "elbow": {"x": elb, "y": ey}, "grip": {"x": (G + 1), "y": grip_y}, "trigger": {"x": (G + 7), "y": 6}, "stock": {"x": (G - 14), "y": 0}, "railTop": {"x": (G - 2), "y": topBase}, "railBottom": {"x": (G + 15), "y": (h0 + 2)}, "wrap": {"x": (G + 15), "y": 0}, "barrelEnd": {"x": L, "y": 0}, "muzzle": {"x": muz, "y": 0}}
 	return {"cv": c.outlined_image(), "depth": Z, "muz": muz, "anims": anims, "gunY": gunY, "anchors": anchors, "bend": bend, "off": off}
 
 ## Live pixel overlays share the same painter primitives as the cached images.

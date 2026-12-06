@@ -3,16 +3,16 @@
   "native": true,
   "kind": "undercover",
   "animation": "frozen",
-  "frame_width": 69,
-  "frame_height": 107,
+  "frame_width": 84,
+  "frame_height": 108,
   "frame_count": 1,
   "fps": 1,
   "holds": [
     1
   ],
   "origin": [
-    33,
-    96
+    41,
+    97
   ],
   "anchors": [
     {
@@ -48,13 +48,13 @@
   ],
   "loop": false,
   "normal_mode": "moge-2",
-  "source_clip": "381-undercover-idle",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\381-undercover-idle\\204512_00001_audio.mp4",
-  "source_sha256": "7b111cf0dfd818e3943722555234885eaec1a13c021c82ccacb044fe2a07a36d",
+  "source_clip": "833-illustrated-undercover-frozen",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\833-illustrated-undercover-frozen\\130159_00001_audio.mp4",
+  "source_sha256": "3323a25e4ad96e475798b96ca7251cf25c0092684e01dae1dab873898cad0c14",
   "source_frames": [
-    115
+    50
   ],
   "normal_frame_keys": [
-    "118fd3e8f9f51107dd0a9b46"
+    "f2cf1e8740bb834da740ccdb"
   ]
 }

@@ -48,7 +48,7 @@ func _run() -> void:
 	storm.flash()
 	check(storm.flash_power()>0.9 and storm.thunder_delay>0.0 and storm.thunder_events==0,"lightning precedes thunder")
 	storm.tick(0.05)
-	check(float(scene.lab_s.room_back.material.get_shader_parameter("storm_flash"))>0.0,"lightning reaches the room material")
+	check(float(scene.lab_s.scenery.window.material.get_shader_parameter("storm_flash"))>0.0,"lightning reaches the window material")
 	storm.tick(2.0)
 	check(storm.thunder_events==1 and storm.flash_power()==0.0,"thunder follows once and the flash decays")
 	storm.flash();scene._show("title")

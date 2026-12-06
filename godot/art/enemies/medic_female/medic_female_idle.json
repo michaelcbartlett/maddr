@@ -4,7 +4,7 @@
   "kind": "medic_female",
   "animation": "idle",
   "frame_width": 80,
-  "frame_height": 106,
+  "frame_height": 107,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,7 +26,7 @@
     1
   ],
   "origin": [
-    42,
+    39,
     94
   ],
   "anchors": [
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "611-paramedic-female-idle",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\611-paramedic-female-idle\\144344_00001_audio.mp4",
-  "source_sha256": "f007b9fd3003eb27bacddb86588bbcee7f5571caacc233016bda52d0a38a4bc0",
+  "source_clip": "723-illustrated-medic-idle",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\723-illustrated-medic-idle\\171656_00001_audio.mp4",
+  "source_sha256": "1250e9d96f9fecc74df9fa2b773aa2985072544c56dfd0f25b7ad51fd534650d",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "c9c77eaf559b414dd487b024",
-    "46784e3b98dee8e088a20118",
-    "70f8cf331733da7c98b9eb77",
-    "433347dc43fb18709e4dd2e5",
-    "01d1b77063a8cada23f3ffac",
-    "05883602d1e3a8e7dac7d5f3",
-    "403f5f2938efe8177908e662",
-    "37034d688f3435f6987b0be3",
-    "4bed5675f9cd1a4c48b12741",
-    "29eebc0b6c893e41d0c83757",
-    "6fcd864850873541cb3b387e",
-    "2b7b429b4e94d691acf329f9",
-    "8dd05a74a23abf44d66e019a",
-    "1256d1c69bd831f4985be9c5",
-    "3cc8ffd1c5c98c23731af76c",
-    "0232fa829f1ca15ef55b3d4b"
+    "0ce29666402c2332c6453b64",
+    "cbd13ae83fb5974917ad67ef",
+    "44f92acba549fa4a6912effe",
+    "56654af03cc88b9ad0404b26",
+    "62d727a60bae63badcd7b0bc",
+    "ac04c7846e98fbe2d087183a",
+    "8f62997b0ca0d5ed0beea1a4",
+    "41f1df317f2ceb127026daf9",
+    "f49a165c7d8f00426e13dc82",
+    "2fc9f095dbf71886a6ab0eb8",
+    "fd0b41e392340c85ec0f8b31",
+    "e9ad9362303884360d91a4c8",
+    "848973a16be5b39d46eb7146",
+    "7b04141e99556d6b0a2fed2f",
+    "e3eb4504477083e083e3a25b",
+    "e0e46b781047db5c76d349b3"
   ]
 }

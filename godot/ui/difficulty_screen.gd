@@ -12,6 +12,7 @@ var first_button: Button
 var buttons: Array[Button] = []
 var cards: Array[PanelContainer] = []
 var back_button: Button
+var _show_finales := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,20 +38,22 @@ func _ready() -> void:
 
 func _describe(level: int) -> void:
 	if not Run.unlocks.difficulty_available(level):
-		detail.text="Complete wave 20 as %s in the full game to unlock %s."%[Run.DIFFICULTY[maxi(0,level-2)],Run.DIFFICULTY[level-1]]
-	else:detail.text = ""
+		detail.text="Reach wave 20 as %s in the full game to unlock %s."%[Run.DIFFICULTY[maxi(0,level-2)],Run.DIFFICULTY[level-1]]
+	elif _show_finales: detail.text = "Finale · " + Run.finale_name(level)
+	else: detail.text = ""
 	detail.visible = not detail.text.is_empty()
 
 func _pick(level: int) -> void:
 	if Run.set_difficulty(level): chosen.emit(level)
 
-func refresh() -> void:
+func refresh(show_finales := false) -> void:
+	_show_finales = show_finales
 	for i in buttons.size():
 		var unlocked: bool = Run.unlocks.difficulty_available(i + 1)
 		buttons[i].disabled = not unlocked
 		buttons[i].focus_mode=Control.FOCUS_ALL if unlocked else Control.FOCUS_NONE
 		buttons[i].text = "PLAY" if unlocked else "LOCKED"
-		buttons[i].tooltip_text = "" if unlocked else "Complete wave 20 as %s in the full game to unlock."%Run.DIFFICULTY[maxi(0,i-1)]
+		buttons[i].tooltip_text = "" if unlocked else "Reach wave 20 as %s in the full game to unlock."%Run.DIFFICULTY[maxi(0,i-1)]
 		cards[i].modulate=Color.WHITE if unlocked else Color(.58,.65,.63)
 		buttons[i].focus_neighbor_top=buttons[i].get_path_to(buttons[i])
 		buttons[i].focus_neighbor_bottom=buttons[i].get_path_to(back_button)

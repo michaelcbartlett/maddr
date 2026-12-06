@@ -10,6 +10,7 @@ var run: Node
 var scene: Node
 var arena: Node
 var target = null
+var prioritize_boss := OS.get_cmdline_user_args().has("--prioritize-boss")
 var acquire := 0.0
 var acquisition_total := 0.0
 var switches := 0
@@ -55,6 +56,7 @@ func _run() -> void:
 func trial(sd: int, profile: String, last_wave: int) -> Dictionary:
 	release(); seed(sd); arena._cop_variant_rng.seed = sd + 9000
 	run.unlocks.reset(); run.intel.reset(); prepare_trial_profile(); run.new_run(); run.set_difficulty(1)
+	run.site_layout_seed = 1 + posmod(sd - 1, run.SITE_LAYOUT_SEED_MAX)
 	var start_row := rows.size(); var shopping_total := 0; var rolling_total := 0; var purchased := 0
 	var outcome := "wave_limit"; var cleared := 0
 	for wave in range(1, last_wave + 1):
@@ -146,6 +148,9 @@ func bot_step(profile: String) -> void:
 		if pair[1] > 0.05: Input.action_press(pair[0], pair[1])
 	var threat_distance := INF
 	for foe in foes: threat_distance = minf(threat_distance, pos.distance_to(Vector2(foe.x, foe.y)))
+	var boss = arena.boss
+	if prioritize_boss and is_instance_valid(boss) and boss != target and boss.targetable() and pos.distance_to(Vector2(boss.x, boss.y)) <= float(run.D.range) + 30.0 and visible_target(boss):
+		target = boss; acquire = 0.15; switches += 1
 	if not is_instance_valid(target) or target.dead or pos.distance_to(Vector2(target.x, target.y)) > float(run.D.range) + 30.0 or not visible_target(target):
 		target = null
 		var nearest := float(run.D.range) + 30.0

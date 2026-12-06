@@ -3,7 +3,7 @@
   "native": true,
   "kind": "medic",
   "animation": "hypnotized",
-  "frame_width": 77,
+  "frame_width": 82,
   "frame_height": 107,
   "frame_count": 16,
   "fps": 12,
@@ -27,7 +27,7 @@
   ],
   "origin": [
     38,
-    96
+    95
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "602-paramedic-male-walk",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\602-paramedic-male-walk\\141357_00001_audio.mp4",
-  "source_sha256": "0f7989e58dab2c60198f3e1743877d70b53392d3af21e1e9a03a1d66329a3b02",
+  "source_clip": "812-illustrated-medic-male-hypnotized",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\812-illustrated-medic-male-hypnotized\\113822_00001_audio.mp4",
+  "source_sha256": "a7faba2f6d583160c3ada23e91a6e76782ab30a8dc3a527cb8305c5d05a8f293",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "c0cef176513d15e28e635edc",
-    "234ddb147fe2d6efe2d9c6c3",
-    "513759d71031689fbe6b395e",
-    "589d3bb0a901ccc414251120",
-    "334da6bab2af1fa2084d658e",
-    "54ceae2f841323c12a9c7e06",
-    "fe832a28d111750d8036c1d8",
-    "2d03f938b3fb5cd1852097d7",
-    "89e4017e884c95baf1dbb722",
-    "7be5e69a41649ea6578a894f",
-    "d7e8f6b80e9b3bdb7255cc35",
-    "25bbd6896d27ce261d30a919",
-    "b5665c2ce631d7d4e02a091e",
-    "ac0d42a6e3b0421137872b7a",
-    "d601efa5ae6bc3767f8224cd",
-    "62354b253c63ee6aa8496961"
+    "da0f0b127cb495739569b736",
+    "547343ceb6933f007e333f41",
+    "bece92296ecd8c41f6c3a00a",
+    "3d2fe5c10dd48c780c5561ec",
+    "7ce5c08acf3a0f79bdd8544f",
+    "696fcf81a3dc9e096f0f520a",
+    "5a0a2632850d6002d29719bf",
+    "4deaf0c4e90cd161c28a9810",
+    "a318c85b1fd725ea804ecf8a",
+    "36970e4ad0c043bcd1885dec",
+    "525900670eeb63ff88119c54",
+    "5ded3a02108530c0206382ef",
+    "4990051a6508f1c91962cd57",
+    "652e24d53f046752dc96153c",
+    "a1f2e5642787a013584902d1",
+    "37b7bea79f569e00001b22d4"
   ]
 }

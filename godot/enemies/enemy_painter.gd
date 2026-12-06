@@ -26,6 +26,7 @@ const DOG_STATES = {"idle": 2, "walk": 6, "attack": 3, "hurt": 1, "death": 4, "f
 const DRONE_STATES = {"idle": 4, "walk": 4, "attack": 2, "hurt": 1, "death": 4, "frozen": 1, "stunned": 2}
 const HERO_STATES = {
 	"witch":{"idle":4,"walk":8,"hurt":1,"death":4,"frozen":1,"stunned":1},
+	"psychic":{"idle":4,"walk":8,"hurt":1,"death":4,"frozen":1,"stunned":1},
 	"vex": {"idle":2,"walk":6,"hurt":1,"death":4,"frozen":1,"stunned":1,"attack":3,"aim":2,"deploy":2},
 	"ironclad": {"idle": 2, "walk": 6, "hurt": 1, "death": 4, "frozen": 1, "stunned": 1, "windup": 2, "charge": 2, "air": 1, "slam": 1},
 	"surge": {"idle": 2, "walk": 6, "hurt": 1, "death": 4, "frozen": 1, "stunned": 1, "blink": 3, "cast": 2},
@@ -35,9 +36,9 @@ const HERO_STATES = {
 }
 
 ## Sprite keys (Enemy.spr values) -> family + spec.
-const KINDS = ["brute","brute_female","medic","medic_female","police_captain","fbi","hero_witch","cop", "cop_female", "swat_shield", "swat", "det", "riot", "dog", "drone", "civ_suit", "civ_tourist", "civ_granny", "civ_jogger",
+const KINDS = ["brute","brute_female","medic","medic_female","police_captain","fbi","hero_witch","hero_psychic","cop", "cop_female", "swat_shield", "swat", "det", "riot", "dog", "drone", "civ_suit", "civ_tourist", "civ_granny", "civ_jogger",
 	"hero_ironclad", "hero_surge", "hero_glacia", "hero_paragon", "hero_viper", "hero_vex", "vex_sentry", "vex_mine",
-	"undercover", "undercover_hood", "swat_shield", "guard", "interceptor", "robodog", "tank", "cop_clay", "det_clay"]
+	"undercover", "undercover_hood", "swat_shield", "guard", "interceptor", "robodog", "tank", "cop_clay", "det_clay", "civ_prisoner"]
 
 ## Restyled variants (e.g. "cop_clay") reuse their base kind's states and procedural fallback frames.
 static func base_kind(kind: String) -> String: return kind.trim_suffix("_clay")
@@ -104,6 +105,9 @@ const SPECS = {
 	"civ_jogger": {"skin": "#8a5a3c", "hair": "#2a1a10", "hair_style": "afro", "hat": "headband",
 		"top": "#30c0a0", "sleeve": "#8a5a3c", "pants": "#222a3a", "shin": "#8a5a3c", "shoes": "#f0f0f0", "belt": "#222a3a",
 		"hat_col": "#ffffff", "badge": "#ffffff", "prop": "", "torso": "tank", "hands": "", "short_sleeve": true},
+	"civ_prisoner": {"skin": "#b47855", "hair": "#26232d", "hair_style": "short", "hat": "",
+		"top": "#ec8543", "sleeve": "#b47855", "pants": "#c96832", "shin": "#c96832", "shoes": "#302c38", "belt": "#a8552f",
+		"badge": "#fff0c9", "prop": "", "torso": "uniform", "hands": "", "short_sleeve": true},
 	"hero_ironclad": {"skin": "#e0a070", "hair": "#3a2a1a", "hair_style": "none", "hat": "great_helm",
 		"top": "#7488a0", "sleeve": "#6a7e96", "pants": "#3a4656", "shin": "#7a8ea6", "shoes": "#2e3846", "belt": "#e8b830",
 		"hat_col": "#8a9eb4", "badge": "#e8b830", "cape": "#2448b0", "prop": "", "torso": "plate", "hands": "#9aaec4",

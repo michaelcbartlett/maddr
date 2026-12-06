@@ -14,7 +14,7 @@ static func tick(e,dt: float,speed: float) -> bool:
 			var acceleration:=minf(2.5,1.0+e.age*0.018)
 			var move:=dir*speed*acceleration*dt;e._move(move.x,move.y)
 			e.face=1 if dir.x>=0.0 else -1
-			if distance<e.r+e.A.P.r and e.atk_cd<=0.0:e.atk_cd=1.0;e.A.hurt_player(e.outgoing_damage())
+			if distance<e.r+e.A.P.r and e.atk_cd<=0.0:e.atk_cd=1.0;e.A.hurt_player(e.outgoing_damage(),e)
 		"undercover":
 			_undercover(e,dt,speed,distance,dir)
 		"medic":_medic(e,dt,speed,distance,dir)
@@ -28,7 +28,7 @@ static func _undercover(e,dt: float,speed: float,distance: float,dir: Vector2) -
 		var before: float=e.action_t;e.action_t=maxf(0.0,e.action_t-dt)
 		if before>0.35 and e.action_t<=0.35:
 			e.A.snd("punch")
-			if distance<e.r+e.A.P.r+50 and e.A.nav.clear_segment(Vector2(e.x,e.y),Vector2(e.A.P.x,e.A.P.y),0.0):e.A.hurt_player(e.outgoing_damage()*1.25)
+			if distance<e.r+e.A.P.r+50 and e.A.nav.clear_segment(Vector2(e.x,e.y),Vector2(e.A.P.x,e.A.P.y),0.0):e.A.hurt_player(e.outgoing_damage()*1.25,e)
 		if e.action_t<=0.0:e.action_phase="";e.shoot_cd=maxf(e.shoot_cd,0.5)
 		return
 	if distance<e.r+e.A.P.r+60 and e.atk_cd<=0.0:

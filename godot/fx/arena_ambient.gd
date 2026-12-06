@@ -18,6 +18,7 @@ var gulls: Array = []
 var _level
 var _arena
 var _spawn_acc := 0.0
+var _yard_weather := RandomNumberGenerator.new()
 var street_weather: Node2D
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func reset(arena, level) -> void:
 	_arena = arena; _level = level
 	theme = level.theme_id; floor_kind = level.theme.floor; lamp_col = level.theme.lamp
 	parts.clear(); gulls.clear(); _spawn_acc = 0.0
+	_yard_weather.seed = 91214
 	street_weather.configure(arena,level)
 
 func update(dt: float, centre: Vector2, half: Vector2) -> void:
@@ -55,14 +57,24 @@ func _add(k: String, p: Vector2, v: Vector2, t: float) -> void:
 func _spawn(dt: float) -> void:
 	match floor_kind:
 		"street":
-			_spawn_acc += dt * 260.0
+			_spawn_acc += dt * 260.0 * street_weather.rain_strength
+			var velocity := Vector2(70.0 * street_weather.wind_strength * street_weather.wind_direction, 520.0)
 			while _spawn_acc > 1.0:
 				_spawn_acc -= 1.0
 				var land := _rand_in_view()
-				_add("rain", land - Vector2(-40, 260) * 0.35, Vector2(-40, 260) * 2.0, 0.175)   # lands on `land`
+				_add("rain", land - velocity * 0.175, velocity, 0.175)
 			for d in _level.decor:
 				if d.kind == "grate" and view.has_point(d.pos) and randf() < dt * 5.0:
 					_add("steam", d.pos + Vector2(randf_range(-9, 9), randf_range(-6, 6)), Vector2(randf_range(-5, 5), randf_range(-26, -16)), randf_range(1.6, 2.6))
+		"prison":
+			# Rain lands beyond the sally port. Leave room for the length of the streak above each drop.
+			var start := maxf(view.position.y, _level.objective_site.YARD_START + 72.0)
+			_spawn_acc += dt * 150.0 * clampf((view.end.y - start) / maxf(1.0, view.size.y), 0.0, 1.0)
+			while _spawn_acc >= 1.0:
+				_spawn_acc -= 1.0
+				var land := Vector2(_yard_weather.randf_range(view.position.x, view.end.x), _yard_weather.randf_range(start, view.end.y))
+				var velocity := Vector2(-68, 520)
+				parts.append({"k": "rain", "p": land - velocity * 0.10, "v": velocity, "t": 0.10, "m": 0.0})
 		"gravel":
 			if randf() < dt * 14.0: _add("wind", Vector2(view.position.x, randf_range(view.position.y, view.end.y)), Vector2(randf_range(380, 520), randf_range(-20, 20)), 3.0)
 			if randf() < dt * 3.0: _add("leaf", Vector2(view.position.x, randf_range(view.position.y, view.end.y)), Vector2(randf_range(120, 200), randf_range(-30, 30)), 8.0)
@@ -150,8 +162,11 @@ func _draw_glow() -> void:
 	# pickups: soft glow, periodic glint, magnet streak
 	for p in _arena.pickups:
 		var pos := Vector2(p.x, p.y - _arena.pickup_hop(p))
-		var cash: bool = p.has("cash")
-		var c := Color(0.35, 1.0, 0.45) if cash else Color(1.0, 0.8, 0.25)
+		if p.has("blueprint") or not view.has_point(pos): continue
+		var c := Color("#ffcc5c")
+		if p.has("cash"): c = Color("#59ff73")
+		elif p.has("intel"): c = Color("#ff6acb")
+		elif p.has("gem"): c = Color("#6eeaff")
 		_blob(g, pos, 10.0, Color(c, 0.22))
 		var ph := fmod(time * 0.7 + p.x * 0.013 + p.y * 0.007, 1.0)
 		if ph < 0.08: _star(g, pos + Vector2(-3, -3), 7.0 * sin(ph / 0.08 * PI), Color(1, 1, 0.9, 0.9))

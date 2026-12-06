@@ -5,6 +5,8 @@ func capture(name: String):
 	await process_frame;await process_frame;await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://../.local/"+name+".png")
 func _run():
+	root.size = Vector2i(960, 540)
+	await process_frame
 	root.get_node("Run").new_run()
 	var lab=load("res://ui/clone_lab.gd").new();root.add_child(lab);lab.set_process(false);lab.theme=load("res://ui/ui_kit.gd").theme()
 	lab.begin();lab.clock=2.1;lab.queue_redraw();await capture("lab-room-revised")

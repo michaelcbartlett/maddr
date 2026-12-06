@@ -251,3 +251,32 @@ returning to the original procedural pose. Regenerating relief still uses the pr
 `godot/character/art/scientist/` (body sheet, height map, anchors). The game swaps the villain's body pixels for
 these while the gun arms, effects and x-ray still come from the renderer. After re-running, import the PNGs
 (`Godot --headless --path godot --import`). Set `body_skin = ""` in `art_renderer.gd` to return to the procedural villain.
+
+## Reuse approved motion across characters
+
+Once one character's clip for a state is approved, the other characters' clips for
+that state copy its motion, so the roster moves the same way and only the
+character differs.
+
+```
+python tools/pixelstudio/approved_motion.py approve 741-illustrated-medic-death-melt
+python tools/pixelstudio/approved_motion.py apply export/comfyui/illustrated-officers          # dry run
+python tools/pixelstudio/approved_motion.py apply export/comfyui/illustrated-officers --write
+python tools/pixelstudio/queue_h3_animations.py --pack export/comfyui/illustrated-officers --shots 720,765 --submit
+```
+
+`approve` copies the clip's newest render into `export/comfyui/approved-motion/` and
+records it under its manifest `state` (override with `--state`, or give a file with
+`--video`). `apply` sets that video as `<Video 1>` for every row in the pack with the
+same state (except the source clip itself, so an older take of the same
+character can drive its redraw), matches its length (capped at 5 seconds, the
+workflow's motion limit), and adds wording to copy only motion, timing and framing.
+Appearance and held items still come from each character's own reference. Running
+`apply` again replaces that wording instead of stacking it. The first `--write`
+saves `animation-queue-manifest.before-motion.json`.
+
+Check the first retargeted render of every state before queueing it for the whole roster.
+A source with a very distinctive look can override the target (a paramedic burning source
+turned the captain into the paramedic), and the source's backdrop carries over, so `approve`
+refuses sources whose backdrop is not the standard dark blue-gray. Characters with a clearly
+different silhouette or held prop are the riskiest targets.

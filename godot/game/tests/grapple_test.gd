@@ -25,12 +25,12 @@ func _run() -> void:
 	var hook: int = run.AMMO.find_custom(func(a): return a.id == "hook")
 	_check(hook >= 0, "the Shock Grapple is an ammo part")
 	_check(not run.part_def("ammo", hook).is_empty(), "the shop can offer the Shock Grapple as an ammo swap")
-	_check(run.unlocks.requirement("ammo", "hook") == "Reach wave 12", "the grapple unlocks as a starting pick at wave 12")
+	_check(run.unlocks.requirement("ammo", "hook").begins_with("Blueprint drops from Static Surge (1%)"), "the grapple's blueprint drops from Static Surge")
 	run.build.ammo = hook; run.recompute()
 	_check(run.has_hook() and run.S.guns[0] == "hook", "the main gun fires the grapple")
 	_check(not run.item_available(run.ITEM.split), "Split Shot isn't offered with the grapple (one hook)")
 	_check(run.AMMO[run.off_ammo()].id != "hook", "the rear gun never gets grapple ammo")
-	run.build.ammo = hook - 1; _check(run.AMMO[run.off_ammo()].id == "laser", "the rear gun skips the grapple and melee primaries")
+	run.build.ammo = hook - 1; _check(run.AMMO[run.off_ammo()].id != "hook" and not run.AMMO[run.off_ammo()].has("melee"), "the rear gun skips the grapple and melee primaries")
 	run.build.ammo = hook; run.recompute()
 
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene

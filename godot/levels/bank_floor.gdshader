@@ -3,6 +3,11 @@ uniform vec2 world_size=vec2(3200.0,2200.0);
 uniform vec2 rose_center=vec2(1600.0,1260.0);
 uniform vec2 ceiling_lamps[8];
 uniform int ceiling_lamp_count=0;
+uniform vec4 fixture_tint : source_color = vec4(1.0,0.90,0.73,1.0);
+uniform float fixture_power=0.8;
+uniform vec4 stone_tint : source_color = vec4(0.87,0.85,0.80,1.0);
+uniform vec4 inlay_tint : source_color = vec4(0.26,0.33,0.30,1.0);
+uniform vec2 inlay_layout = vec2(410.0, 920.0);
 uniform float preview_clock=0.0;
 uniform vec4 wet_rays[16];
 uniform vec4 wet_ray_colors[16];
@@ -19,7 +24,7 @@ void fragment(){
 	float stone=noise(w*0.011)+noise(w*0.032)*0.35;
 	float vein=pow(1.0-abs(sin(w.x*0.014+w.y*0.009+stone*5.0)),36.0);
 	float hairline=pow(1.0-abs(sin(w.x*0.026-w.y*0.016+stone*3.0)),28.0);
-	vec3 color=mix(vec3(0.79,0.79,0.76),vec3(0.87,0.86,0.82),hash(slab)*0.5+0.35);
+	vec3 color=stone_tint.rgb * (0.87+0.13*hash(slab));
 	color-=vec3(0.05,0.047,0.037)*vein+vec3(0.022)*hairline;
 	float grout=1.0-smoothstep(0.003,0.012,min(min(f.x,1.0-f.x),min(f.y,1.0-f.y)));
 	color=mix(color,vec3(0.41,0.40,0.36),grout*0.32);
@@ -31,9 +36,16 @@ void fragment(){
 	color=mix(color,wood,oak);
 	float brass=line(border-81.0,1.6)+line(border-91.0,0.7);
 	color=mix(color,vec3(0.62,0.46,0.20),clamp(brass,0.0,1.0));
+	// Brass-inlaid marble panels frame the open floor and lead toward the vault.
+	vec2 aisle=abs(w-vec2(world_size.x*0.5,rose_center.y));
+	float offset=abs(aisle.x-inlay_layout.x);
+	float band=(1.0-smoothstep(78.0,82.0,offset))*(1.0-smoothstep(inlay_layout.y,inlay_layout.y+6.0,aisle.y));
+	color=mix(color,inlay_tint.rgb*(0.76+stone*0.14),band*0.44);
+	float trim=(line(offset-69.0,1.0)+line(aisle.y-inlay_layout.y+11.0,1.0)*band)*step(aisle.y,inlay_layout.y);
+	color=mix(color,vec3(0.64,0.50,0.28),min(trim,1.0)*0.65);
 	vec2 center=w-rose_center;
 	float radius=length(center);
-	color=mix(color,vec3(0.18,0.26,0.25),line(radius-155.0,6.0)*0.75);
+	color=mix(color,inlay_tint.rgb,line(radius-155.0,6.0)*0.85);
 	color=mix(color,vec3(0.63,0.49,0.25),line(radius-167.0,1.2));
 	float angle=atan(center.y,center.x);
 	// Alternating brass and green stone facets of the Northstar compass rose.
@@ -51,7 +63,7 @@ void fragment(){
 		vec2 d=(w-at)/vec2(105.0,32.0);
 		float reflection=exp(-dot(d,d)*0.9);
 		float bars=line(w.x-at.x-48.0,1.0)+line(w.x-at.x+48.0,1.0);
-		color+=vec3(0.18,0.16,0.11)*reflection*(1.0-oak)*(1.0-bars*0.3);
+		color+=fixture_tint.rgb*0.18*fixture_power*reflection*(1.0-oak)*(1.0-bars*0.3);
 	}
 	for(int i=0;i<16;i++){
 		if(i>=wet_ray_count)break;

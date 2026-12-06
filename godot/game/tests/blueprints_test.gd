@@ -48,10 +48,18 @@ func _run() -> void:
 		run.note_wave_reached(20)
 		_check(run.unlocks.highest_difficulty == tier + 1, "wave 20 unlocks difficulty %d" % (tier + 1))
 	run.unlocks.reset()
-	# Ironclad drops a blueprint, not an automatic unlock or a free equipped item.
+	# Ironclad's drop-table roll drops a blueprint, not an automatic unlock or a free equipped item.
 	_start(5, "street")
 	_check(not run.item_available(run.ITEM.boots), "Rocket Boots aren't in the fresh shop pool")
+	var boots_drop: Dictionary = run.RULES.unlocks.filter(func(r): return r.id == "boots")[0].drops.filter(func(d): return d.from == "ironclad")[0]
+	var boots_chance: float = boots_drop.chance
+	boots_drop.chance = 1.0
+	var charge: Dictionary = run.unlocks.rule_for("item", "iron_charge")
+	_check(is_equal_approx(charge.rematch_chance, 0.03), "Overdrive Charge has a 3% base drop rate")
+	charge.rematch_chance = 1.0
 	var boss = a.make_enemy("boss", a.P.x + 220, a.P.y); a.kill(boss)
+	_check(run.unlocks.is_unlocked("item", "iron_slam") and not run.unlocks.is_pending("item", "iron_slam"), "the first Ironclad kill secures the Leap immediately")
+	_check(not run.unlocks.is_unlocked("item", "iron_charge") and a.banner_txt.contains("IRONCLAD DEFEATED") and a.banner_txt.contains("Ironclad Leap"), "the first kill announces the Leap and cannot roll Charge")
 	var blueprints: Array = a.pickups.filter(func(p): return p.get("blueprint", "") == "boots")
 	_check(blueprints.size() == 1 and blueprints[0].blueprint == "boots", "Captain Ironclad drops the boots blueprint")
 	_check(not run.unlocks.is_unlocked("item", "boots"), "the kill itself does not unlock the boots")
@@ -59,11 +67,20 @@ func _run() -> void:
 	for frame in 36: a._process(0.05)
 	_check(not run.unlocks.is_unlocked("item", "boots") and a.pickups.any(func(p): return p.has("blueprint")), "wave-clear vacuum never collects a blueprint")
 	a.start_wave(); a.P.inv = 1000; a.spawn_t = 1000; a.civ_t = 1000; a.crate_t = 1000
-	var p: Dictionary = a.pickups.filter(func(pickup): return pickup.has("blueprint"))[0]
+	var p: Dictionary = a.pickups.filter(func(pickup): return pickup.get("blueprint", "") == "boots")[0]
 	a.P.x = p.x; a.P.y = p.y; a._update_play(0.01)
-	_check(run.unlocks.is_unlocked("item", "boots") and run.item_available(run.ITEM.boots), "walking onto the pickup unlocks future shops")
-	_check(not run.CNT.has("boots"), "unlocking does not equip a free pair")
+	_check(run.unlocks.is_pending("item", "boots") and not run.unlocks.is_unlocked("item", "boots"), "walking onto the pickup carries the blueprint until the wave is cleared")
+	a.end_wave()
+	while a.state == "clear": a._process(0.05)
+	_check(run.unlocks.is_unlocked("item", "boots") and not run.item_available(run.ITEM.boots), "clearing the wave secures it for Science funding")
+	run.intel.collect(run.unlock_cost("boots")); run.invest_unlock("boots", run.unlock_cost("boots"))
+	_check(run.item_available(run.ITEM.boots), "funding the blueprint with Science unlocks future shops")
+	_check(run.CNT.get("boots", 0) == 1, "funding a module installs one free copy for this run")
+	_start(5, "street")
 	a.pickups.clear(); a.kill(a.make_enemy("boss", a.P.x + 200, a.P.y))
+	boots_drop.chance = boots_chance
+	charge.rematch_chance = 0.03
+	_check(run.unlocks.is_unlocked("item", "iron_charge") and not run.unlocks.is_pending("item", "iron_charge"), "a successful rematch roll secures Charge without a floor pickup")
 	_check(not a.pickups.any(func(pickup): return pickup.get("blueprint", "") == "boots"), "unlocked boots do not drop duplicate blueprints")
 	run.new_run()
 	_check(not run.item_available(run.ITEM.boots), "future runs still wait until wave 5 for the boots shop pool")
@@ -94,13 +111,19 @@ func _run() -> void:
 	var item: String = research[0].blueprint
 	_check(not run.item_available(run.ITEM[item]), "revealing the blueprint alone does not unlock it")
 	a.P.x = research[0].x; a.P.y = research[0].y; a._update_play(0.01)
-	_check(run.unlocks.is_unlocked("item", item) and run.item_available(run.ITEM[item]), "physically collecting the research blueprint opens that item")
+	_check(run.unlocks.is_pending("item", item) and not run.item_available(run.ITEM[item]), "collecting the research blueprint carries it")
+	a.end_wave()
+	while a.state == "clear": a._process(0.05)
+	run.intel.collect(run.unlock_cost(item)); run.invest_unlock(item, run.unlock_cost(item))
+	_check(run.unlocks.is_unlocked("item", item) and run.item_available(run.ITEM[item]), "a cleared wave plus Science funding opens the researched item")
 	# Durable save round-trip includes blueprints and difficulty progression.
 	var u = UnlocksT.new(run.RULES.unlocks, true); u.path = SAVE; u.persist = true
-	u.collect_blueprint("boots"); u.collect_blueprint(item); u.note_difficulty_wave(1, 20)
+	u.collect_blueprint("boots"); u.collect_blueprint(item); u.bank_pending(); u.note_difficulty_wave(1, 20)
 	var restored = UnlocksT.new(run.RULES.unlocks, true); restored.path = SAVE; restored.load_save()
 	_check(restored.is_unlocked("item", "boots") and restored.is_unlocked("item", item) and restored.highest_difficulty == 2, "blueprints and earned difficulties survive save/reload")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	_charge_and_coat()
+	_cooldown_relays()
 	# All offers, including the fallback pool, respect the new item gates.
 	run.unlocks.reset(); run.new_run(); run.wave = 20
 	for roll in 50:
@@ -150,6 +173,58 @@ func _run() -> void:
 	scene.queue_free(); await process_frame; await process_frame
 	print("BLUEPRINT / DIFFICULTY / HELMET TESTS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _charge_and_coat() -> void:
+	_start(5, "street")
+	run.build.items = ["iron_charge", "spiked_coat", "coat"]
+	run.recompute()
+	_check(is_equal_approx(run.damage_mult(), 0.6 * 1.06), "enemy damage gets a six-percent bump")
+	_check(is_equal_approx(run.S.meleeReflect, 0.35), "spiked coat adds 35% melee reflection")
+	a.P.inv = 0.0
+	var foe = a.make_enemy("brute", a.P.x + 100.0, a.P.y)
+	var old_hp: float = foe.hp
+	var player_hp: float = a.P.hp
+	_check(a.hurt_player(10.0, foe) and is_equal_approx(foe.hp, old_hp - (player_hp - a.P.hp) * 0.35), "the attacker takes 35% of the post-armor melee hit")
+	old_hp = foe.hp
+	_check(not a.hurt_player(5.0, foe) and foe.hp == old_hp, "an invulnerability-blocked melee hit reflects nothing")
+	a.P.inv = 0.0
+	_check(a.hurt_player(5.0) and foe.hp == old_hp, "damage without a melee attacker reflects nothing")
+
+	a.P.aim = 0.0
+	var start: float = a.P.x
+	var second = a.make_enemy("brute", start + 205.0, a.P.y)
+	foe.hp = 100.0; second.hp = 100.0
+	_check(a.use_ability_slot("x"), "Charge is usable from the normal ability slot")
+	for i in 30: a.BossAbilities.update_action(a, 1.0 / 60.0)
+	var damage: float = run.D.dmg * 2.0 + 12.0
+	_check(a.P.x > start + 300.0 and is_equal_approx(foe.hp, 100.0 - damage) and is_equal_approx(second.hp, 100.0 - damage), "Charge passes through multiple enemies and hits each once")
+	_check(not a.use_ability_slot("x"), "Charge cannot restart on cooldown")
+
+	a.drop_blueprint("ammo:pulse", Vector2(a.P.x, a.P.y))
+	a.drop_blueprint("frame:revolver", Vector2(a.P.x + 30.0, a.P.y))
+	a.drop_blueprint("moon", Vector2(a.P.x + 60.0, a.P.y))
+	a.drop_blueprint("zigzag", Vector2(a.P.x + 90.0, a.P.y))
+	var markers: Array = a.pickups.filter(func(p): return p.has("blueprint"))
+	_check(markers.map(func(p): return p.icon) == ["ammo", "frame", "item", "ability"], "blueprint pickups show distinct type icons")
+	_check(markers.size() == 4 and markers[1].tint != markers[2].tint, "blueprint pickup colors distinguish rarity")
+
+func _cooldown_relays() -> void:
+	_start(8, "street")
+	run.build.items = ["bionic_arm", "freeze_ray", "status_relay", "cryo_relay"]
+	run.build.off = {"kind":"freeze_ray"}
+	run.consumables_owned = {"tesla_coil":true}
+	run.recompute()
+	a.make_enemy("brute", a.P.x + 100.0, a.P.y)
+	a._update_utility(0.01)
+	_check(is_equal_approx(run.arm_cooldowns.freeze_ray, 0.85 * 0.8), "Cryo Relay reduces the real Freeze Ray recharge")
+	run.build.off = {"kind":"time_freeze"}
+	a._update_utility(0.01)
+	_check(is_equal_approx(run.arm_cooldowns.time_freeze, 12.0), "Cryo Relay reduces Time Freeze recharge")
+	run.build.off = {"kind":"shrink_ray"}
+	a._update_utility(0.01)
+	_check(is_equal_approx(run.arm_cooldowns.shrink_ray, 0.7 * 0.85), "Status Relay reduces Shrink Ray recharge")
+	_check(a.consumables.use_ability(a, "tesla_coil") and is_equal_approx(a.ability_cooldown("tesla_coil"), 17.0), "Status Relay reduces Tesla Coil recharge")
+	_check(is_equal_approx(a.ability_cooldown_max("grenade"), 6.0), "the relays leave unrelated ability cooldowns alone")
 
 func _screenshots() -> void:
 	_start(5, "museum")

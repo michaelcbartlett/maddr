@@ -4,7 +4,7 @@
   "kind": "undercover",
   "animation": "stunned",
   "frame_width": 82,
-  "frame_height": 113,
+  "frame_height": 111,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    34,
-    100
+    41,
+    99
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "395-undercover-stunned",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\395-undercover-stunned\\021054_00001_audio.mp4",
-  "source_sha256": "8b9cf7891177ba110f637c8ba0fc910649aee1295eed8f0eb333dd814b937466",
+  "source_clip": "832-illustrated-undercover-stunned",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\832-illustrated-undercover-stunned\\154333_00001_audio.mp4",
+  "source_sha256": "75958f72af878847d272c82d710384fcea6269c05cc393f5b802f16f689af2f8",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "5af4533f933b066c5c6ced38",
-    "701ba24a24da38f843901df3",
-    "89f74e225b1d9bcfb0faada2",
-    "1222f4a45b0a52f955aa8e7d",
-    "605de3ec43f2f5be25ea2f64",
-    "ec8bdef3d1468aa3dcb429d7",
-    "56b874a8d8d69fa9f31a4e4d",
-    "43cd6f32a42359eeaae17983",
-    "7693beb7da1918df430d4983",
-    "632690aaec45b40e527d12f0",
-    "7aed0d7b798c78a14b649a74",
-    "773640b95f5147df9890543c",
-    "15143df6f13a2e566efc1e59",
-    "33c65ef671783f28fca5b7a1",
-    "2650d27548968c58cbf95b6e",
-    "1e547ec82594db342727cc8a"
+    "c6c0834b4a1612ed243049a2",
+    "64d338468c8d7672be08f475",
+    "f1cd97e59eec41cea2d602f4",
+    "d38e85db330063a6221c1d0b",
+    "daf0ac018ad5bd53d5db474d",
+    "234d06575f9299135acb9ec8",
+    "9c3a4d246dfde9e310c97c88",
+    "c673d9608f25af1357a4a7c1",
+    "635b244e765bf5baa51c0e61",
+    "a36d71c1368288238ea7fee8",
+    "d32a4029f173d67de213d0e6",
+    "bbd49a59ba7b76f2a7b65d4e",
+    "8c51e72d4e7ed247e4d0c7ac",
+    "d364803548ce967b529d4fb5",
+    "3c33096f79f642751f8f1bb0",
+    "8ddd22fb2a03758f8b94111d"
   ]
 }

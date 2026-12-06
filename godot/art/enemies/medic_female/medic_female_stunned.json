@@ -3,7 +3,7 @@
   "native": true,
   "kind": "medic_female",
   "animation": "stunned",
-  "frame_width": 89,
+  "frame_width": 95,
   "frame_height": 107,
   "frame_count": 16,
   "fps": 12,
@@ -26,7 +26,7 @@
     1
   ],
   "origin": [
-    46,
+    43,
     95
   ],
   "anchors": [
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "616-paramedic-female-stunned",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\616-paramedic-female-stunned\\145845_00001_audio.mp4",
-  "source_sha256": "02802228ef5ef05656d8f3c46156a89cbb7855c6dde999ddab6f13e479898d96",
+  "source_clip": "732-illustrated-medic-stunned",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\732-illustrated-medic-stunned\\173213_00001_audio.mp4",
+  "source_sha256": "b65d72a70a53fa34b85c708873a224af9b1af6ef8d4757f35536fa85d3c0533d",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "c403724a44c70b43ca81c1ab",
-    "4bbdab15086a90e275e834c3",
-    "c530862a2a37b75d74734942",
-    "dd33036cd3adb896703cb22b",
-    "28fc15214d08dbab0c844a82",
-    "f8ef53b9cecb69833c475d92",
-    "57a3d4d3b4979cd2e8c01918",
-    "493787b25eb8dceecbbff107",
-    "70af4edc35c5135b5f29d081",
-    "1d16039232882d3a6b8eac73",
-    "530c92d814ff3c6ec6185daf",
-    "f90858c44f17d221e6ea0868",
-    "5596f7c85337d5f0464d3aec",
-    "815fc0fd8b90235cae9efc5d",
-    "ddf4f7245d8a307738c9a83d",
-    "f2653b9356b3e6ffa5c05414"
+    "6cabf8ded0a7649b1a56155c",
+    "e9222a6cbf0b8fc077fe12bf",
+    "b427136a6cb2ef87afb3e71b",
+    "ce08a4ed907badfb90878fd5",
+    "92e7740c39638a9acb90474b",
+    "c8870c92a9a67e84db8b764d",
+    "3569c721342d8e161f6c5f12",
+    "b17c2f22817ddebc5bffa1c4",
+    "8fd81f498528384352910920",
+    "b6027904bbef2a280dbf98a1",
+    "57b5133c641be5fb9431137b",
+    "e795574b92191af3cf6ab662",
+    "376eadad24eaa4f2ae62629a",
+    "6e00910d0c0b91f3e114bb72",
+    "b8c8cbd135d7171791e2d9b9",
+    "4ea9a86dfe25c3cec3913ca3"
   ]
 }

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Reusable kit abilities equipped on X / Q and Y / F, each with its own cooldown.
 var grenades: Array = []
+var grenade_throw_t := 0.0
+var grenade_throw_aim := 0.0
 var pads: Array[Vector2] = []
 var pads_armed := false
 var use_cd := 0.0
@@ -13,9 +15,12 @@ const SHRINK_SCALE := 0.55
 const ENLARGE_SCALE := 1.6
 const COIL_DURATION := 15.0
 const COIL_RANGE := 240.0
+const GRENADE_FUSE := 0.85
+const GRENADE_FOLLOW_THROUGH := 0.17
 
 func reset() -> void:
 	grenades.clear(); pads.clear(); pads_armed = false; use_cd = 0.0; cooldowns.clear(); coils.clear();smoke_puffs.clear();disguise_variant=-1
+	grenade_throw_t = 0.0
 
 func disguise_smoke(a) -> void:
 	smoke_puffs.append({"position":Vector2(a.P.x,a.P.y-42.0*a.P.size_scale),"size":a.P.size_scale,"t":0.0})
@@ -44,6 +49,7 @@ func tick(a, dt: float, firing: bool) -> void:
 	for id in cooldowns.keys(): cooldowns[id] = maxf(0.0, float(cooldowns[id]) - dt)
 	if firing and a.P.disguise_t > 0.0:
 		break_disguise(a)
+	grenade_throw_t = maxf(0.0, grenade_throw_t - dt)
 	for grenade in grenades:
 		grenade.t -= dt
 		var old: Vector2 = grenade.position
@@ -53,7 +59,8 @@ func tick(a, dt: float, firing: bool) -> void:
 		else: grenade.position += move
 		grenade.velocity *= exp(-2.0 * dt)
 		if grenade.t <= 0.0:
-			a.explode(grenade.position.x, grenade.position.y, Run.grenade_damage(), Run.grenade_radius(), Color("#ffb249"))
+			a.explode(grenade.position.x, grenade.position.y, Run.grenade_damage(), Run.grenade_radius(), Color("#7dff5a"), null, a.UNBOUND_SHOT, "beaker_land", &"chemical")
+			a.poof(grenade.position.x, grenade.position.y, Color("#dff8ff"), 10, 160, 2)   # beaker glass
 	grenades = grenades.filter(func(g): return g.t > 0.0)
 	if pads.size() == 2:
 		var player := Vector2(a.P.x, a.P.y)
@@ -68,8 +75,8 @@ func tick(a, dt: float, firing: bool) -> void:
 				a.grapple.reset()
 				a.poof(exit.x, exit.y, Color("#b48bff"), 18, 120); a.snd("blink")
 				pads.clear(); pads_armed = false
-				a.action_cooldown = TELEPORT_COOLDOWN   # the long wait starts once the trip is used
-				cooldowns["teleport"] = TELEPORT_COOLDOWN
+				a.action_cooldown = a.ability_cooldown_max("teleport")   # the long wait starts once the trip is used
+				cooldowns["teleport"] = a.action_cooldown
 				break
 
 ## Teleport Pads (equipped ability): first press drops a pad, the second drops its partner; stepping on either pad warps
@@ -90,11 +97,21 @@ func place_pad(a) -> bool:
 
 func cooldown(id: String) -> float: return float(cooldowns.get(id, 0.0))
 
+func grenade_throw_progress() -> float:
+	return lerpf(1.0, 0.4, grenade_throw_t / GRENADE_FOLLOW_THROUGH) if grenade_throw_t > 0.0 else -1.0
+
+static func grenade_visual_position(grenade: Dictionary) -> Vector2:
+	# The artwork flies above the ground position used for walls, shadow and blast.
+	var progress := clampf(1.0 - grenade.t / GRENADE_FUSE, 0.0, 1.0)
+	var release: Vector2 = grenade.release_offset
+	var carry := Vector2(release.x * (1.0 - smoothstep(0.0, 0.3, progress)), release.y * (1.0 - progress * progress))
+	return grenade.position + carry - Vector2(0, sin(progress * PI) * 26.0)
+
 ## Uses one owned kit ability (disguise, grenade, tesla coil, ...) if it is off cooldown.
 func use_ability(a, id: String) -> bool:
 	if a.state != "play" or use_cd > 0.0 or cooldown(id) > 0.0 or not Run.ABILITY_COOLDOWNS.has(id): return false
 	var center := Vector2(a.P.x, a.P.y)
-	use_cd = 0.35; cooldowns[id] = float(Run.ABILITY_COOLDOWNS[id])
+	use_cd = 0.35; cooldowns[id] = a.ability_cooldown_max(id)
 	if id!="disguise":break_disguise(a)
 	match id:
 		"disguise":
@@ -105,8 +122,12 @@ func use_ability(a, id: String) -> bool:
 				if not enemy.dead and not enemy.ally and not enemy.civ: Enemy.Tactics.distracted(enemy, 0.0)
 			a.add_num(center.x, center.y-105*a.P.size_scale, "NOTHING TO SEE HERE", Color("#9be6bf"), false)
 		"grenade":
-			a.P.disguise_t = 0.0
-			grenades.append({"position":center, "velocity":Vector2.from_angle(a.P.aim) * 560.0, "t":0.85})
+			grenade_throw_t = GRENADE_FOLLOW_THROUGH
+			grenade_throw_aim = a.P.aim
+			a._sync_villain()
+			var hand: Vector2 = a.villain.rig.off_hand_global()
+			grenades.append({"position":center, "velocity":Vector2.from_angle(grenade_throw_aim) * 560.0,
+				"t":GRENADE_FUSE, "release_offset":hand - center})
 			a.snd("throw")
 		"shrink_pill":
 			set_size(a,SHRINK_SCALE,id,PILL_DURATION); a.snd("shrink")
@@ -131,8 +152,9 @@ func pulse_coil(a, coil: Dictionary) -> void:
 	var direction := delta/distance
 	if a.ray_len(start.x,start.y,direction.x,direction.y,distance)<distance-0.1: return
 	coil.arc_t = 0.13
+	if not Sfx.play_group("tesla_coil"): a.snd("zap")
 	for enemy in a.enemies.duplicate():
-		if enemy.dead or enemy.ally or enemy.civ: continue
+		if not enemy.targetable() or enemy.civ: continue
 		var at := Vector2(enemy.x,enemy.y)
 		var closest := Geometry2D.get_closest_point_to_segment(at,start,finish)
 		if closest.distance_to(at)<=enemy.r+8.0:
@@ -158,7 +180,7 @@ func draw_ground(a, g: Node2D) -> void:
 			var d := Vector2.from_angle(n*PI/2.0)
 			g.draw_line(pads[i]+d*27,pads[i]+d*33,color,3.0)
 	for grenade in grenades:
-		g.draw_arc(grenade.position, Run.grenade_radius(), 0.0, TAU, 36, Color("#ffba53",0.25),1.0)
+		g.draw_arc(grenade.position, Run.grenade_radius(), 0.0, TAU, 36, Color("#7dff5a",0.25),1.0)
 
 func draw_fx(a, g: Node2D) -> void:
 	for coil in coils:
@@ -176,12 +198,15 @@ func draw_fx(a, g: Node2D) -> void:
 			g.draw_line(previous,point,Color("#e8fbff"),1)
 			previous = point
 	for grenade in grenades:
-		var lift := sin((1.0-grenade.t/0.85)*PI)*26.0
-		var point: Vector2 = grenade.position - Vector2(0,lift)
+		var point := grenade_visual_position(grenade)
 		g.draw_circle(grenade.position, 5.0, Color(0,0,0,0.35))
-		g.draw_rect(Rect2(point-Vector2(5,6),Vector2(10,12)), Color("#344c32"))
-		g.draw_rect(Rect2(point-Vector2(2,9),Vector2(5,4)), Color("#a6bda2"))
-		g.draw_circle(point-Vector2(0,5),2.0,Color("#fff5b0") if sin(grenade.t*35)>0 else Color("#ff654a"))
+		# A thrown beaker of volatile green compound, tumbling end over end.
+		g.draw_set_transform(point, grenade.t * 14.0)
+		g.draw_colored_polygon(PackedVector2Array([Vector2(-4,1),Vector2(4,1),Vector2(7,7),Vector2(-7,7)]), Color("#7dff5a"))
+		g.draw_polyline(PackedVector2Array([Vector2(-2,-8),Vector2(-2,-2),Vector2(-7,7),Vector2(7,7),Vector2(2,-2),Vector2(2,-8)]), Color("#e8fbff"), 1.5)
+		g.draw_rect(Rect2(-3,-10,6,3), Color("#9a6b44"))
+		g.draw_set_transform(Vector2.ZERO)
+		g.draw_circle(point,9.0,Color("#7dff5a",0.12 + 0.08*sin(grenade.t*30)))
 	# Comic smoke curls cover the complete body during the outfit swap.
 	for puff in smoke_puffs:
 		var progress: float=puff.t/0.6

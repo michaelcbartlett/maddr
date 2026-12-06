@@ -59,7 +59,7 @@ func open(a) -> void:
 		a.pickups.append({"x": DOOR.x + 40, "y": DOOR.y, "v": 3.0 * Run.payout_mult(), "vx": cos(angle) * speed, "vy": sin(angle) * speed, "cash": 1})
 	var item_name: String = Run.ITEM[reward].name.to_upper() if Run.ITEM.has(reward) else "LOOT"
 	a.banner_txt = "VAULT OPEN!"; a.banner_t = 2.4
-	message = ("🔓 %s UNLOCKED · INSTALLED" if unlocked else "%s INSTALLED") % item_name
+	message = ("%s BLUEPRINT SECURED · INSTALLED" if unlocked else "%s INSTALLED") % item_name
 	message_t = 4.0
 	a.snd("vault"); a.shake = 10.0
 	Controls.rumble(0.6, 1.0, 400)

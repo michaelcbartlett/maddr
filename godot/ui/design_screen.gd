@@ -19,8 +19,8 @@ func _ready() -> void:
 	var top := HBoxContainer.new(); vb.add_child(top)
 	var h := UiKit.label("⚗ DESIGN YOUR WEAPON", 22, UiKit.NEON); h.autowrap_mode = TextServer.AUTOWRAP_OFF; top.add_child(h)
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp)
-	intel_btn = UiKit.button("🗂 Intel", open_intel, true); top.add_child(intel_btn)
-	intel_btn.tooltip_text = "Rig the depot (Select/Back): assign banked Intel to modules so they appear more often in shop offers."
+	intel_btn = UiKit.button("🔬 Science", open_intel, true); top.add_child(intel_btn)
+	intel_btn.tooltip_text = "Rig the depot (Select/Back): spend banked Science to fund discovered blueprints, or assign it to modules so they appear more often in shop offers."
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); vb.add_child(row)
 	ammo_box = _column(row, "PRIMARY WEAPON"); frame_box = _column(row, "GUN FRAME")
 	var right := VBoxContainer.new(); right.custom_minimum_size.x = 300; row.add_child(right)
@@ -73,18 +73,26 @@ func refresh(keep_focus := "") -> void:
 	for i in Run.AMMO.size():
 		if Run.AMMO[i].has("melee") and not Run.melee_enabled():continue
 		if Run.AMMO[i].get("no_start", false): continue   # shop-only weapons never appear as starting options
-		var b := _card(Run.AMMO[i], Run.build.ammo == i, _pick.bind("ammo", i), not U.is_unlocked("ammo", Run.AMMO[i].id)); ammo_box.add_child(b)
+		var b := _card(Run.AMMO[i], Run.build.ammo == i, _pick.bind("ammo", i), not Run.part_ready("ammo", Run.AMMO[i].id)); ammo_box.add_child(b)
+		if b.disabled: b.tooltip_text = _lock_hint(U, "ammo", Run.AMMO[i].id)
 		if keep_focus == "ammo%d" % i: focus_me = b
 	for i in Run.FRAMES.size():
-		var b := _card(Run.FRAMES[i], Run.build.frame == i, _pick.bind("frame", i), not U.is_unlocked("frame", Run.FRAMES[i].id)); frame_box.add_child(b)
+		var b := _card(Run.FRAMES[i], Run.build.frame == i, _pick.bind("frame", i), not Run.part_ready("frame", Run.FRAMES[i].id)); frame_box.add_child(b)
+		if b.disabled: b.tooltip_text = _lock_hint(U, "frame", Run.FRAMES[i].id)
 		if Run.has_primary_melee(): b.disabled = true; b.tooltip_text = "Gun frames apply when a ranged primary is equipped."
 		if keep_focus == "frame%d" % i: focus_me = b
 	Run.recompute()
 	if not Run.custom_name: name_edit.text = Run.weapon_name()
-	intel_btn.text = "🗂 Intel %d" % Run.intel.unspent
+	intel_btn.text = "🔬 Science %d" % Run.intel.unspent
 	for c in stats_box.get_children(): c.queue_free()
 	stats_box.add_child(UiKit.stats_grid(Run.stats_rows()))
 	if focus_me: focus_me.call_deferred("grab_focus")
+
+## Locked card hint: where the blueprint drops, or how much Science a discovered blueprint still needs.
+func _lock_hint(U, part: String, id: String) -> String:
+	if Run.blueprint_awaiting_funding(part, id):
+		return "Blueprint found · fund %d / %d Science in the Science menu" % [Run.science_invested(id, part), Run.unlock_cost(id, part)]
+	return U.requirement(part, id)
 
 func _pick(key: String, i: int) -> void:
 	if not Run.set_start(key, i): return

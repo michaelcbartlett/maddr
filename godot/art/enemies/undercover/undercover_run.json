@@ -3,8 +3,8 @@
   "native": true,
   "kind": "undercover",
   "animation": "run",
-  "frame_width": 89,
-  "frame_height": 113,
+  "frame_width": 94,
+  "frame_height": 109,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    44,
-    99
+    49,
+    97
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "383-undercover-run",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\383-undercover-run\\015206_00001_audio.mp4",
-  "source_sha256": "d1bb72c03d57e418330ee56d5d72f7af48609aedfec68363e1eaecba598d98b7",
+  "source_clip": "823-illustrated-undercover-run",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\823-illustrated-undercover-run\\122413_00001_audio.mp4",
+  "source_sha256": "04e90c9bee382c699c7b53e834eea8eaa9a393fc50752701f25011e8ee0bf063",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "112fa5d74031590086399943",
-    "8382b8ce75d62af5f3a3ff51",
-    "93c5624aecdb3d5dbe9ab27d",
-    "559136340c08ebef24ee6455",
-    "55ae86fc07b95b9a9f460ef9",
-    "3f29f8d6551db2ae601125b3",
-    "422212eac687b2c7227b4acb",
-    "00582ab39ca056062b6f23c4",
-    "fe57bf312e5fa8b1b6f6da62",
-    "0836ca953719cc81ecc71c71",
-    "b65f8c793c6de2fc28b2e052",
-    "dffb87aa3410202e0b2dd48a",
-    "4b424589a424cfc6f8b0850e",
-    "6a4f6bb8abf2b88c288b8c72",
-    "cd3489fa907556f45bad022d",
-    "3c7b1cc04eeb4097d8c8de05"
+    "a448736d21449b2d33458784",
+    "3339fb18aa7400ed904e6156",
+    "969067b195a968c83a8df146",
+    "a086ac09877a99ebecf1f28a",
+    "d5745af3b51d7798cb7c8581",
+    "f023945ee883c8cc9355f62e",
+    "8c0caf6ff100e80229896a4f",
+    "21fea4e26804c4296a6ea5b1",
+    "3f2a7340242d8b9df001df8e",
+    "416322d4a1dc020959344096",
+    "5fd846f57f193ad0f6cb4e40",
+    "4e19b3b3e8db1dbfce6a2621",
+    "18e5fe19ddd790cd4cea6d4d",
+    "5fb68c63d3bd36b927d818ee",
+    "2100b5c438d5f7db0ce5241b",
+    "eae3be485a0f1835addad73a"
   ]
 }

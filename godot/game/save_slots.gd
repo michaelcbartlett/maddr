@@ -3,6 +3,10 @@ extends RefCounted
 ## Tests use memory unless they explicitly supply a private directory and persist=true.
 const COUNT:=4
 const VERSION:=1
+const METADATA_VERSIONS := {
+	"unlocks.json": preload("res://game/unlocks.gd").VERSION,
+	"intel.json": preload("res://game/intel.gd").VERSION,
+}
 var directory:="user://games"
 var legacy_directory:="user://"
 var persist:=true
@@ -18,13 +22,13 @@ func slot_path(slot: int,file: String="profile.json") -> String:
 func _fresh(slot: int) -> Dictionary:
 	return {"version":VERSION,"slot":slot,"runs_started":0,"best_wave":0,"wins":0,"deaths":0,"story_flags":{},"endings":[]}
 
-func _object(path: String) -> Dictionary:
+func _object(path: String, supported_version := VERSION) -> Dictionary:
 	var parser:=JSON.new()
 	if parser.parse(FileAccess.get_file_as_string(path))!=OK or not parser.data is Dictionary:
 		return {"error":"Save data could not be read."}
 	var value: Dictionary=parser.data
 	if typeof(value.get("version",1)) not in [TYPE_INT,TYPE_FLOAT]:return {"error":"Save data could not be read."}
-	if int(value.get("version",1))>VERSION:return {"error":"This save was created by a newer version."}
+	if int(value.get("version",1))>supported_version:return {"error":"This save was created by a newer version."}
 	for key in ["runs_started","best_wave","wins","deaths","highest_difficulty","unspent"]:
 		if value.has(key) and (typeof(value[key]) not in [TYPE_INT,TYPE_FLOAT] or float(value[key])<0):
 			return {"error":"Save data could not be read."}
@@ -50,13 +54,13 @@ func summary(slot: int) -> Dictionary:
 			var stored:=_object(slot_path(slot))
 			if stored.has("error"):return stored
 			data.merge(stored,true);used=not data.get("deleted",false)
-		for file in ["unlocks.json","intel.json"]:
+		for file in METADATA_VERSIONS:
 			var path:=slot_path(slot,file)
 			if not FileAccess.file_exists(path) and slot==1 and not FileAccess.file_exists(slot_path(slot)):
 				path=legacy_directory.path_join(file)
 				if FileAccess.file_exists(path):legacy=true
 			if not FileAccess.file_exists(path):continue
-			var stored:=_object(path)
+			var stored:=_object(path, METADATA_VERSIONS[file])
 			if stored.has("error"):return stored
 			used=true
 			if file=="unlocks.json":data.best_wave=maxi(int(data.best_wave),int(stored.get("best_wave",0)))

@@ -3,6 +3,7 @@ var checks:=0
 var failures:=0
 const Street=preload("res://levels/rainy_street.gd")
 const Vehicles=preload("res://levels/parked_vehicle.gd")
+const Bank=preload("res://levels/bank_hall.gd")
 func _initialize() -> void: call_deferred("_run")
 func _check(ok: bool,label: String) -> void:
 	checks+=1
@@ -12,17 +13,20 @@ func _run() -> void:
 	for model in Vehicles.catalog():
 		_check(model.frames.size()==8 and ResourceLoader.exists(model.sheet),"%s has eight views and an imported sheet"%model.id)
 	for value in 48:
-		var layout: Array=Street.parking_layout(value); var clear:=true; var types: Dictionary={}; var police:=0
+		var layout: Array=Street.parking_layout(value, Rect2(), Street.SPAWN, true)
+		var clear:=true; var types: Dictionary={}; var police:=0
 		for i in layout.size():
 			var car: Dictionary=layout[i]; types[car.vehicle_id]=true
 			if car.vehicle_id=="police-sedan": police+=1
-			clear=clear and Rect2(Vector2.ZERO,Vector2(Street.SIZE)).encloses(car.rect)
+			clear=clear and Rect2(Vector2.ZERO,Vector2(Street.SIZE)).grow(-72).encloses(car.rect)
 			clear=clear and not car.rect.grow(24).has_point(Street.SPAWN)
 			for crossing in Street.crosswalks(): clear=clear and not crossing.grow(16).intersects(car.rect)
-			for lamp in Street.lamp_positions(): clear=clear and not car.rect.grow(18).has_point(lamp)
-			for j in range(i): clear=clear and not layout[j].rect.grow(14).intersects(car.rect)
+			for lamp in Street.lamp_positions(): clear=clear and not car.rect.grow(Street.PARKING_GAP + 14).has_point(lamp)
+			for j in range(i): clear=clear and not layout[j].rect.grow(Street.PARKING_GAP).intersects(car.rect)
 		_check(layout.size()>=14 and layout.size()<=20 and clear,"seed %d leaves crossings, lamps, spawn and adjacent cars clear"%value)
 		_check(types.size()==7 and police>=2,"seed %d includes all models and at least two cruisers"%value)
+		var facade := Street.parking_layout(value, Bank.FACADE_BOUNDS, Vector2(1600, 1000), true)
+		_check(facade.all(func(car): return not car.rect.grow(Street.PARKING_GAP).intersects(Bank.FACADE_BOUNDS)), "seed %d leaves a passage around the bank facade" % value)
 	_check(JSON.stringify(Street.parking_layout(12))==JSON.stringify(Street.parking_layout(12)),"a saved parking seed preserves the arrangement across lab changes")
 	_check(JSON.stringify(Street.parking_layout(12))!=JSON.stringify(Street.parking_layout(13)),"new seeds vary placement and model choice")
 	var scene=load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene=scene
@@ -30,6 +34,13 @@ func _run() -> void:
 	_check(a.arena_level.props.size()+a.arena_level.lamps.size()==a.walls.size() and a.arena_level.props.size()>=14,"cars and lamp bases have separate real collision records")
 	_check(a.arena_level.navigation.clear_segment(Vector2(60,1100),Vector2(3140,1100),18),"the east/west driving corridor stays open")
 	_check(a.arena_level.navigation.clear_segment(Vector2(1600,60),Vector2(1600,2140),18),"the north/south driving corridor stays open")
+	_check(a.arena_level.navigation.clear_segment(Vector2(50,850),Vector2(50,1100),18),"the enlarged player can pass the top-left car on the outside")
+	a.P.x = 50.0; a.P.y = 850.0; a.P.r = 17.6
+	Input.action_press("move_down")
+	for i in 40: a._update_play(1.0 / 30.0)
+	Input.action_release("move_down")
+	_check(is_equal_approx(a.P.x, 50.0) and a.P.y > 1100.0, "walking past the top-left car doesn't stop or push the enlarged player sideways")
+	a.P.r = 11.0
 	var cruiser
 	for prop in a.arena_level.prop_nodes:
 		if prop is Vehicles and prop.record.police: cruiser=prop; break

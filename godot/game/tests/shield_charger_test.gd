@@ -48,9 +48,11 @@ func _run() -> void:
 	a.roster_spawned={"k9":true}
 	for batch in 3:
 		var seed_value:=492+batch
-		seed(seed_value)
-		var expected:=mini(randi_range(1,3)+floori(run.wave/4.0),int(run.ET.swat_shield.get("group_size",99)))
-		seed(seed_value);a.roster_spawned.erase("swat_shield")
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var expected:=mini(rng.randi_range(1,3)+floori(run.wave/4.0),int(run.ET.swat_shield.get("group_size",99)))
+		a._wave_spawn_rng.seed = seed_value
+		a.roster_spawned.erase("swat_shield")
 		var before: int=a.markers.size();a.spawn_group()
 		check(a.markers.size()-before==expected,"spreading keeps the original shield group count")
 	for i in a.markers.size():

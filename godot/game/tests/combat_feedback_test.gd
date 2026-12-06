@@ -14,35 +14,18 @@ func _run():
 	for wave in [5,20]:
 		run.wave=wave;scene._start_wave();a.teleport_arrival.reset(a)
 		check(is_equal_approx(a.wave_dur,run.wave_len(wave)*2.0),"Ironclad wave %d doubles the time"%wave)
-		var iron=a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.wave_t=0.01;a._update_play(0.02)
-		check(a.state==("play" if wave==5 else "clear") and iron.hp>0,"first Ironclad requires defeat; Overdrive can be survived")
+		var iron=a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.wave_t=0.01;a.pickups.clear();a._update_play(0.02)
+		check(a.state=="clear" and iron.hp>0,"Ironclad wave %d moves on when the clock runs out"%wave)
+		check(a.banner_txt.contains("ESCAPED"),"the escaping boss is announced")
 		check(not run.unlocks.bosses.has(wave),"timeout grants no boss-defeat unlock")
-		if wave==5:
-			var original_intel: float=run.RULES.intel.drop_chance
-			var original_scrap: float=run.RULES.economy.drop_chance
-			run.RULES.intel.drop_chance=1.0;run.RULES.economy.drop_chance=1.0
-			a.pickups.clear();a.crates.clear()
-			var overtime_foe=a.make_enemy("cop",a.P.x+300,a.P.y);a.hit(overtime_foe,1e9)
-			check(a.pickups.is_empty(),"ordinary enemies cannot farm scrap or Intel during opening boss overtime")
-			a.crate_t=0.0;a._update_play(0.02)
-			check(a.crates.is_empty(),"opening boss overtime spawns no new scrap crates")
-			run.RULES.intel.drop_chance=original_intel;run.RULES.economy.drop_chance=original_scrap
-			# Clock expiry is not a missed reward deadline for this mandatory encounter.
-			iron.arrival_t=0;a.P.inv=100;a.hit(iron,1e9)
-			check(a.pickups.any(func(p):return p.get("v",0.0)>0.0) and a.pickups.any(func(p):return p.has("intel")),"mandatory boss still drops scrap and Intel after the deadline")
-			check(run.unlocks.bosses.has(5) and run.save_slots.summary(1).story_flags.get("ironclad_defeated",false),"mandatory Ironclad kill after the clock expires records defeat and achievement")
-			check(run.unlocks.is_unlocked("frame","blunder") and run.unlocks.is_unlocked("item","boots") and run.unlocks.is_unlocked("item","iron_slam"),"mandatory kill after timeout grants all original boss rewards")
-			a._process(1.0/30.0)
-			check(a.state=="clear","defeating the mandatory boss releases the timer-zero gate")
-			for tick in 55:a._process(1.0/30.0)
-			check(scene.state=="shop" and run.wave==6 and not run.offers.is_empty(),"late Ironclad victory advances to the real wave-six depot")
+		check(not a.pickups.any(func(p):return p.has("blueprint")),"an escaped boss drops no blueprint")
 	run.wave=5;scene._start_wave();a.teleport_arrival.reset(a);a.wave_t=20
 	var iron=a.make_enemy("boss",1000,550);iron.arrival_t=0;a.hit(iron,1e9)
 	check(run.unlocks.bosses.has(5) and run.save_slots.summary(1).story_flags.get("ironclad_defeated",false),"timed defeat records its persistent achievement")
 	check(run.unlocks.is_unlocked("frame","blunder") and run.unlocks.is_unlocked("item","boots") and run.unlocks.is_unlocked("item","iron_slam"),"timed defeat grants the boss weapon and ability unlocks")
 	check(a.banner_txt.contains("ACHIEVEMENT"),"achievement is announced")
 	run.wave=10;scene._start_wave();a.teleport_arrival.reset(a);a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.wave_t=0.01;a._update_play(0.02)
-	check(a.state=="play","Surge retains its required defeat gate")
+	check(a.state=="clear","Surge also escapes when the clock runs out")
 	# Area shrink affects nearby foes, with cover and friendly exclusions.
 	run.new_run();scene._start_wave();a.walls=[];a.nav.configure([],Vector2(a.AW,a.AH))
 	var front=a.make_enemy("cop",800,550);var near=a.make_enemy("cop",850,550);var far=a.make_enemy("cop",1100,550)
@@ -69,10 +52,18 @@ func _run():
 	run.wave=5;scene._start_wave();a.teleport_arrival.reset(a);a.P.inv=100;a.P.hp=1000;a.P.x=1100;a.P.y=550;a.spawn_t=999
 	a.walls=[{"rect":Rect2(900,470,90,160),"open":false}];a.nav.configure(a.walls,Vector2(a.AW,a.AH))
 	iron=a.make_enemy("boss",800,550);iron.arrival_t=0;iron.slam={"sx":800.,"sy":550.,"x":1100.,"y":550.,"t":1.,"T":1.,"radius":100.}
+	var sounds = root.get_node("Sfx")
+	sounds._last_variant.erase("ironclad_landing")
 	a._update_enemies(0.5)
 	check(iron.x>900 and iron.air>0,"airborne Ironclad crosses the car rather than being dragged back")
+	check(not sounds._last_variant.has("ironclad_landing"),"Ironclad's ground impact stays quiet while he is airborne")
 	a.booms.clear();a._update_enemies(0.6)
 	check(iron.slam==null and is_equal_approx(iron.x,1100) and a.booms.any(func(b):return is_equal_approx(b.x,iron.x) and is_equal_approx(b.y,iron.y)),"landing body and area damage share the actual landing point")
+	var landing_take: int = sounds._last_variant.get("ironclad_landing", -1)
+	check(landing_take >= 0 and sounds._variants("ironclad_landing").size() == 3,"touchdown plays one of three real landing recordings")
+	if landing_take >= 0:
+		var landing_path: String = sounds._variants("ironclad_landing")[landing_take]
+		check(sounds._streams.get(landing_path) is AudioStreamWAV,"touchdown loads the selected WAV")
 	var safe: Vector2=a.safe_landing(Vector2(940,550),iron.r,Vector2(800,550))
 	check(not a.in_wall(safe.x,safe.y,iron.r),"landing selection avoids an occupied car footprint")
 	# Damage-over-time can cross a research milestone without a direct follow-up shot or victory.

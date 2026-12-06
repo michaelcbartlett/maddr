@@ -3,8 +3,8 @@
   "native": true,
   "kind": "undercover",
   "animation": "backpedal",
-  "frame_width": 71,
-  "frame_height": 111,
+  "frame_width": 84,
+  "frame_height": 109,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    33,
-    99
+    46,
+    97
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "387-undercover-backpedal",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\387-undercover-backpedal\\015823_00001_audio.mp4",
-  "source_sha256": "8af11a6c1f39ccbb4fe5d0d2df5e49642c1bc46ff4916956cee4c8d0be38388a",
+  "source_clip": "826-illustrated-undercover-backpedal",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\826-illustrated-undercover-backpedal\\122929_00001_audio.mp4",
+  "source_sha256": "a37bf172ee521bdb7f851e9b999c144247483cfedc28d47f4828a03195ba31d5",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "1b0a3224f5f90e5efd920f5f",
-    "24852a47d3c248c9e4534e81",
-    "412bc4ea2af413ee8b469eb4",
-    "3a995e9d152c006f285e51ac",
-    "d6fb7250e0c08e57ff5db6b6",
-    "f6c7e63a9ce3d1e227c47508",
-    "83ff1451486bcde9f6033c2f",
-    "47f8ba6f71be8c0eaf38ef65",
-    "cf0dae60754e32d0fb04ce06",
-    "eea17dd1db54b213d1fa37c5",
-    "420757fdbb7db40f56fd28db",
-    "b4ed586cf0b9cba8afd18574",
-    "ee6740a96a2bf757dcf45ff5",
-    "febf8d768d5a32e3ac0709ac",
-    "4c4a7ac636ec81dd6b1ded47",
-    "f2e9ba884d5a9973375569f9"
+    "581e278c2dca97f630640668",
+    "3b9aaca2bea5aaf383fe4be3",
+    "dc062b557de36df0d86ece78",
+    "224406a335cd9f601e2596e2",
+    "0bdc5e07c8d8716da58507c2",
+    "e9a1f6d8c3bb03f923af1437",
+    "a08064cbd2bef62ab19e8233",
+    "a42c389760b8dd8d913a946d",
+    "ab92a6e17fc8f31d388aa111",
+    "b971be56f076a1611c1551f0",
+    "1ea5e69419e07d719e2a847b",
+    "2f5bd18347e02c78e69b775b",
+    "951e1fb3f221eb2fc6c4e97f",
+    "e4380d3c615fb38aa317d9ea",
+    "bf5183ae9bacc5d9b2de3f82",
+    "beddd176e7b54c8f80329c1e"
   ]
 }

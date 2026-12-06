@@ -17,6 +17,7 @@ func _run() -> void:
 	check(scene.arena.teleport_arrival.active,"New Game teleports into world one")
 	var lab=scene.lab_s
 	scene.arena.P.hp=0;run.wave=4;run.kills=12
+	var death_summary: String=scene._death_losses()
 	scene._game_over(false)
 	check(scene.state=="relay" and not scene.arena.visible,"death freezes combat and enters the neural relay")
 	check(scene.relay_s.beam_material.shader!=null and not scene.relay_s.beam.visible,"shader beam waits for the head-throw preparation")
@@ -27,7 +28,7 @@ func _run() -> void:
 	check(scene.state=="lab" and lab.phase=="receiving","downlink cuts to the clone injection in the lab")
 	check(run.wave==1 and run.kills==0 and scene.arena.P.hp==0,"clone resets the run without restarting the dead arena")
 	check(scene._saved_game().checkpoint.screen=="lab","the restored clone has a resumable lab checkpoint")
-	check(lab.last_result.contains("wave 4"),"the lab retains the previous body's result")
+	check(lab.last_result==death_summary,"the lab retains the previous body's result")
 	check(run.save_slots.summary(1).deaths==1 and run.save_slots.summary(1).runs_started==1,"the transfer creates no extra death or run records")
 	lab.enter_chamber();check(lab.phase=="receiving","the chamber cannot launch during memory injection")
 	lab.tick(1.8);check(lab.return_stage()=="draining" and not lab.doctor.visible,"clone vat drains before the dressed character appears")
@@ -43,13 +44,21 @@ func _run() -> void:
 	check(lab.doctor.rig.body.texture==lab.reflected_doctor.rig.body.texture,"the reflected body uses the same live animation frame")
 	check(lab._walk(lab.READY,Vector2(-250,0))==lab.READY,"foreground worktables block walking through their artwork")
 	check(lab.depth_scale(510.0)>lab.depth_scale(330.0)*1.25,"the Doctor grows as he walks toward the camera")
-	check(lab.doctor.light_mask==lab.DOCTOR_LIGHT_MASK and lab.chamber_light.range_item_cull_mask==lab.DOCTOR_LIGHT_MASK,"room lights only touch the Doctor, not the painted plates or HUD")
+	check(lab.doctor.light_mask==lab.DOCTOR_LIGHT_MASK and lab.chamber_light.range_item_cull_mask==lab.DOCTOR_LIGHT_MASK,"the Doctor receives the chamber's 2D light independently of scenery lighting")
 	check(lab.guide_chamber,"the chamber beacon guides a slot that has not launched from the lab yet")
 	lab.feet=Vector2(330,345);lab.tick(1.0);var left_camera: Vector2=lab.camera
+	var rear_focus: float=lab.scenery.focus_y
 	lab.feet=Vector2(690,420);lab.tick(1.0)
 	check(left_camera.x<0.0 and lab.camera.x>0.0 and absf(lab.camera.x)<=lab.CAMERA_PAN.x,"the lab camera pans gently toward the Doctor")
-	check(lab.room_front.position==Vector2.ZERO,"foreground worktables stay locked to the room so their cut-out never tears")
-	check((lab.room_back.material as ShaderMaterial).get_shader_parameter("sky_shift").x>0.0,"the storm sky provides the parallax instead")
+	check(lab.scenery.foreground.position==Vector2.ZERO,"foreground worktables stay locked to the room")
+	check((lab.scenery.window.material as ShaderMaterial).get_shader_parameter("sky_shift").x>0.0,"the storm sky follows the camera with parallax")
+	check(absf(rear_focus-345.0)<1.0 and absf(lab.scenery.focus_y-420.0)<1.0,"the focal plane follows the Doctor from the vats towards the front")
+	var aligned_normals:=true
+	for material in lab.scenery.materials:
+		var art: Texture2D=material.get_shader_parameter("part_art")
+		var normal: Texture2D=material.get_shader_parameter("part_normal")
+		aligned_normals=aligned_normals and normal!=null and art.get_size()==normal.get_size()
+	check(aligned_normals,"every assembled scenery sprite receives a normal map at its own texture size")
 	var tube_before: float=lab.tube_clock;lab.tick(0.5)
 	check(is_equal_approx(lab.tube_clock-tube_before,0.5),"teleport tube rings run on their own clock")
 	lab.feet=lab.READY

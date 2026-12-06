@@ -14,26 +14,13 @@ import av
 import numpy as np
 from PIL import Image
 import queue_h3_animations as queue
-from moge_normals import CACHE, MODEL
+from moge_normals import CACHE
+from moge_workflow import MODEL, graph
 from review_h3_modular_batch import DEFAULT_BATCH
 from check_h3_framing import cut_edges
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PACK = ROOT/'export/comfyui/swat-shield'
-
-
-def graph(key, server_path):
-    return {
-        '1': {'class_type': 'LoadImage', 'inputs': {'image': server_path}},
-        '2': {'class_type': 'LoadMoGeModel', 'inputs': {'model_name': MODEL}},
-        '3': {'class_type': 'MoGeInference', 'inputs': {
-            'moge_model': ['2', 0], 'image': ['1', 0], 'resolution_level': 9,
-            'fov_x_degrees': 10.0, 'batch_size': 1, 'force_projection': True,
-            'apply_mask': False, 'refine_steps': 0}},
-        '4': {'class_type': 'MoGeRender', 'inputs': {'moge_geometry': ['3', 0], 'output': 'normal_opengl'}},
-        '5': {'class_type': 'SaveImage', 'inputs': {
-            'images': ['4', 0], 'filename_prefix': 'mad-villain-normals/'+key}},
-    }
 
 
 def cached(key, size=None):

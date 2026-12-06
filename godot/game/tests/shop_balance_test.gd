@@ -57,6 +57,12 @@ func _run() -> void:
 			if w <= 3: support = support and run.offers.any(func(o): return run.RULES.shop.early_support_ids.has(o.it.id))
 	check(valid, "1,200 shops contain four eligible distinct offers, obey all rarity gates and never contain multiple parts")
 	check(support, "every sampled opening shop contains a foundational upgrade")
+	_blueprint_quality_checks()
+	# Test stock mechanics with every blueprint funded, independently of the fresh depot.
+	for rule in run.unlocks.rules:
+		var key: String = run.UnlocksT.key(rule.part, rule.id)
+		run.unlocks.unlocked.append(key)
+		run.unlocks.prefunded.append(key)
 
 	run.new_run(); run.wave = 6
 	check(not run.item_available(run.ITEM.trauma_rig), "Epic defensive bridge waits until completed wave six")
@@ -178,3 +184,95 @@ func _run() -> void:
 	check(not profitable, "holding first-shop quotes cannot create a recycling profit within the campaign")
 	print("SHOP BALANCE TESTS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _blueprint_quality_checks() -> void:
+	run.new_run()
+	run.wave = 2
+	var conditional := ["napalm", "spores", "bellows", "venom", "windings", "geiger", "payraise", "grenade_shrapnel", "grenade_wide"]
+	var starter: Array = run.ITEMS.filter(func(it): return it.t == 1 and run.item_available(it)).map(func(it): return it.id)
+	var fresh_pool: Array = run.RULES.shop.starter_upgrades.filter(func(id): return run.ITEM[id].t == 1 and id not in conditional)
+	check(starter.size() == fresh_pool.size() and starter.all(func(id): return id in fresh_pool), "the first shop draws from the compatible starter selection")
+	for id in ["palm_driver", "repulsor_brace", "pressure_fan", "telescope", "scope", "magnet", "pocket_clover", "core_battery"] + conditional:
+		check(run.unlocks.rule_for("item", id).is_empty() and not run.needs_blueprint("item", id), id + " no longer rolls as a blueprint")
+	check(run.item_available(run.ITEM.core_battery) and run.ITEM.core_battery.t == 2, "the fire-rate battery keeps its Rare shop tier without needing a blueprint")
+	run.build.items = ["thermite", "poison", "tesla", "uranium", "hypno"]
+	run.consumables_owned = {"grenade": true}
+	run.recompute()
+	check(conditional.all(func(id): return run.item_available(run.ITEM[id])), "support modules enter the depot once the build has their effect")
+	run.new_run()
+	run.wave = 2
+	for base: Dictionary in run.ITEMS:
+		var modifiers: Dictionary = base.get("add", {})
+		var benefits := modifiers.duplicate()
+		for stat in modifiers:
+			var penalty: bool = modifiers[stat] > 0 if stat in run.GearQuality.LOWER_IS_BETTER else modifiers[stat] < 0
+			if penalty: benefits.erase(stat)
+		if benefits.is_empty() or benefits.size() == modifiers.size(): continue
+		var id: String = base.id
+		var upgrade: Dictionary = run.ITEM.get(id + "_mk2", {})
+		check(run.unlocks.rule_for("item", id).is_empty() and base.t == 1 and run.item_available(base), id + " is on sale from shop one without research")
+		var upgraded: Dictionary = upgrade.get("add", {})
+		var stronger: bool = upgraded.size() == benefits.size() and benefits.keys().all(func(stat):
+			if not upgraded.has(stat): return false
+			return upgraded[stat] <= benefits[stat] if stat in run.GearQuality.LOWER_IS_BETTER else upgraded[stat] >= benefits[stat])
+		check(stronger and not run.unlocks.rule_for("item", upgrade.id).is_empty() and not run.item_available(upgrade), id + " has a penalty-free blueprint counterpart")
+	run.build.items = ["coat", "coat", "coat"]
+	run.recompute()
+	check(run.D.maxHp == 48 and not run.item_available(run.ITEM.coat), "common coats add 6 HP each and stop at three")
+	check(run.sell("coat") > 0 and run.D.maxHp == 42 and run.item_available(run.ITEM.coat), "selling a coat removes its 6 HP and frees one purchase slot")
+	run.build.items = []
+	run.recompute()
+	check(run.PARTS.all(func(it): return not run.part_available(it)), "all replacement ammo and frames need a funded blueprint")
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 22
+	var counts := [0, 0, 0, 0, 0]
+	for i in 20000: counts[run.roll_quality(rng)] += 1
+	var odds: Array = run.quality_chances()
+	for tier in range(1, 5):
+		check(counts[tier] > 0 and absf(float(counts[tier]) / 20000.0 - float(odds[tier])) < 0.015, "the same item can roll %s at its stated odds" % run.GearQuality.NAMES[tier])
+	check(counts[1] > counts[2] and counts[2] > counts[3] and counts[3] > counts[4], "Common rolls more often than Rare, Special or Epic")
+
+	run.scrap = 100
+	run.offers = shelf(["phase_governor", "fins", "coat", "flare"])
+	run.offers[0].quality = 4
+	var governor: String = run.offer_description(run.ITEM.phase_governor, 4)
+	check(governor.contains("−30% dash cooldown") and governor.contains("−10% dash distance") and not governor.contains("quality bonus"), "the card shows the actual improved benefit and penalty")
+	check(run.offer_description(run.ITEM.coat, 3).contains("+8 max HP"), "health cards show the whole HP actually awarded")
+	check(run.toggle_offer_lock(0) and run.reroll() and run.offers[0].quality == 4, "locking holds the quality through rerolls")
+	check(run.buy(0) and is_equal_approx(run.S.dashCooldownPct, -0.30) and is_equal_approx(run.S.dashDistancePct, -0.10), "Epic boosts the cooldown benefit and halves the distance penalty")
+	var base_attack: float = run.S.atkSpd
+	run.offers = shelf(["fins"])
+	check(run.buy(0), "can buy a Common copy of a stackable upgrade")
+	run.offers = shelf(["fins"])
+	run.offers[0].quality = 4
+	check(run.buy(0) and is_equal_approx(run.S.atkSpd, base_attack + 0.375), "Common and Epic copies keep their own stat values")
+	check(run.restore_snapshot(run.run_snapshot()) and run.item_quality("fins") == 4 and is_equal_approx(run.S.atkSpd, base_attack + 0.375), "purchased qualities survive a checkpoint")
+	check(run.sell("fins") > 0 and is_equal_approx(run.S.atkSpd, base_attack + 0.15), "selling the newest copy removes its own Epic benefit")
+	var held := {"it": run.ITEM.coat, "price": 12, "quality": 3, "sold": false, "locked": true}
+	run.offers = [held, {"it": run.ITEM.kit_grenade, "price": 10, "sold": false, "locked": false}]
+	var saved: Dictionary = run.run_snapshot()
+	check(run.restore_snapshot(saved) and run.offers[0] == held and run.offers.all(func(o): return run.depot_blueprint_ready(o.it)), "restoring legacy stock replaces locked-blueprint goods and preserves eligible quotes")
+
+	var drop: Dictionary = run.RULES.unlocks.filter(func(rule): return rule.id == "bullet")[0].drops[0]
+	var chance: float = drop.chance
+	drop.chance = 1.0
+	run.wave = 2
+	check(run.blueprint_drops("cop", rng).has("ammo:bullet"), "a missing ammo blueprint can drop")
+	check(not run.blueprint_drops("cop", rng, -1, {"ammo:bullet": true}).has("ammo:bullet"), "an ammo blueprint already on the floor cannot roll again")
+	run.build.ammo = 1; run.recompute()
+	check(not run.blueprint_drops("cop", rng).has("ammo:bullet"), "ammo equipped by a legacy checkpoint does not drop a duplicate")
+	run.new_run()
+	run.wave = 2
+	check(run.unlocks.collect_blueprint("bullet", "ammo") and not run.blueprint_drops("cop", rng).has("ammo:bullet"), "carried ammo blueprints cannot roll again")
+	run.unlocks.bank_pending()
+	check(not run.blueprint_drops("cop", rng).has("ammo:bullet") and not run.part_available(run.part_def("ammo", 1)), "banked unfunded blueprints stay out of drops and stock")
+	var cost: int = run.unlock_cost("bullet", "ammo")
+	run.intel.collect(cost); run.invest_unlock("bullet", cost, "ammo")
+	check(run.part_available(run.part_def("ammo", 1)) and not run.blueprint_drops("cop", rng).has("ammo:bullet"), "funding opens the part without re-enabling its drop")
+	run.offers = [{"it": run.part_def("ammo", 1), "price": 1, "quality": 4, "sold": false, "locked": false}]
+	run.scrap = 100
+	check(run.buy(0) and run.part_quality("ammo") == 4 and is_equal_approx(run.D.dmg, 16.5), "an Epic ammo swap improves the installed weapon")
+	check(run.sell("part:ammo") > 0 and run.part_quality("ammo") == 1 and run.ammo_id() == "laser", "selling a swap restores the Common starter part")
+	drop.chance = chance
+	run.unlocks.reset(); run.intel.reset()

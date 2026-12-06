@@ -1,0 +1,21 @@
+subject_definitions:
+<Subject 1> is the ONE caped heroine Sandra Sinclair from <Picture 1>.
+<Picture 2> is a calibration swatch only; never render its object.
+
+summary:
+[reference generation] One cartoon radiation melt.
+
+retention_analysis:
+<Picture 1>: fully_preserved initially - exact young woman's face with brown eyes, freckles, cheek beauty mark and dark lipstick, one gold hoop earring, wavy platinum-blonde hair with one shaved side, dark red scarf, long purple coat with gold-trimmed collar and dark-red/purple lining, purple bodysuit with gold stripes, brown pouch belt with a round gold buckle, thigh holster pouch, round brown knee pads, brown gloves with gold cuffs and brown buckled boots. Both hands are EMPTY: she carries no weapon or object. Preserve chunky pixel clusters, proportions, outlines and palette. Follow explicit death transformations when specified.
+<Picture 2>: not_preserved - no calibration object.
+
+detailed_description:
+One full-body woman in original three-quarter SCREEN-RIGHT view, two arms and two legs. Original face, hair and outfit throughout; coat tails may swing but stay attached. Hand ownership never swaps. Root and scale fixed, except explicit death transformations.
+Use smaller scale. At 0.5s look down; body softens like colored warm wax and sags straight down into one low purple-gold-blonde puddle by 2.8s, coat collapsing on top. Hold completely motionless puddle after 3.2s. Silhouette transformation overrides body-shape constraints. No bones, blood or exposed anatomy.
+Keep entire hair, coat tails, fingers, boots and fallen body within generous margins. Uniform flat dark blue-gray backdrop, the same in every frame, never black. No scenery, floor shadow, transparency, fading, flicker, afterimage, duplicate or mirror image of her, second person, energy, shockwave, beam, glow, sparks, particles, runes, floating symbols, words, weapon, held object, extra limb, blood, bones, wounds or gore. The GAME supplies invisibility fading, mirror-image duplicates and force blasts separately. Locked camera, no zoom, pan, orbit or cuts. Crisp pixel frames with no blur, smoothing or ghosting.
+
+overall_soundscape:
+Silent. No voice, music or sound effects.
+
+non_diegetic_music:
+N/A

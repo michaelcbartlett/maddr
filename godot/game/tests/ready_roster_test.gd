@@ -50,9 +50,10 @@ func _run() -> void:
 	check(dog.spr=="dog" and View.native(dog) and dog.gfx.state=="attack","dog contact plays the approved native bite")
 	check(Edited.clip("dog","hurt").metadata.source_clip.begins_with("210-"),"dog hurt uses clean stagger footage, excluding rejected projectile footage")
 	check(Edited.clip("cop_female","walk").metadata.source_video.contains("_audio.mp4"),"female walk retains its source video provenance")
-	dog.dead=true;dog.hp=0;View.leave_corpse(dog)
+	dog.hp=0;a.kill(dog);a._sync(0.05)
+	check(dog.gfx.state=="run","defeated dogs use the imported run animation")
+	for i in 32:a._sync(0.05)
 	await process_frame
 	var corpses=get_nodes_in_group("enemy_corpses")
-	check(not corpses.is_empty() and corpses[-1].sheet.kind=="dog","dog corpses keep the imported replacement art")
-	dog.gfx.skip_corpse=true  # The manually tested corpse must not be created twice during cleanup.
+	check(corpses.is_empty(),"dogs leave no corpse after retreating")
 	scene.free();print("READY ROSTER TESTS: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

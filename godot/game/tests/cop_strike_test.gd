@@ -7,7 +7,7 @@ var failures := 0
 class StrikeArena extends Node:
 	var P := {"x": 20.0, "y": 0.0, "r": 12.0}
 	var contacts: Array = []
-	func hurt_player(amount: float) -> bool:
+	func hurt_player(amount: float, _melee_attacker = null) -> bool:
 		contacts.append(amount)
 		return true
 	func hit(_victim, amount: float, _flags: Dictionary) -> void:

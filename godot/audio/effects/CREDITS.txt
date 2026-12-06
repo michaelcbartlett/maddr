@@ -1,0 +1,19 @@
+Effect recordings, all CC0 (public domain), cut and leveled by tools/audio/install_cc0_effects.py
+That script lists which source file each cue uses.
+
+Kenney (kenney.nl), CC0:
+  Sci-Fi Sounds      https://kenney.nl/assets/sci-fi-sounds     charge, slam, boom, moon, bosskill, vault, capshot, eyelaser, nova, melt, squish
+  Interface Sounds   https://kenney.nl/assets/interface-sounds  ui, select, buy2, pick, capclick
+  Impact Sounds      https://kenney.nl/assets/impact-sounds     shard, frz, kick, slam, bul, punch, thud, hurt, break
+  Digital Audio      https://kenney.nl/assets/digital-audio     mind, zap, crate, blink, shrink
+  RPG Audio          https://kenney.nl/assets/rpg-audio         buy1, cash, raz, hum
+  Casino Audio       https://kenney.nl/assets/casino-audio      reroll
+  Music Jingles      https://kenney.nl/assets/music-jingles     clear1, win, lose, logo, key, gotkey
+rubberduck, CC0:
+  100 CC0 SFX        https://opengameart.org/content/100-cc0-sfx     ebul
+  100 CC0 SFX #2     https://opengameart.org/content/100-cc0-sfx-2   leap, throw, disguise_poof
+aquinn, CC0:
+  Sirens and Alarm Noise  https://opengameart.org/content/sirens-and-alarm-noise  siren
+
+clear2 and logo2 are short silences: clear1 and logo now carry the whole sting.
+arrival, beam_hold, dash, las, microwave and enemy_death_* were already recordings and are unchanged.

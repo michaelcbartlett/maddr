@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "hero_psychic",
+  "animation": "frozen",
+  "frame_width": 90,
+  "frame_height": 150,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    52,
+    138
+  ],
+  "anchors": [
+    {
+      "head": [
+        20.8,
+        -104.0
+      ],
+      "eye": [
+        28.6,
+        -93.6
+      ],
+      "eye_far": [
+        15.6,
+        -93.6
+      ],
+      "chest": [
+        0,
+        -54.6
+      ],
+      "hand_n": [
+        32.5,
+        -52.0
+      ],
+      "hand_f": [
+        -26.0,
+        -45.5
+      ],
+      "muzzle": [
+        54.6,
+        -71.5
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "894-sandra-frozen-redo-02",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\894-sandra-frozen-redo-02\\214600_00001_audio.mp4",
+  "source_sha256": "89f708ec926c8007177f7b79b462621a1255e1bc1983f0060163a7ae0bd51ed2",
+  "source_frames": [
+    60
+  ],
+  "normal_frame_keys": [
+    "e7eb9df1518ddd679487d29c"
+  ]
+}

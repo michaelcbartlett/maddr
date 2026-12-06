@@ -24,7 +24,7 @@ func _run() -> void:
 	_check(run.sell_price("coat") == exp, "sell price is 25%% of the completed-wave price (%d)" % exp)
 	var hp_before: int = run.D.maxHp
 	_check(run.sell("coat") == exp and run.scrap == exp, "selling refunds scrap")
-	_check(run.CNT.get("coat", 0) == 1 and run.D.maxHp == hp_before - 15, "selling removes exactly one copy and recomputes stats")
+	_check(run.CNT.get("coat", 0) == 1 and run.D.maxHp == hp_before - 6, "selling removes exactly one copy and recomputes stats")
 	_check(run.sell("magnet") == 0 and run.scrap == exp, "can't sell what you don't own")
 	# ---- arm slot ----
 	run.new_run(); run.scrap = 10000

@@ -65,6 +65,9 @@ func _run() -> void:
 	check(not weak.gfx.has("death_launch"),"ordinary laser retains ordinary death")
 	var strong=foe();strong.hp=1;a.hit(strong,24,{"laser":true,"kx":1.0})
 	check(strong.gfx.get("death_launch",Vector2.ZERO).x>=360,"strong fatal laser launches away from the shot")
+	var light = foe()
+	light.hp = 1.0; a.hit(light, 8.0, {"laser":true,"beam":true})
+	check(light.gfx.get("beam_hole", false) and not weak.gfx.get("beam_hole", false), "a lethal beam burns a hole through light enemies as well")
 	var heavy=foe();heavy.hp=1;heavy.heavy=true;a.hit(heavy,24,{"laser":true,"beam":true,"kx":1.0})
 	check(heavy.gfx.death_launch.length()<strong.gfx.death_launch.length() and heavy.gfx.get("beam_hole",false),"heavy bodies travel less and a lethal beam burns through them")
 	var burning=foe();burning.hp=1;a.hit(burning,24,{"laser":true,"beam":true,"element":"fire","kx":1.0})
@@ -75,6 +78,7 @@ func _run() -> void:
 	check(corpse.position.x<854,"flying corpse stops at walls")
 	corpse.burn_hole(5.0);check(corpse.material is ShaderMaterial and corpse.material.shader!=null,"beam hole uses an alpha-cutout shader")
 	corpse.free();a.walls=[]
+	_dismemberment_checks()
 	var entrance=load("res://game/surge_arrival.gd");run.wave=10;var boss=a.make_enemy("boss",1200,650);entrance.begin(boss)
 	var origin: float=boss.x;var hp: float=boss.hp;a.hit(boss,100)
 	check(boss.hp==hp and a.surge_title_t==0,"Surge is protected and name stays hidden during entrance")
@@ -84,3 +88,21 @@ func _run() -> void:
 	boss.tick(1);check(boss.arrival_t==0,"Surge combat starts after entrance hold")
 	for enemy in a.enemies:enemy.gfx.skip_corpse=true
 	scene.free();print("UPGRADE / DEATH / ARRIVAL: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)
+
+func _dismemberment_checks() -> void:
+	a.gore.reset()
+	a.gore.rng.seed = 12
+	for i in 18:
+		var target = foe()
+		target.sync()
+		a.hit(target, 110.0, {"microwave_burst":true, "gib":true})
+	var heads: int = a.gore.dismemberments.size()
+	check(heads > 0 and heads < 18 and a.gore.dismemberments.all(func(effect): return effect.head), "Microwave kills mix head pops with the usual burst")
+	a.gore.reset()
+	for i in 18:
+		var target = foe()
+		target.sync()
+		a.hit(target, 110.0, {"razor":true})
+	check(not a.gore.dismemberments.is_empty() and a.gore.dismemberments.all(func(effect): return not effect.head and effect.cut.has_area()), "Razor kills can throw a separated arm")
+	for i in 24: a.gore.update(0.05)
+	check(a.gore.dismemberments.is_empty(), "severed sprites fade out on schedule")

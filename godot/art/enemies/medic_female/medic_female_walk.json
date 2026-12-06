@@ -3,8 +3,8 @@
   "native": true,
   "kind": "medic_female",
   "animation": "walk",
-  "frame_width": 86,
-  "frame_height": 107,
+  "frame_width": 79,
+  "frame_height": 108,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,7 +26,7 @@
     1
   ],
   "origin": [
-    46,
+    39,
     95
   ],
   "anchors": [
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "612-paramedic-female-walk",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\612-paramedic-female-walk\\144729_00001_audio.mp4",
-  "source_sha256": "0a6eb4a122d60504afc6c41730d52ae12c4da35179073b80eb835e54d16edd24",
+  "source_clip": "724-illustrated-medic-walk",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\724-illustrated-medic-walk\\171949_00001_audio.mp4",
+  "source_sha256": "57fccb1a2c3e595bd9b9b64ab85c433cd38b56370296b5d29afadb015593fb5f",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "924ca0559cf29e30b3d70064",
-    "bfc46a10bb4fcb6facbc8820",
-    "9a582b57e77d388f2aeb7cb4",
-    "679c21d9327e7f590e9bdb70",
-    "7d9f2fffa148599309b6e5ce",
-    "d2383267c1e9f609aa05d6b4",
-    "b0eb4be81b719b4f373d1650",
-    "49600bfa4bbd80d896e288bb",
-    "fbb47f8c86aac18e0cb4d988",
-    "c2a16da4d22ab15d1a96d91f",
-    "be8472e67fcdf689ce67a13d",
-    "7d75cd9321273c38ce1b78bd",
-    "9865802c22f08d2fbc7b12e8",
-    "2b62073f4318bbfceb95bcf3",
-    "9aa15edfaacec787e44505b7",
-    "c3b12a1b35a36a09c0a37821"
+    "2c70ff54e9a262dd380be226",
+    "c4fece263a1e16d116ced520",
+    "6aa0fd9990b7eb786ba6a640",
+    "1d8c9e1b4285000c4f2927f2",
+    "2f57df282b600beff2993759",
+    "37504187933e83dfe76d0506",
+    "480de0e10c42a9a982150a62",
+    "09e3623646ee69dd1650391f",
+    "8551733329d5535c5511b508",
+    "f17062d2a67eed6a74e3eb65",
+    "a5bb62bcfcb3ab30992a67c0",
+    "cf40019fad9e019ed6b109b8",
+    "47cb06cf12dc2fdee35264a0",
+    "6cd30c763cb6bce0b1519e07",
+    "2fedbe259fd65cd5ef549885",
+    "5d8040f9df75440f47563140"
   ]
 }

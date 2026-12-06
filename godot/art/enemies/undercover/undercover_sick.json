@@ -3,8 +3,8 @@
   "native": true,
   "kind": "undercover",
   "animation": "sick",
-  "frame_width": 81,
-  "frame_height": 109,
+  "frame_width": 82,
+  "frame_height": 99,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    35,
-    97
+    37,
+    87
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "397-undercover-sick",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\397-undercover-sick\\021228_00001_audio.mp4",
-  "source_sha256": "edd0b835881ea4676fa3b6351fcd247403469c2cf102b2f4d00f20d6ffafeffa",
+  "source_clip": "834-illustrated-undercover-sick",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\834-illustrated-undercover-sick\\130808_00001_audio.mp4",
+  "source_sha256": "5dbd8b8d31006b7b52b7193a70c3b80e7e648577bb2ca240c3c270e6fa04382b",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "15c3fbc7037e28a9a910811f",
-    "bf5ee39d808f72b6479e6535",
-    "252aa85910fa28d083200768",
-    "2b34d31d43ad349c979957d5",
-    "1972fb8f924f5d694e67329c",
-    "1b46b49db51b79a77ba4f0c6",
-    "244a322b440d317e12f42567",
-    "5a2931d18f486ae6ec1e7841",
-    "85d89dd237770e9e56292697",
-    "d43123e0ebf7d9fe69185154",
-    "76909d000e5b577736b2a788",
-    "c03245843d0c986fc9370f8c",
-    "6b454bc0212ccd3c47bebbfb",
-    "3efcced54fddbe679bf96378",
-    "00741e0a2649547fe6e95351",
-    "dca6ba176535a781737d09fd"
+    "6d87c3d87042ef5981be9d9c",
+    "1741b20489a0c8c520a4c69a",
+    "e32e92eff00e97699ac72285",
+    "0fc5e2286dc7e0b06cefdded",
+    "312e073945d11ec579baeaf8",
+    "3727c6afce59dc4ee98b18d4",
+    "bf3671b8db74a4906d1dcb9e",
+    "23acb5d038fe0363c72005a9",
+    "1c2240c75561847b48445049",
+    "bb625926f430bd9c7c8bdb14",
+    "9e506442e54a371d3c0aa832",
+    "f2913eb508a98f49fb640ab9",
+    "d89c9d22a7aaa26cd8ac155b",
+    "491e68c969561d1326edf898",
+    "8cea992f180a42280591f242",
+    "b6d99b1b18506928777e2a95"
   ]
 }

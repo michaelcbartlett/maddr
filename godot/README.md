@@ -33,11 +33,21 @@ counters and wall panels, leather couches, coffee tables, water coolers and marb
 pilasters. Furniture has shared collision/navigation footprints and destructible
 materials. Indoor lighting replaces the street weather. Wave 5 adds the bank facade
 along the north frontage, with a little northward camera look-ahead on approach.
-Wave 10 retains Static Surge; waves 11–15 return to the street. Waves 16–20 are the
-run's final heist, chosen by difficulty (`rules.json` `finale`): Petty Crook robs the
-museum, Nuisance the harbour, Menace the rooftop, Supervillain police HQ and
-Arch-Nemesis the spy HQ. These reuse the older wave themes rebuilt at the street's
-3200x2200 footprint, with even indoor light (the harbour keeps its lamp posts).
+Wave 10 retains Static Surge. Waves 11–15 return to the street. The full game's
+waves 16–20 use the arenas for the chosen difficulty. **Petty Crook (1)** raids
+the fictional CDC Research Annex. Wave 16 starts at reception. Waves 17–19 move
+into the 3200×2200 lab, where each run varies the equipment bays and a side door.
+On wave 19, take the isotope and reach the freight elevator. On wave 20, Mirage
+uses invisibility, projections, and telekinetic blasts on the moving freight
+platform. **Nuisance (2)** attacks the prison. On wave 20, free the
+inmate and escort them through the cellblock and across the outdoor yard. The
+prison has a full 3200×2200 arena, with a shared room and a compact yard gym.
+Extraction awards scrap and clears the wave. Surviving a lockdown clears it
+without the heist payout. Use `play.bat isotope`, `play.bat elevator`, or
+`play.bat prison` for a direct preview that creates no save. Menace, Supervillain, and Arch-Nemesis keep their
+rooftop, police HQ, and spy HQ finales. `play.bat full` starts the full campaign.
+The [research annex prop notes](art/isotope_lab/README.md) record the generated
+artwork and its matching ComfyUI normals.
 `game/tests/finale_chapter_preview.gd` saves screenshots to `.local/finale-chapter/`. [Bank art and prompts](art/bank/README.md)
 record the generated source art and import process.
 
@@ -51,6 +61,15 @@ Intel. Data indices and archived art remain for save compatibility. The archived
 melee regression opts into its old mechanics explicitly; the normal game disables
 them. **Overkill Charge remains available at 16 base scrap** (previously 30), with
 its +4 base damage and −15% loot-drop tradeoff preserved.
+
+Combat feel lives in `fx/juice.gd` and is render-only: the camera stays locked on the Doctor
+(aim lean, look-ahead and firing kick are set to zero) and shakes with smooth noise instead of
+per-frame jitter.
+Kills freeze the action for a few hundredths of a second (a boss kill for about a fifth), hits
+throw directional sparks, kills and explosions flash an expanding ring, projectiles carry a soft
+additive glow, damage numbers pop and arc, particles shrink as they fade, enemies spring after a
+hit and squeeze when they turn, and banners open out. Headless test runs keep the old fixed
+camera and unscaled time. `game/tests/polish_capture.gd` saves live combat frames to `.local/polish/`.
 
 The older top-down game is the default (`play.bat`). Its full-color finish preserves
 the authored palettes, lifts dark uniforms, and pairs cool nights with warm lamps.
@@ -338,7 +357,7 @@ Tanks have 248-pixel tracks and span about 310 pixels including the gun, with a 
 Moving vehicles keep the same raised-roof perspective as parked cars at every heading, with round rubber
 tyres and metal hubs. Cars and tanks spawn only in City Streets and Harbour, never indoors or on rooftops.
 
-The depot sells reusable abilities: **Disguise Kit** (22 base scrap), **Grenade Satchel** (24),
+The depot sells reusable abilities: **Disguise Kit** (22 base scrap), **Beaker Rack** (24),
 **Portable Tesla Coil** (38), and **Teleport Pads** (30), with normal wave price scaling.
 Buy each once per run and assign it to **X / Q** or **Y / F**. Disguise recharges in
 16 seconds, Grenade in 6, Tesla Coil in 20, and Teleport Pads in 14 after a trip.
@@ -365,15 +384,21 @@ Releasing the triggers restores the boost immediately; speed upgrades and slows 
 difficulty permanently opens the next difficulty; beating the final boss is not required. Locked cards use
 a lock icon. This progress is saved with the item unlocks.
 
-**Blueprint drops and jewel cases:** Captain Ironclad drops the Rocket Boots blueprint until it has been
-collected. Walking onto it permanently unlocks the existing Rocket Boots speed upgrade in shops from wave 5
-onward, including future runs. It does not grant a free equipped pair. Blueprints are never vacuum-collected
-at wave end; missed blueprints carry to a visible spot near the next wave's spawn, within the same run.
+**Blueprint drops and jewel cases.** Wave 1 can drop the Pulse Blaster blueprint from cops. The shared pools
+open on waves 2, 4, 8 and 14, with the last pool requiring Menace or higher. Named drops have their own enemy,
+wave and difficulty requirements in the Lab's Science menu. Dropped blueprints use distinct icons for ammo,
+frames, modules and abilities, with colors matching their catalog rarity. Pick up a blueprint and clear the wave
+to secure it for Science funding. Missed ground pickups carry to the next wave within the same run.
 Museum jewel cases have 240 HP (30 starting laser hits), show cracks and a damage bar, and shatter under
 bolts, bullets, beams, razors or explosions. Shattering removes their collision and navigation obstruction,
 leaves glass shards and spills three collectible gems worth 4 scrap each before payout modifiers. One case
-per museum can contain an uncollected Disintegration Lens, Absolute Zero Core or Moon Laser Uplink blueprint.
-Collecting it permanently opens that module's shop pool from wave 5 onward; discovering it alone does not.
+per museum can contain an eligible Disintegration Lens, Absolute Zero Core or Moon Laser Uplink blueprint.
+
+The **Spiked Lab Coat** blueprint can drop from SWAT Shields and Brutes from wave 5 onward. Its base
+version reflects 35% of the melee damage the Doctor takes after armor back to the attacker.
+The **Cryo Relay** shortens Freeze Ray and Time Freeze cooldowns by 20%. The **Status Relay** shortens
+Shrink Ray and Tesla Coil cooldowns by 15%. Phase dash afterimages linger for 0.48 seconds and elemental
+dash trails last 2 seconds.
 
 **Train heist.** One wave per run, picked at random from waves 7, 8 or 9 (`data/rules.json` `heist.waves`; never a
 boss wave), swaps the arena for a long armoured train (`levels/train_level.gd`). The villain boards at the caboose
@@ -407,19 +432,19 @@ patterned stockings, mask and shoulder missile pods. Her pink seekers track acro
 props for up to 24 seconds; any bolt, bullet, razor, beam, grapple or player explosion can destroy them.
 There are at most six live seekers. She warns for 0.55 seconds before rushing along a fixed three-leg
 zigzag, stops on props and recovers for 0.85 seconds. Below half HP she moves faster and fires larger salvos.
-Defeating her clears the remaining seekers and drops the **Triple Seeker Rack** blueprint. Collecting it
-permanently adds the Rare secondary launcher (48 base scrap) to shops from wave 5 onward. It uses the
-Bionic Arm slot and fires three rockets at the nearest hostile foes within 500 units every five seconds,
+Defeating her clears the remaining seekers and automatically secures the **Viper Zigzag** blueprint. She
+can also drop the **Triple Seeker Rack** blueprint. Funding it adds the Rare launcher (48 base scrap) to shops.
+It uses the Bionic Arm slot and fires three rockets at the nearest hostile foes within 500 units every five seconds,
 spreading targets when possible and reacquiring if one dies. Rockets collide with props and explode.
 
-Viper also has a **20%** chance to drop the **Viper Zigzag** blueprint; Ironclad has the same chance to
-drop **Ironclad Leap**, alongside his usual Rocket Boots blueprint. Collected rare blueprints add Epic
-shop abilities (62 / 68 base scrap). These use a separate **Y / F action slot**, leaving the secondary
-weapon equipped: zigzag makes three damaging dashes on a seven-second cooldown; leap travels up to
-245 units and lands in a 115-unit ground slam on a ten-second cooldown. Movement input sets their
-direction, otherwise aim does. Props stop both. The newest bought action equips B; selling it restores
-the previous owned action. Collecting blueprints unlocks shop availability, not free equipment. Uncollected
-blueprints carry to the next wave, and unlocked blueprints do not drop again.
+Each boss automatically secures a signature blueprint on defeat. Captain Ironclad grants **Ironclad Leap**
+on the first win. After that, each Ironclad win has a **3%** base chance to secure **Overdrive Charge**.
+Dealing 20% damage to wave-5 Ironclad and surviving the wave secures the **Focused Emitter** even if he escapes.
+Ironclad's wave-5 encounter gives the Doctor 110 seconds to land the winning hit.
+Once funded, these abilities equip on **X / Y**. Zigzag makes three damaging dashes on a seven-second
+cooldown. Leap travels up to 245 units and lands in a 115-unit ground slam on a ten-second cooldown.
+Overdrive Charge rushes up to 330 units through enemies, hitting each once, on a nine-second cooldown.
+Movement input sets their direction, with aim as the fallback. Props stop all three.
 Interaction tests and optional capture: `game/tests/viper_test.gd`.
 
 **Electrode Helmet:** a Rare, 28-scrap wire-cage helmet with copper electrodes, blue glows and normal-mapped

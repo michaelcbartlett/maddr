@@ -3,8 +3,8 @@
   "native": true,
   "kind": "undercover",
   "animation": "kick",
-  "frame_width": 102,
-  "frame_height": 120,
+  "frame_width": 112,
+  "frame_height": 111,
   "frame_count": 25,
   "fps": 40,
   "holds": [
@@ -35,8 +35,8 @@
     1
   ],
   "origin": [
-    58,
-    97
+    40,
+    99
   ],
   "anchors": [
     {
@@ -792,9 +792,9 @@
   ],
   "loop": false,
   "normal_mode": "moge-2",
-  "source_clip": "391-undercover-roundhouse",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\391-undercover-roundhouse\\020440_00001_audio.mp4",
-  "source_sha256": "3fea4eca5986819be81d5cc2b1ba8af18e16d27f671285c43e1793e9459f5fb5",
+  "source_clip": "829-illustrated-undercover-roundhouse",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\829-illustrated-undercover-roundhouse\\123722_00001_audio.mp4",
+  "source_sha256": "0cd38741ca4276d2e5710f894b71bd0ba833d4e1dcd90f4c5e84b1610badcd1b",
   "source_frames": [
     16,
     18,
@@ -823,30 +823,30 @@
     64
   ],
   "normal_frame_keys": [
-    "455b76a809b56d958452c76f",
-    "b50b0d49c62a050c905c0b31",
-    "dbfff8a2039d252499356c59",
-    "04fb226cafef91c33e12dfe1",
-    "987272ef8423872ad1bd5e11",
-    "9efce9ccebb5b363417773c7",
-    "103678c4105c5437c8d0ac2a",
-    "4a63bfecd849ef93f46fc386",
-    "82696eb632603c033c9ca74e",
-    "ed2cc8dd08e118b2479a04ae",
-    "4a1e51c8efe621f045343baf",
-    "03dafd0a264c9e703f2b0fe1",
-    "c12a6f07281996f50101cb21",
-    "afd003cdaba5a86d5e0aa430",
-    "4ec7f838d748a7ae81b5b75d",
-    "021d09afaf617cedea411179",
-    "a8885bf2cdb7705230f2d47a",
-    "16c52b045500179a5908e694",
-    "f31ee2d3b8f08670a253e911",
-    "6ea2d84652d1fd98e318761e",
-    "a814f392028e652225ee0f70",
-    "17b96a097ed8d1e420f767d5",
-    "d27d761f936ba8db21b3877b",
-    "0350c71e0ed285558d1657a5",
-    "da94958db4f138db2f1375c3"
+    "a1f0aebf0c8b6cfa514363a8",
+    "57b13a9c893840f621220b5f",
+    "eee58b2ac1be6a1ae1659172",
+    "dadb726c5988a385783899e4",
+    "1e23a5d10408e162736ec524",
+    "e9a7d1ce6d3939ad4b742464",
+    "f710c32bb04f709923e2e024",
+    "71dd321fb443fc490a9234b6",
+    "1442c08f73ee4211bc794932",
+    "e07d27fd8ac40e39805db387",
+    "d8c9fdd396d9580e1a2e7922",
+    "be03e8e3e7f6892ca2263a13",
+    "52c8abb0413f641b46e1c37b",
+    "e43ca91f030af95e2e19c847",
+    "c46c8b18b4c10e22ded70a24",
+    "7927ae06cfa96bf698108449",
+    "15a2b005832d703962638a4e",
+    "25aa4db270798d3878090c6b",
+    "8a6316efe6bad3eb3678e09d",
+    "4e3e941281df30bb0f1f6257",
+    "9a2821176019fcd22d8d638b",
+    "80f6ba7a6fb7743c8aeb793b",
+    "5a731659685785c05eb736bc",
+    "299bd54075a1acc662c1d489",
+    "708306c94e2c31b74cd2a2ba"
   ]
 }

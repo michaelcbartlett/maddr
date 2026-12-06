@@ -3,15 +3,15 @@
   "native": true,
   "kind": "medic",
   "animation": "frozen",
-  "frame_width": 76,
-  "frame_height": 105,
+  "frame_width": 78,
+  "frame_height": 106,
   "frame_count": 1,
   "fps": 1,
   "holds": [
     1
   ],
   "origin": [
-    37,
+    40,
     94
   ],
   "anchors": [
@@ -48,13 +48,13 @@
   ],
   "loop": false,
   "normal_mode": "moge-2",
-  "source_clip": "601-paramedic-male-idle",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\601-paramedic-male-idle\\141112_00001_audio.mp4",
-  "source_sha256": "9882c445beb5a78c18826e8b225d5743660fbc04626576c2e611042a3fd156c1",
+  "source_clip": "810-illustrated-medic-male-frozen",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\810-illustrated-medic-male-frozen\\112600_00001_audio.mp4",
+  "source_sha256": "3c7ba4f4e1e830f92f2261cf4ecafe2a09b7666a4dd30a4493556856a4190f02",
   "source_frames": [
     50
   ],
   "normal_frame_keys": [
-    "d55909f5b52e7d8e0f0ab708"
+    "d647e981b25eff9e88f74661"
   ]
 }

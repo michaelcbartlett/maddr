@@ -4,7 +4,7 @@ extends Node
 ## Port of index.html FLOW (show/newRun/startWave/openShop/gameOver).
 ## Test hooks (after `--`): --autoplay N  plays N seconds with a scripted pad-less bot and quits;
 ##                           --shot file.png  saves a screenshot at the end;  --wave W  start at wave W
-##                           (add --heist to make it the train heist).
+##                           (add --heist for the train or --arena-run for the current campaign site).
 
 var state := "title"
 var arena: Arena
@@ -36,6 +36,7 @@ var settings_s: Control
 var demo_s: Control
 var _settings_return := "title"
 var _settings_focus: Control
+var _difficulty_return := "design"
 
 # test hooks
 var _auto := -1.0
@@ -43,6 +44,7 @@ var _shot := ""
 var _t := 0.0
 var _recorded_run := -1
 var _recorded_result := -1
+var _lost_text := ""   # death summary for the lab: only what the death cost (unbanked Science and blueprints)
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -67,6 +69,9 @@ func _ready() -> void:
 	arena.campaign_entry = character_studio and args.has("--mission")
 	arena.arena_run = character_studio and not args.has("--practice") and not arena.campaign_entry and not Run.is_test_process()
 	if args.has("--mission"): arena.studio_waves = character_studio
+	if character_studio and args.has("--wave") and args.has("--arena-run"):
+		arena.studio_waves = true
+		arena.arena_run = true
 	arena.studio_outdoors = not args.has("--blank-studio")
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(arena)
 	arena.cleared.connect(_on_cleared); arena.died.connect(func(): _game_over(false))
@@ -86,11 +91,13 @@ func _ready() -> void:
 	design_s = preload("res://ui/design_screen.gd").new(); design_s.hide(); design_s.begin.connect(_open_difficulty); fit.add_child(design_s)
 	shop_s = preload("res://ui/shop_screen.gd").new(); shop_s.hide(); shop_s.next_wave.connect(_start_wave); fit.add_child(shop_s)
 	difficulty_s = preload("res://ui/difficulty_screen.gd").new(); fit.add_child(difficulty_s); difficulty_s.chosen.connect(func(_l): _start_wave())
-	difficulty_s.back.connect(func():_show("design"))
+	difficulty_s.back.connect(_close_difficulty)
 	lab_s=preload("res://ui/clone_lab.gd").new();lab_s.hide();fit.add_child(lab_s)
 	lab_s.launch.connect(_launch_from_lab)
 	lab_s.weapon_bench.connect(func():design_s.refresh();_show("design"))
 	lab_s.leave.connect(_return_to_title)
+	# Science funded in the lab can install a free module on this run: keep it in the resume point.
+	lab_s.science_closed.connect(func():if state=="lab":_save_checkpoint("lab"))
 	relay_s=preload("res://ui/neural_relay.gd").new();fit.add_child(relay_s)
 	relay_s.completed.connect(_receive_clone)
 	loading_s=preload("res://ui/loading_screen.gd").new();fit.add_child(loading_s)
@@ -107,6 +114,10 @@ func _ready() -> void:
 	i = args.find("--wave")
 	if i >= 0:
 		Run.new_run(); Run.wave = int(args[i + 1])
+		var preview_difficulty := args.find("--difficulty")
+		if preview_difficulty >= 0 and preview_difficulty + 1 < args.size():
+			Run.difficulty = clampi(int(args[preview_difficulty + 1]), 1, Run.DIFFICULTY.size())
+			Run.heat = Run.OPENING_HEAT[Run.difficulty - 1]
 		if args.has("--heist"): Run.heist_wave = Run.wave   # play this wave as the train heist
 		var j := args.find("--items")
 		if j >= 0:
@@ -143,8 +154,13 @@ func _build_title() -> void:
 	title_s.quit_requested.connect(func():get_tree().quit())
 
 func _build_pause() -> void:
-	var s := UiKit.screen(520); pause_s = s[0]; fit.add_child(pause_s); var vb: VBoxContainer = s[1]
-	vb.add_child(UiKit.title("PAUSED", 40))
+	var s := UiKit.screen(860); pause_s = s[0]; fit.add_child(pause_s); var outer: VBoxContainer = s[1]
+	outer.add_child(UiKit.title("PAUSED", 40))
+	# Buttons on the left, the full build's stats on the right (refreshed each time the game pauses).
+	var columns := HBoxContainer.new(); columns.add_theme_constant_override("separation", 28); outer.add_child(columns)
+	var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 10); columns.add_child(vb)
+	var stats := HBoxContainer.new(); stats.add_theme_constant_override("separation", 22); stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(stats); pause_s.set_meta("stats", stats)
 	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 12); vb.add_child(row)
 	var r := UiKit.button("Resume", _resume); row.add_child(r)
 	var second := UiKit.button("Weapon Lab",_enter_lab) if character_studio else UiKit.button("Give Up", func(): _game_over(false), true)
@@ -168,6 +184,14 @@ func _build_pause() -> void:
 		if i > 0: c.focus_neighbor_left = c.get_path_to(c); c.focus_neighbor_right = c.get_path_to(c)
 	pause_s.set_meta("focus", r)
 
+func _refresh_pause_stats() -> void:
+	var stats: HBoxContainer = pause_s.get_meta("stats")
+	for c in stats.get_children(): c.queue_free()
+	var rows: Array = Run.stats_rows()
+	var half := ceili(rows.size() / 2.0)
+	for part in [rows.slice(0, half), rows.slice(half)]:
+		var grid := UiKit.stats_grid(part); grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; stats.add_child(grid)
+
 func _build_over() -> void:
 	var s := UiKit.screen(600); over_s = s[0]; fit.add_child(over_s); var vb: VBoxContainer = s[1]
 	over_title = UiKit.title("BUSTED!", 44, UiKit.BAD); vb.add_child(over_title)
@@ -177,6 +201,7 @@ func _build_over() -> void:
 
 func _show(st: String) -> void:
 	state = st
+	if st != "play": arena.beam_audio.reset()
 	settings_s.visible=st=="settings";demo_s.visible=st=="demo_end"
 	loading_s.visible=st=="loading"
 	title_s.visible = st == "title"; design_s.visible = st == "design"; shop_s.visible = st == "shop"
@@ -207,7 +232,7 @@ func _show(st: String) -> void:
 			title_message.text=""
 			(continue_button if not continue_button.disabled else new_game_button).grab_focus()
 		"game_select": game_select_s.call_deferred("focus_default")
-		"paused": (pause_s.get_meta("focus") as Control).grab_focus()
+		"paused": _refresh_pause_stats(); (pause_s.get_meta("focus") as Control).grab_focus()
 		"settings": settings_s.call_deferred("focus_default")
 		"demo_end": demo_s.call_deferred("focus_default")
 		"abilities": ability_s.call_deferred("focus_default")
@@ -283,6 +308,9 @@ func _select_game(slot: int) -> void:
 	arena.arena_run = character_studio and not arena.campaign_entry
 	arena.studio_waves=character_studio
 	await _preload_enemy_art()
+	if _can_choose_arena_difficulty():
+		_choose_difficulty("game_select")
+		return
 	_start_wave()
 	if Run.is_test_process():arena.begin_arrival()
 
@@ -383,18 +411,41 @@ func _enter_lab() -> void:
 
 func _launch_from_lab() -> void:
 	if state!="lab":return
+	if _can_choose_arena_difficulty():
+		_choose_difficulty("lab")
+		return
 	_start_wave()
 	if Run.is_test_process():arena.begin_arrival()
 
+## What dying threw away: Science and blueprints carried since the last cleared wave.
+func _death_losses() -> String:
+	var lost: Array=[]
+	if Run.intel.pending>0:lost.append("%d Science"%Run.intel.pending)
+	for k in Run.unlocks.pending:lost.append(Run.part_name(k)+" blueprint")
+	return "LOST: "+", ".join(lost) if not lost.is_empty() else "Nothing lost"
+
 func _receive_clone() -> void:
 	if state!="relay":return
-	var result:="Previous body: wave %d / %d enemies defeated"%[Run.wave,Run.kills]
+	var result:=_lost_text;_lost_text=""
 	Run.new_run();lab_s.begin(true,result);_show("lab");_save_checkpoint("lab")
 
 ## After designing the weapon: pick the run's difficulty.
 func _open_difficulty() -> void:
 	if character_studio: _show("lab");_save_checkpoint("lab");return
-	difficulty_s.refresh(); _show("difficulty")
+	_choose_difficulty("design")
+
+func _can_choose_arena_difficulty() -> bool:
+	return arena.arena_run and not demo_enabled() and Run.unlocks.difficulty_available(2)
+
+func _choose_difficulty(return_screen: String) -> void:
+	_difficulty_return = return_screen
+	difficulty_s.back_button.text = "Back to Game Select" if return_screen == "game_select" else "Back to Weapon Lab"
+	difficulty_s.refresh(arena.arena_run)
+	_show("difficulty")
+
+func _close_difficulty() -> void:
+	if _difficulty_return == "lab": lab_s.begin()
+	_show(_difficulty_return)
 
 func _start_wave() -> void:
 	# Older full-game checkpoints may have progressed beyond the demo boundary.
@@ -429,7 +480,11 @@ func _studio_supply(id: String) -> void:
 	_resume()
 
 func _game_over(win: bool) -> void:
-	if not win: Run.intel.discard_pending()
+	arena.microwave.reset()
+	if not win:
+		_lost_text=_death_losses()
+		Run.intel.discard_pending(); Run.unlocks.discard_pending()
+	else: Run.unlocks.bank_pending()
 	_continue_screen="";_wave_checkpoint={}
 	if not Run.save_slots.clear_resume():push_warning(Run.save_slots.error)
 	if _recorded_result!=Run.run_serial:
@@ -445,7 +500,7 @@ func _game_over(win: bool) -> void:
 	over_text.text += "\n" + Run.display_name()
 	if not win and Run.unlocks.best_wave > 0: over_text.text += "  ·  furthest: wave %d" % Run.unlocks.best_wave
 	if not Run.unlocks.fresh.is_empty():
-		over_text.text += "\n\n🔓 %s" % ", ".join(Run.unlocks.fresh.map(Run.part_name))
+		over_text.text += "\n\n🔓 Blueprints secured: %s" % ", ".join(Run.unlocks.fresh.map(Run.part_name))
 	if Run.unlocks.fresh_difficulty > 0:
 		over_text.text += "\n\n🔓 " + Run.difficulty_name(Run.unlocks.fresh_difficulty)
 	Sfx.play("win" if win else "lose")
@@ -486,7 +541,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if (e.is_action_pressed("menu_back") or e.is_action_pressed("pause")) and state=="game_select":
 		_show("title");get_viewport().set_input_as_handled();return
 	if e.is_action_pressed("menu_back") and state in ["design","difficulty"]:
-		_show("design" if state == "difficulty" else "lab")
+		if state == "difficulty": _close_difficulty()
+		else: _show("lab")
 		Sfx.play("ui"); get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("menu_back") and state == "paused":
 		_resume(); Sfx.play("ui"); get_viewport().set_input_as_handled(); return
@@ -525,8 +581,8 @@ func _bot(_dt: float) -> void:
 	# a dumb bot: circle the arena centre, aim at the nearest cop, hold fire (via the input actions)
 	var P := arena.P
 	var c: Vector2 = arena.arena_level.spawn + Vector2(cos(_t * 0.7), sin(_t * 0.7)) * 220
-	if arena.opening_mission:
-		c = arena.opening_mission.bot_target(arena, _t)
+	if arena.opening_mission or arena.site_heist.in_progress():
+		c = arena.opening_mission.bot_target(arena, _t) if arena.opening_mission else arena.site_heist.target()
 		var here := Vector2(P.x,P.y)
 		if not arena.nav.clear_segment(here,c,P.r + 2):
 			var path: PackedVector2Array = arena.nav.path(here,c)

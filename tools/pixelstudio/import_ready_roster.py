@@ -42,7 +42,7 @@ SPECS={
            'death_poison':'Reviewed female collapse with runtime status tint; no dedicated poison/melt/ash source supplied.',
            'death_melt':'Reviewed female collapse, reused for this status.',
            'death_burnt':'Reviewed female collapse, reused for this status.'}},
- 'dog':{'index':'h3-attack-dog-moge','height':46,'source_height':400,'clips':{
+ 'dog':{'index':'h3-attack-dog-moge','height':46,'pockets':True,'source_height':400,'clips':{
   'idle':('201',R(30,32,2),12,True,400),
   'walk':('202',R(36,24),24,True,400),'run':('204',R(40,24),24,True,400),
   'attack':('207',R(10,24),32,False,400),
@@ -77,7 +77,7 @@ SPECS['swat_shield']={'indexes':['h3-swat-moge','h3-swat-retakes-v2-moge'],'heig
  'burning':'Clean guarded gait with runtime fire effects; no extra generated flames.',
  'charge':'Reviewed braced shield pose; game supplies the locked-direction dash.'}}
 
-def silhouette(frame):
+def silhouette(frame,pockets=False):
     rgb=np.asarray(frame).astype(np.int16)
     corners=np.concatenate([rgb[:12,:12].reshape(-1,3),rgb[:12,-12:].reshape(-1,3),rgb[-12:,:12].reshape(-1,3),rgb[-12:,-12:].reshape(-1,3)])
     bg=np.median(corners,axis=0)
@@ -94,6 +94,29 @@ def silhouette(frame):
     if count<2:raise ValueError('No foreground subject')
     biggest=max(range(1,count),key=lambda i:stats[i,cv2.CC_STAT_AREA])
     mask=labels==biggest
+    # Charred bodies are near-black and share the backdrop/shadow colour, so the
+    # pocket and shadow-line clean-up below only runs on frames with real colour.
+    if pockets and (mask&(rgb.max(axis=2)>45)).sum()>=mask.sum()*0.5:
+        # Backdrop walled in by legs and the contact line (floor shadow under a
+        # dog's belly) is not part of the subject. Large flat pockets only.
+        pocket=(mask&(np.abs(rgb-bg).max(axis=2)<=10)&(rgb[:,:,2]>rgb[:,:,1]+1)).astype(np.uint8)
+        n,plab,pstats,_=cv2.connectedComponentsWithStats(pocket,4)
+        my=np.where(mask.any(axis=1))[0];top,bottom=int(my.min()),int(my.max())
+        for i in range(1,n):
+            # Real pockets sit under the belly and reach down to the paws' contact line;
+            # dark charred fur higher up in the body is never one.
+            y0=pstats[i,cv2.CC_STAT_TOP];y1=y0+pstats[i,cv2.CC_STAT_HEIGHT]
+            if pstats[i,cv2.CC_STAT_AREA]>=150 and y1>=bottom-40 and y0>=top+(bottom-top)*0.4:mask[plab==i]=False
+        # Floor shadow line under the paws: in the bottom rows a dark pixel stays
+        # only as an outline, with real colour just above it or right beside it.
+        warm=mask&(rgb.max(axis=2)>45)   # any real colour: fur, ash, char; the shadow is near-black
+        wy=np.where(warm.any(axis=1))[0]
+        if len(wy):
+            low=int(wy.max())
+            mask[low+3:]=False
+            for y in range(max(0,low-40),low+3):
+                for x in np.where(mask[y]&~warm[y])[0]:
+                    if not(warm[max(0,y-8):y,max(0,x-3):x+4].any() or warm[y,max(0,x-7):x+8].any()):mask[y,x]=False
     if mask.sum()>rgb.shape[0]*rgb.shape[1]*.7:raise ValueError('Background matte failed; refusing full-canvas sprite')
     return mask
 
@@ -124,7 +147,9 @@ def build(kind):
             if hashlib.sha256(path.read_bytes()).hexdigest()!=clip['source_sha256']:raise ValueError('Source video changed: '+str(path))
             decoded[number]=load(path)
         video=decoded[number];lookup={row['frame']:row for row in clip['frames']}
-        first=silhouette(video[0]);foot=ground(first,video[0])
+        # Size and ground from a standing frame; clips that open crouched name one in scale_frames.
+        ref=spec.get('scale_frames',{}).get(state,0)
+        first=silhouette(video[ref],spec.get('pockets',False));foot=ground(first,video[ref])
         if base_scale is None:
             y,x=np.where(first);base_scale=spec['height']/float(foot[1]-y.min())
         scale=base_scale*spec['source_height']/source_height
@@ -135,7 +160,9 @@ def build(kind):
         if spec.get('auto_scale'):
             bounds=[]
             for i in indices:
-                masks[i]=silhouette(video[i]);yy,xx=np.where(masks[i])
+                masks[i]=silhouette(video[i],spec.get('pockets',False))
+                if state in spec.get('mask_edits',{}):masks[i]=spec['mask_edits'][state](video[i],masks[i])
+                yy,xx=np.where(masks[i])
                 bounds.append(((xx.min()-foot[0])*scale,(yy.min()-foot[1])*scale,(xx.max()-foot[0])*scale,(yy.max()-foot[1])*scale))
             left=min(b[0] for b in bounds);top=min(b[1] for b in bounds);right=max(b[2] for b in bounds);bottom=max(b[3] for b in bounds)
             core.ORIGIN=(int(np.ceil(-left))+8,int(np.ceil(-top))+8)
@@ -146,7 +173,11 @@ def build(kind):
             frame=video[i];rgb=np.asarray(frame)
             key=hashlib.sha256(rgb.tobytes()).hexdigest()[:24]
             if key!=lookup[i]['key']:raise ValueError(f'Frame/normal mismatch: {kind}/{state}/{i}')
-            alpha=masks[i] if i in masks else silhouette(frame)
+            # H3 pads clip ends with the calibration swatch (a large pure-green T from proxy-grip.png); never ship it.
+            if int(((rgb[:,:,1]>200)&(rgb[:,:,0]<60)&(rgb[:,:,2]<60)).sum())>2000:raise ValueError(f'Calibration swatch in selected frame: {kind}/{state}/{i}')
+            alpha=masks[i] if i in masks else silhouette(frame,spec.get('pockets',False))
+            # Optional per-state cleanup (spec['mask_edits'][state](frame, mask) -> mask), e.g. edge-clipped hair.
+            if i not in masks and state in spec.get('mask_edits',{}):alpha=spec['mask_edits'][state](frame,alpha)
             # Floor shadow pixels below the standing contact plane never become part of the actor.
             if not spec.get('auto_scale'):alpha[max(0,int(foot[1])+2):]=False
             if not alpha.any():raise ValueError(f'Empty subject: {kind}/{state}/{i}')

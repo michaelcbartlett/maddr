@@ -3,8 +3,8 @@
   "native": true,
   "kind": "undercover",
   "animation": "flee",
-  "frame_width": 95,
-  "frame_height": 128,
+  "frame_width": 92,
+  "frame_height": 109,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    38,
-    100
+    47,
+    97
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "388-undercover-flee",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\388-undercover-flee\\015957_00001_audio.mp4",
-  "source_sha256": "8861a3ef6796664a60ba5aeb947bab84a259652068982d4f9ff2773a70c18263",
+  "source_clip": "827-illustrated-undercover-flee",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\827-illustrated-undercover-flee\\123207_00001_audio.mp4",
+  "source_sha256": "7f027087c97ac6f17643296b511d64f02bf1241a880b382840c68c984909be03",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "a7b438a1cf8df87d88c1b55b",
-    "92e3d44cb494b3111b6e33b4",
-    "1a08cb4e6ad57463404cbd71",
-    "8724a63d86512d810d821ace",
-    "7ab19fa32ffab243ddf1bded",
-    "3a146dac8005d1aa95dec7f6",
-    "aaf9f6fa6638474d78d69d53",
-    "65ee1bc3c37e466f5960047e",
-    "2c64093307e5622ce8fa8ae4",
-    "0da51eb77380b4e4da9f533e",
-    "c33bbf6ef7db2ad5aaf455ec",
-    "37f94aa0230048a5f078e82f",
-    "c8d763613205c786fb2ebf4e",
-    "767fe180de83d3816c71a84b",
-    "7b98b7ae2fc15fd3e8e6d067",
-    "e0d4468b490578c17ec21a85"
+    "db0586c0d1e372d7fc38c333",
+    "4f0926e931f6cd6b5f522ecb",
+    "0c61e7f6b778de4fde2f7cc1",
+    "5984143386fc0d6fa836d4d2",
+    "577591168342999b4d8bc174",
+    "440e403356da3c6818d16903",
+    "0733a1f034fc1b0177f008ab",
+    "76fc6c093de3cb0c70256fd2",
+    "9395132157e2268b2a0bd4da",
+    "ffef1a0ecb81e0cdd9bd1225",
+    "1f2a5265222bff15990c2521",
+    "5b06f0d40980bf4c19fcd57b",
+    "1a7e83f3e82dc9755695cc1c",
+    "0c8d1bac1ddd00aa8be10976",
+    "c5a818f96349c155c28782a4",
+    "a3317428c8f76d67298513e9"
   ]
 }

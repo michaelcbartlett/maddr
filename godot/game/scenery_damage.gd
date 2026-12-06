@@ -72,10 +72,10 @@ static func destroy(a, p: Dictionary) -> void:
 	p.burn_t = 0.0; p.fuse = -1.0; p.char = 1.0 if was_burning or p.kind == "car" else p.char
 	p.wreck_t = 2.5 if was_burning or p.kind == "car" else 0.0
 	if p.kind == "car":
-		a.explode(center.x, center.y, CAR_BLAST_DAMAGE, CAR_BLAST_RADIUS, Color("#ff8735"))
+		a.explode(center.x, center.y, CAR_BLAST_DAMAGE, CAR_BLAST_RADIUS, Color("#ff8735"), null, a.UNBOUND_SHOT, "", &"metal")
 		var player := Vector2(a.P.x, a.P.y)
 		if center.distance_to(player) < CAR_BLAST_RADIUS + a.P.r and a.nav.clear_segment(center, player, 0):
 			a.hurt_player(12.0)
 	else:
 		var tint := Color("#b3a48d") if p.material == "stone" else (Color("#ae7944") if p.material == "wood" else Color("#8a949f"))
-		a.poof(center.x, center.y, tint, 22, 145, 4); a.snd("break")
+		a.poof(center.x, center.y, tint, 22, 145, 4); a.snd_prop_break(p.material)

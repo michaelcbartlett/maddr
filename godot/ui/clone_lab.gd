@@ -3,7 +3,10 @@ extends Control
 signal launch
 signal weapon_bench
 signal leave
+signal science_closed
 const TANK:=Vector2(373,300)
+const CLONE_IN_VAT:=Vector2(380,291)
+const CLONE_FLOOR:=Vector2(424,360)
 const PORTAL:=Vector2(676,317)
 const PORTAL_ENTRY:=Vector2(650,398)
 const BENCH:=Vector2(426,430)
@@ -25,8 +28,7 @@ var _launch_sent:=false
 var teleport_beam: ColorRect
 var clone_beam: ColorRect
 var arrival_fade: ColorRect
-var room_back: TextureRect
-var room_front: TextureRect
+var scenery: LabRoom
 var clone: Sprite2D
 var clone_reflection: Sprite2D
 var reflection: Sprite2D
@@ -43,10 +45,7 @@ var chamber_light: PointLight2D
 var lamp_light: PointLight2D
 var candle_light: PointLight2D
 const DOCTOR_LIGHT_MASK:=2
-## Follow camera: the stage is drawn slightly oversized so a small pan never
-## shows its edges. The painted room is one flat plate (its foreground mask is
-## too rough to slide without tearing the desks), so parallax lives in the
-## distant storm sky behind the window instead.
+## Overscan keeps the stage edges outside the follow camera.
 const OVERSCAN:=1.04
 const CAMERA_PAN:=Vector2(11,4)
 const SKY_PARALLAX:=0.7
@@ -70,15 +69,16 @@ func _on_visibility_changed() -> void:
 		reflection_view.render_target_update_mode=SubViewport.UPDATE_WHEN_PARENT_VISIBLE if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
 func _build_room() -> void:
-	if room_back!=null:return
+	if scenery!=null:return
 	world=Node2D.new();add_child(world)
-	room_back=_stage_plate(LabRoom.plate());world.add_child(room_back)
+	scenery=LabRoom.new();world.add_child(scenery.build())
 	# Walkable floor reads as a lit work area with a painted safety line.
 	floor_shade=ColorRect.new();floor_shade.mouse_filter=Control.MOUSE_FILTER_IGNORE;floor_shade.size=UiKit.DESIGN
 	var shade:=ShaderMaterial.new();shade.shader=preload("res://ui/lab_floor_guide.gdshader");floor_shade.material=shade
 	shade.set_shader_parameter("poly",PackedVector2Array(WALK_POLYGON));shade.set_shader_parameter("count",WALK_POLYGON.size())
+	floor_shade.z_index=-3
 	world.add_child(floor_shade)
-	floor_guide=Node2D.new();floor_guide.material=_additive();world.add_child(floor_guide);floor_guide.draw.connect(_draw_floor_guide)
+	floor_guide=Node2D.new();floor_guide.z_index=-2;floor_guide.material=_additive();world.add_child(floor_guide);floor_guide.draw.connect(_draw_floor_guide)
 	reflection_view=SubViewport.new();reflection_view.size=Vector2i(128,160);reflection_view.transparent_bg=true
 	reflection_view.render_target_update_mode=SubViewport.UPDATE_ALWAYS;add_child(reflection_view)
 	reflected_doctor=VillainView.new();reflection_view.add_child(reflected_doctor);reflected_doctor.position=Vector2(64,128)
@@ -100,17 +100,18 @@ func _build_room() -> void:
 		if metadata is Dictionary and metadata.has("opaque_bounds"):
 			var b: Array=metadata.opaque_bounds;bounds=Rect2i(b[0],b[1],b[2],b[3])
 		else:bounds=source.get_image().get_used_rect()
-		var region:=AtlasTexture.new();region.atlas=source;region.region=bounds
-		var lit:=CanvasTexture.new();lit.diffuse_texture=region
+		var lit:=CanvasTexture.new();lit.diffuse_texture=source
 		var normal_path:=clone_path.trim_suffix(".png")+"_n.png"
 		if ResourceLoader.exists(normal_path):
-			var normal_region:=AtlasTexture.new();normal_region.atlas=load(normal_path);normal_region.region=bounds;lit.normal_texture=normal_region
-		clone.texture=lit;clone_reflection.texture=region
+			lit.normal_texture=load(normal_path)
+		clone.texture=lit;clone_reflection.texture=source
+		for sprite in [clone,clone_reflection]:
+			sprite.region_enabled=true
+			sprite.region_rect=Rect2(bounds)
+			sprite.region_filter_clip_enabled=true
 		clone.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-		clone.offset=Vector2(0,-bounds.size.y*0.5)
-		clone_reflection.offset=clone.offset
-		clone.scale=Vector2.ONE*(69.0/maxf(1.0,bounds.size.y))
-	room_front=_stage_plate(LabRoom.plate(true));world.add_child(room_front)
+		clone.scale=Vector2.ONE*(77.0/maxf(1.0,bounds.size.y))
+	scenery.foreground.reparent(world)
 	clone_beam=_make_beam();teleport_beam=_make_beam()
 	chamber_glow=Node2D.new();chamber_glow.material=_additive();world.add_child(chamber_glow);chamber_glow.draw.connect(_draw_chamber_glow)
 	hud=Control.new();hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -121,15 +122,10 @@ func _build_room() -> void:
 	_glass.set_border_width_all(1);_glass.set_corner_radius_all(8)
 	mouse_filter=Control.MOUSE_FILTER_STOP;focus_mode=Control.FOCUS_ALL
 	storm=preload("res://ui/lab_storm.gd").new()
-	storm.room=self;storm.plates.assign([room_back,room_front]);add_child(storm)
-	intel_btn=UiKit.button("Intel · 0",_open_intel,true);intel_btn.position=Vector2(772,14);intel_btn.custom_minimum_size=Vector2(164,34);add_child(intel_btn)
+	storm.room=self;storm.scenery=scenery;add_child(storm)
+	intel_btn=UiKit.button("Science · 0",_open_intel,true);intel_btn.position=Vector2(772,14);intel_btn.custom_minimum_size=Vector2(164,34);add_child(intel_btn)
 	intel_s=preload("res://ui/intel_screen.gd").new();add_child(intel_s)
-	intel_s.closed.connect(func():intel_btn.text="Intel · %d" % Run.intel.unspent;grab_focus();hud.queue_redraw())
-
-func _stage_plate(plate: TextureRect) -> TextureRect:
-	# Inside the camera node, plates use the fixed design size instead of anchors.
-	plate.set_anchors_preset(Control.PRESET_TOP_LEFT);plate.position=Vector2.ZERO;plate.size=UiKit.DESIGN
-	return plate
+	intel_s.closed.connect(func():intel_btn.text="Science · %d" % Run.intel.unspent;grab_focus();hud.queue_redraw();science_closed.emit())
 
 func _update_camera(dt: float) -> void:
 	var half:=UiKit.DESIGN*0.5
@@ -137,16 +133,20 @@ func _update_camera(dt: float) -> void:
 	if phase=="receiving":target=Vector2.ZERO
 	camera=camera.lerp(target,1.0-exp(-3.0*dt)) if dt>0.0 else target
 	world.transform=Transform2D(0.0,Vector2.ONE*OVERSCAN,0.0,half-half*OVERSCAN-camera)
-	# The sky is far away: shift its clouds and rain back against the pan.
-	for plate in [room_back,room_front]:
-		(plate.material as ShaderMaterial).set_shader_parameter("sky_shift",camera*SKY_PARALLAX/UiKit.DESIGN)
+	scenery.set_sky_shift(camera*SKY_PARALLAX/UiKit.DESIGN)
+	var focus_depth:=feet.y
+	if phase=="receiving":
+		focus_depth=lerpf(320.0,CLONE_FLOOR.y,smoothstep(3.1,4.4,phase_time))
+		focus_depth=lerpf(focus_depth,READY.y,smoothstep(4.7,5.3,phase_time))
+	elif phase=="teleport":
+		focus_depth=386.0
+	scenery.set_focus(focus_depth,dt)
 
 func _additive() -> CanvasItemMaterial:
 	var material:=CanvasItemMaterial.new();material.blend_mode=CanvasItemMaterial.BLEND_MODE_ADD;return material
 
 func _room_light(color: Color,energy: float,reach: float) -> PointLight2D:
-	# The room plates are unshaded paintings; these lights only touch the
-	# Doctor's normal-mapped art so he takes the room's cyan and candle colour.
+	# Props use their own shader lighting. These lights are for the Doctor.
 	var light:=PointLight2D.new();light.texture=_light_texture();light.texture_scale=reach
 	light.color=color;light.energy=energy;light.height=60.0
 	light.range_item_cull_mask=DOCTOR_LIGHT_MASK;world.add_child(light);return light
@@ -183,8 +183,7 @@ func _set_ray(effect: ColorRect,from: Vector2,to: Vector2,width: float,power: fl
 func begin(receiving:=false,result:="") -> void:
 	_build_room()
 	last_result=result;phase="receiving" if receiving else "idle";phase_time=0.0;_launch_sent=false
-	tooltip_text="\n".join(Run.depot_unlock_rows().map(func(row):return "%s: %s · %s" % [row.name,row.effect,"Unlocked for purchase in the depot" if row.earned else row.requirement]))
-	intel_btn.text="Intel · %d" % Run.intel.unspent
+	intel_btn.text="Science · %d" % Run.intel.unspent
 	intel_btn.disabled=phase!="idle"
 	intel_s.hide()
 	feet=TANK if receiving else READY
@@ -238,7 +237,8 @@ func return_stage() -> String:
 func _open_intel() -> void:
 	if phase!="idle":return
 	var projects: Array=Run.depot_unlock_rows()
-	if projects.any(func(row):return not row.earned and Run.unlocks.is_unlocked("item",row.id)):intel_s.catalog_filter.select(1)
+	if Run.unlocks.rules.any(func(rule):return Run.blueprint_awaiting_funding(rule.part,rule.id)):intel_s.catalog_filter.select(3)
+	elif projects.any(func(row):return not row.earned and Run.unlocks.is_unlocked("item",row.id)):intel_s.catalog_filter.select(1)
 	intel_s.open()
 
 func _input(event: InputEvent) -> void:
@@ -250,11 +250,8 @@ func _input(event: InputEvent) -> void:
 func _pose(movement: Vector2) -> void:
 	var returning:=phase=="receiving"
 	var drain:=smoothstep(1.1,2.5,phase_time) if returning else 1.0
-	for plate in [room_back,room_front]:
-		var material:=plate.material as ShaderMaterial
-		material.set_shader_parameter("clock",clock);material.set_shader_parameter("drain",drain)
-		material.set_shader_parameter("tube_clock",tube_clock)
-		material.set_shader_parameter("vat_active",ResourceLoader.exists(LabRoom.EMPTY))
+	var reveal:=smoothstep(1.1,1.48,phase_time) if returning else 1.0
+	scenery.set_activity(drain,reveal,tube_clock,clock)
 	doctor.visible=not returning or phase_time>=5.35
 	doctor.position=READY if returning else feet
 	doctor.scale=Vector2.ONE*depth_scale(doctor.position.y)
@@ -272,15 +269,7 @@ func _pose(movement: Vector2) -> void:
 	reflection.scale=doctor.scale*Vector2(1,0.38)
 	reflection.modulate=doctor.modulate
 	_set_reflection(reflection,doctor.position.y)
-	var fall:=smoothstep(3.1,4.3,phase_time) if returning else 1.0
-	clone.visible=returning and phase_time<5.35 and clone.texture!=null
-	clone.position=TANK+Vector2(38*fall,54*fall+sin(fall*PI)*8)
-	clone.rotation=fall*PI*0.47
-	clone.modulate=Color(0.55,0.89,1.0).lerp(Color.WHITE,drain)
-	if returning and phase_time<3.1:clone.position.y+=sin(clock*1.7)*1.5
-	clone_reflection.visible=clone.visible and fall>0.05
-	clone_reflection.transform=Transform2D(Vector2(1,0),Vector2(0,-0.38),Vector2(0,354*1.38))*clone.transform
-	_set_reflection(clone_reflection,354)
+	_pose_clone(returning,reveal,drain)
 	var teleport_power:=sin(clampf(phase_time/1.2,0.0,1.0)*PI) if phase=="teleport" else 0.0
 	var receive_power:=smoothstep(0.1,0.4,phase_time)*(1.0-smoothstep(0.8,1.1,phase_time)) if returning else 0.0
 	_set_ray(teleport_beam,PORTAL,Vector2(PORTAL.x,183),18.0,teleport_power)
@@ -293,6 +282,27 @@ func _pose(movement: Vector2) -> void:
 	floor_shade.visible=not (phase=="receiving" and phase_time<5.35)
 	shade.set_shader_parameter("feet",feet);shade.set_shader_parameter("clock",clock)
 	hud.queue_redraw();shadows.queue_redraw();floor_guide.queue_redraw();chamber_glow.queue_redraw()
+
+func _pose_clone(returning: bool,reveal: float,drain: float) -> void:
+	clone.visible=returning and reveal>0.0 and phase_time<5.35 and clone.texture!=null
+	var lean:=smoothstep(2.75,3.25,phase_time)
+	var fall:=clampf((phase_time-3.25)/0.64,0.0,1.0)
+	var settle:=smoothstep(3.89,4.22,phase_time)
+	var start:=CLONE_IN_VAT-Vector2(0,38.5)
+	var release:=start+Vector2(13,4)
+	var landing:=CLONE_FLOOR-Vector2(0,20)
+	clone.position=release.lerp(landing,fall)
+	clone.position.y=lerpf(release.y,landing.y,fall*fall)-sin(settle*PI)*4.0
+	clone.position+=(start-release)*(1.0-lean)
+	clone.position.y+=scenery.return_bob
+	clone.rotation=lerpf(0.28*lean,1.42,fall)+settle*0.15
+	clone.modulate=Color(0.50,0.86,1.0).lerp(Color.WHITE,drain)
+	clone.modulate.a=reveal
+	clone_reflection.visible=clone.visible and lean>0.0
+	clone_reflection.modulate.a=smoothstep(3.2,3.89,phase_time)*0.8
+	var floor_y:=CLONE_FLOOR.y
+	clone_reflection.transform=Transform2D(Vector2(1,0),Vector2(0,-0.38),Vector2(0,floor_y*1.38))*clone.transform
+	_set_reflection(clone_reflection,floor_y)
 
 static func depth_scale(y: float) -> float:
 	return lerpf(DEPTH_FAR.y,DEPTH_NEAR.y,clampf((y-DEPTH_FAR.x)/(DEPTH_NEAR.x-DEPTH_FAR.x),0.0,1.0))
@@ -375,7 +385,7 @@ func _draw_hud() -> void:
 			hud.draw_rect(Rect2(at+Vector2(-6,-13),Vector2(w+12,18)),Color(0.0,0.04,0.06,0.7))
 			_text(at,label,GREEN.lerp(Color.WHITE,0.3*(0.5+0.5*sin(clock*3.4))),12)
 		if feet.distance_to(BENCH)<85:_text(Vector2(330,460),"Enter / A: weapon bench",GREEN)
-	if last_result!="":_text(Vector2(24,48),last_result,Color("#b5bccb"),11)
+	if last_result!="":_text(Vector2(24,48),last_result,Color("#ff8a7a") if last_result.begins_with("LOST") else Color("#b5bccb"),12)
 	var depot_unlocks: String=Run.depot_unlock_summary()
 	if depot_unlocks!="":_text(Vector2(24,67),"DEPOT UNLOCKED · "+depot_unlocks,GREEN,10)
 	# Door halves are separate glass panels; water belongs to the vat shader.
@@ -383,8 +393,9 @@ func _draw_hud() -> void:
 	if doors<1.0:
 		for side in [-1,1]:
 			var x: float=TANK.x-29+(29 if side>0 else 0)+side*doors*28
-			hud.draw_style_box(_glass,Rect2(x,210,29,94))
+			var panel:=Rect2(world.transform*Vector2(x,204),Vector2(29,91)*OVERSCAN)
+			hud.draw_style_box(_glass,panel)
 	if phase=="receiving" and phase_time>=1.1 and phase_time<2.7:
 		for i in 6:
 			var y:=302+fmod(clock*44+i*9,18)
-			hud.draw_line(Vector2(374,y),Vector2(374,y+5),Color(0.2,0.9,1,0.3),1,true)
+			hud.draw_line(world.transform*Vector2(374,y),world.transform*Vector2(374,y+5),Color(0.2,0.9,1,0.3),1,true)

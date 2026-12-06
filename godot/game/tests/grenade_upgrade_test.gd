@@ -21,7 +21,7 @@ func _run() -> void:
 	check(is_equal_approx(run.grenade_damage(), base_damage * 1.7), "two Shrapnel Casings stack to +70%% damage (%.1f vs %.1f)" % [run.grenade_damage(), base_damage])
 	check(is_equal_approx(run.grenade_radius(), base_radius * 1.25), "Wide-Blast Charge adds 25%% radius")
 	var shown := false
-	for row in run.stats_rows(): shown = shown or String(row[0]).contains("Grenade")
+	for row in run.stats_rows(): shown = shown or String(row[0]).contains("Chem Beaker")
 	check(shown, "the build panel lists the upgraded grenade")
 	print("GRENADE UPGRADES: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

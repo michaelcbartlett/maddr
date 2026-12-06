@@ -3,8 +3,8 @@
   "native": true,
   "kind": "medic_female",
   "animation": "sick",
-  "frame_width": 89,
-  "frame_height": 107,
+  "frame_width": 94,
+  "frame_height": 109,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    46,
-    95
+    41,
+    97
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "616-paramedic-female-stunned",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\616-paramedic-female-stunned\\145845_00001_audio.mp4",
-  "source_sha256": "02802228ef5ef05656d8f3c46156a89cbb7855c6dde999ddab6f13e479898d96",
+  "source_clip": "734-illustrated-medic-sick",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\734-illustrated-medic-sick\\173703_00001_audio.mp4",
+  "source_sha256": "d732184c98bf39a40c837c51cffac77d3202b8b9944faaea2906f61caef0a73e",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "c403724a44c70b43ca81c1ab",
-    "4bbdab15086a90e275e834c3",
-    "c530862a2a37b75d74734942",
-    "dd33036cd3adb896703cb22b",
-    "28fc15214d08dbab0c844a82",
-    "f8ef53b9cecb69833c475d92",
-    "57a3d4d3b4979cd2e8c01918",
-    "493787b25eb8dceecbbff107",
-    "70af4edc35c5135b5f29d081",
-    "1d16039232882d3a6b8eac73",
-    "530c92d814ff3c6ec6185daf",
-    "f90858c44f17d221e6ea0868",
-    "5596f7c85337d5f0464d3aec",
-    "815fc0fd8b90235cae9efc5d",
-    "ddf4f7245d8a307738c9a83d",
-    "f2653b9356b3e6ffa5c05414"
+    "c8164c6c5859f2a830f73656",
+    "78439294c5c94b2ed510b513",
+    "a4cf9b1763b2936e6969f5ab",
+    "d776bea58e7e0d251da7acd3",
+    "998078a941419c3e4b3e5ee8",
+    "26ad26bf08c2cc7154dcacf1",
+    "8482ab0747c3fca68d994eff",
+    "c13abc16e9b53e8916e671d9",
+    "b6a06dfba38b1e72390de51d",
+    "a474cae17e5c61be489e2953",
+    "28bec5d51be9f365eaca7374",
+    "1976da893743413236452eef",
+    "1a4cfab9348fcded11f99a2d",
+    "3416de71c0f9aec91b96b989",
+    "67a66553a0ac9cc8f82c3e3b",
+    "515aa6891edf640d4e9082c7"
   ]
 }

@@ -3,8 +3,8 @@
   "native": true,
   "kind": "medic",
   "animation": "burning",
-  "frame_width": 80,
-  "frame_height": 107,
+  "frame_width": 82,
+  "frame_height": 115,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    38,
-    95
+    40,
+    104
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "603-paramedic-male-run",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\603-paramedic-male-run\\141648_00001_audio.mp4",
-  "source_sha256": "f04e8a335bb811a2b3a230a36246125b4750420b57447f4c3b03e667ea6ff658",
+  "source_clip": "813-illustrated-medic-male-burning",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\813-illustrated-medic-male-burning\\155009_00001_audio.mp4",
+  "source_sha256": "b86677718a649e7ea51e7f2ccf16fc4e5df9c4320191a829574a11a520e3b5d7",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "d146139c4856e5ba0b41f388",
-    "a1f1ded74218cf0d9056d17f",
-    "ff7eb6d7040323698968592a",
-    "fec7d58dd7552c8cdec4ddda",
-    "982d357ce251f199358323fb",
-    "6f0cae25129ed194c67a591e",
-    "16c5b9472e0da44b78bc7f2f",
-    "e55b276e312772b68c5e1320",
-    "48f5053c8fcfbd14aae84d76",
-    "1036abb9004954a00ce609ae",
-    "e8b20ea69be3c7c72d264c2b",
-    "3f0170712588492caf74a884",
-    "6aa3a2796bd7c3e4060e1837",
-    "abd389f2c43638c7c6f7df23",
-    "a3cf9b65c986812af1164eed",
-    "51255e7fe9f927a5cda24197"
+    "4f37b36364cc60bf0d9fa913",
+    "f1b055fcc08460f5de24c6f5",
+    "a1306dec65a87d18a5dc60b9",
+    "fc757d2a7f437b127f09a50d",
+    "326cfd755506511aa2feb2ea",
+    "896bfa60dbb2ece815bc8e7b",
+    "463ecc6df8e838ae610d69b1",
+    "98580c2dfc666ced4f259564",
+    "ad368da508dc7eda09e11b7d",
+    "9aa206f27d28939cdeadf46f",
+    "6a889b0588e07ad9642dda17",
+    "e5dbe29bf9208e4a5fcebd91",
+    "ee26d28406003528815ea48c",
+    "458e4aef818f52bfc778289b",
+    "b60142bdaae2fd4aeafb6d13",
+    "a17fbfa109287672c8fb6671"
   ]
 }

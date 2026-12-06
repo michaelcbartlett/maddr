@@ -47,7 +47,7 @@ func win(a) -> void:
 	a.villain.set_items()
 	var item_name: String = Run.ITEM[reward].name.to_upper() if Run.ITEM.has(reward) else "LOOT"
 	a.banner_txt = "VAULT CRACKED!"; a.banner_t = 2.4
-	message = ("🔓 %s UNLOCKED · INSTALLED" if unlocked else "%s INSTALLED") % item_name
+	message = ("%s BLUEPRINT SECURED · INSTALLED" if unlocked else "%s INSTALLED") % item_name
 	message_t = 4.0
 	a.snd("vault"); a.shake = 10.0
 

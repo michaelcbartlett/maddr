@@ -9,12 +9,14 @@ const Pen = preload("res://character/pixel_pen.gd")
 const Scientist = preload("res://character/scientist_sprites.gd")
 const Gear = preload("res://character/scientist_gear.gd")
 const BionicSupport = preload("res://character/bionic_support.gd")
+const COAT_BLOOD_SHADER = preload("res://character/coat_blood.gdshader")
+const CACKLE_COAT_MASK = preload("res://character/art/scientist_h3/cackle_coat_mask.png")
 static var _gear_cache: Dictionary = {}
 var gear = null   # worn items for the native sprite, or null
 const BODY_ORIGIN = Vector2(29,46)
 const BODY_PADDING = Vector2(30,47)
 const WEAPON_PADDING = Vector2(35,59)
-const AMMO_COL = {"laser":Color("#ff4a4a"),"bullet":Color("#ffd76a"),"razor":Color("#dfe6ec"),"hook":Color("#7df9ff")}
+const AMMO_COL = {"laser":Color("#ff4a4a"),"bullet":Color("#ffd76a"),"razor":Color("#dfe6ec"),"hook":Color("#7df9ff"),"mirror":Color("#bfefff"),"repulsor":Color("#9dc8ff"),"microwave":Color("#ffb65c")}
 const CACHE_LIMIT = 6
 static var _build_cache: Dictionary = {}
 static var _build_order: Array[String] = []
@@ -105,10 +107,17 @@ var _body_frame: Dictionary
 var _gun_frame: Dictionary
 var _off_frame: Dictionary
 var _unshaded: CanvasItemMaterial
+var _coat_blood := 0.0
+var _body_blood := ShaderMaterial.new()
+var _sleeve_blood := ShaderMaterial.new()
 var _external_clock := false
 
 func _ready() -> void:
 	_unshaded = CanvasItemMaterial.new(); _unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_body_blood.shader = COAT_BLOOD_SHADER
+	_body_blood.set_shader_parameter("coat_mask", CACKLE_COAT_MASK)
+	_sleeve_blood.shader = COAT_BLOOD_SHADER
+	_sleeve_blood.set_shader_parameter("sleeve", true)
 	bionic_support = BionicSupport.new(); bionic_support.name = "BionicSupport"; add_child(bionic_support)
 	off_pivot = Node2D.new(); off_pivot.name = "OffPivot"; add_child(off_pivot)
 	far_arm = _sprite("FarArm",off_pivot)
@@ -204,6 +213,12 @@ func set_state(state: Dictionary) -> void:
 			"gun_flashes": gun_flashes = state[key].duplicate()
 			"capacitor_charge": capacitor_charge = float(state[key])
 			"capacitor_charge_off": capacitor_charge_off = float(state[key])
+			"coat_blood":
+				var coverage := float(state[key])
+				if coverage != _coat_blood:
+					_coat_blood = coverage
+					_body_blood.set_shader_parameter("coverage", coverage)
+					_sleeve_blood.set_shader_parameter("coverage", coverage)
 			"time": t = float(state[key]); _external_clock = true
 			"shove": shove = float(state[key])
 			"shove_aim": shove_aim = float(state[key])
@@ -393,7 +408,7 @@ func _update() -> void:
 	var natural_shoulder = _vector(_body_frame.anchors.shoulderFar if native and face<0 else _body_frame.anchors.shoulderNear)-BODY_ORIGIN
 	natural_off_socket = Vector2((natural_shoulder.x+kick)*face,natural_shoulder.y)
 	if native and turn_progress<1.0: natural_off_socket = _turn_socket(false)+Vector2(kick*face,0)
-	off_pivot.visible = has_bionic; off_gun.visible = armed; bionic.visible = has_bionic and not arm_mode in ["knife","katana"]
+	off_pivot.visible = has_bionic; off_gun.visible = armed; bionic.visible = has_bionic and not arm_mode in ["knife","katana","orb"]
 	# This is a third limb mounted on the back, independent of either human shoulder.
 	var mount_face := lerpf(float(_turn_from_face),float(_turn_target_face),smoothstep(0.0,1.0,turn_progress)) if native else float(face)
 	var mount_base := Vector2(-10.0*mount_face+kick*face,-21.0)
@@ -456,6 +471,15 @@ func _update() -> void:
 		gun_pivot.hide();off_pivot.hide();bionic_support.hide()
 		muzzle_light.energy=0.0;off_muzzle_light.energy=0.0
 	body.self_modulate = Color(AMMO_COL.get(ammo,Color("#9d7bff")).lerp(Color.WHITE,0.45),0.7) if phased else Color.WHITE
+	if _coat_blood > 0.0 and not phased and not zap and body.material == null:
+		_body_blood.set_shader_parameter("collar", 0.36 if native else 0.39)
+		var mask_frame := Scientist.reaction_frame_index("cackle", reaction_time) if posed and reaction == "cackle" else -1
+		_body_blood.set_shader_parameter("coat_mask_frame", mask_frame)
+		body.material = _body_blood
+	var sleeve_material: ShaderMaterial = _sleeve_blood if native and _coat_blood > 0.0 and not zap else null
+	near_arm.material = sleeve_material
+	far_arm.material = sleeve_material
+	rest_arm.material = sleeve_material
 	# Depth belongs to the limb, not to an aim-angle fade. The near arm stays
 	# foreground; OffPivot already draws the far arm behind the torso and head.
 	head_occluder.visible = false
@@ -477,6 +501,17 @@ func palm_global() -> Vector2:
 	return to_global(natural_off_socket+thrust+Vector2(local.x,local.y*face).rotated(shove_aim))
 
 func is_shoving() -> bool: return shove >= 0.0 and _native_skin()
+
+func off_hand_global() -> Vector2:
+	if rest_pivot.visible and is_shoving():
+		var view := secondary_arm_view
+		var poses: Array = Scientist.data().get("shove",{}).get(view,[])
+		if not poses.is_empty():
+			var index := clampi(int(shove * poses.size()), 0, poses.size() - 1)
+			var bounds := Scientist.part_bounds(view + "_shove", index)
+			var shoulder: Array = poses[index].shoulder
+			return rest_arm.to_global(Vector2(bounds.end.x - 2.0, shoulder[1] - 5.0))
+	return anchor_global("handOff")
 
 ## Draw back, thrust, hold, return. Uses the drawn palm clip when it exists, else the relaxed open arm.
 func _pose_shove() -> void:

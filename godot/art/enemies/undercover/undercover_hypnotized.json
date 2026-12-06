@@ -3,8 +3,8 @@
   "native": true,
   "kind": "undercover",
   "animation": "hypnotized",
-  "frame_width": 89,
-  "frame_height": 113,
+  "frame_width": 85,
+  "frame_height": 110,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    44,
-    99
+    41,
+    98
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "398-undercover-hypnotized",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\398-undercover-hypnotized\\021402_00001_audio.mp4",
-  "source_sha256": "4e06044b90b48702bdf04dbad8d30783db84cc49eab87ee63f077b5a05475fc9",
+  "source_clip": "835-illustrated-undercover-hypnotized",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\835-illustrated-undercover-hypnotized\\131418_00001_audio.mp4",
+  "source_sha256": "54ce6ceab3ffb3e989cb38d35b113ee00045036d72e3f79604d147a0fa9145c0",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "112fa5d74031590086399943",
-    "8382b8ce75d62af5f3a3ff51",
-    "93c5624aecdb3d5dbe9ab27d",
-    "559136340c08ebef24ee6455",
-    "55ae86fc07b95b9a9f460ef9",
-    "3f29f8d6551db2ae601125b3",
-    "422212eac687b2c7227b4acb",
-    "00582ab39ca056062b6f23c4",
-    "fe57bf312e5fa8b1b6f6da62",
-    "0836ca953719cc81ecc71c71",
-    "b65f8c793c6de2fc28b2e052",
-    "dffb87aa3410202e0b2dd48a",
-    "4b424589a424cfc6f8b0850e",
-    "6a4f6bb8abf2b88c288b8c72",
-    "cd3489fa907556f45bad022d",
-    "3c7b1cc04eeb4097d8c8de05"
+    "4c09a4a1c321a710d93f476e",
+    "022d329c70a12118b8c66862",
+    "8b56c138abc639af34d95d4a",
+    "2446a1fd711442e1d000bd1c",
+    "5c25cc049355a2b4dddd7ee0",
+    "febe7403e39c859f285b2c70",
+    "1bfb8cfd5956417096183d1a",
+    "18ad5b58d5c5ed5c5cf247f0",
+    "fac5be89cb0bba984baad3be",
+    "1305de797b42abf33a08d63c",
+    "76514befbaee3908206c6294",
+    "7765e5033f157a2806e0f818",
+    "3f3bcd440ddfcb630abe6ea7",
+    "290c2681db57991079112b52",
+    "f4dd9d768c1ed374681f6058",
+    "15446ac5d0883d0a966c2e5d"
   ]
 }

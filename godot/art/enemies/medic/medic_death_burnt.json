@@ -3,11 +3,14 @@
   "native": true,
   "kind": "medic",
   "animation": "death_burnt",
-  "frame_width": 104,
+  "frame_width": 95,
   "frame_height": 107,
-  "frame_count": 35,
+  "frame_count": 38,
   "fps": 14,
   "holds": [
+    1,
+    1,
+    1,
     1,
     1,
     1,
@@ -45,10 +48,100 @@
     1
   ],
   "origin": [
-    53,
+    43,
     95
   ],
   "anchors": [
+    {
+      "head": [
+        13.76,
+        -68.8
+      ],
+      "eye": [
+        18.92,
+        -61.919999999999995
+      ],
+      "eye_far": [
+        10.32,
+        -61.919999999999995
+      ],
+      "chest": [
+        0,
+        -36.12
+      ],
+      "hand_n": [
+        21.5,
+        -34.4
+      ],
+      "hand_f": [
+        -17.2,
+        -30.099999999999998
+      ],
+      "muzzle": [
+        36.12,
+        -47.300000000000004
+      ]
+    },
+    {
+      "head": [
+        13.76,
+        -68.8
+      ],
+      "eye": [
+        18.92,
+        -61.919999999999995
+      ],
+      "eye_far": [
+        10.32,
+        -61.919999999999995
+      ],
+      "chest": [
+        0,
+        -36.12
+      ],
+      "hand_n": [
+        21.5,
+        -34.4
+      ],
+      "hand_f": [
+        -17.2,
+        -30.099999999999998
+      ],
+      "muzzle": [
+        36.12,
+        -47.300000000000004
+      ]
+    },
+    {
+      "head": [
+        13.76,
+        -68.8
+      ],
+      "eye": [
+        18.92,
+        -61.919999999999995
+      ],
+      "eye_far": [
+        10.32,
+        -61.919999999999995
+      ],
+      "chest": [
+        0,
+        -36.12
+      ],
+      "hand_n": [
+        21.5,
+        -34.4
+      ],
+      "hand_f": [
+        -17.2,
+        -30.099999999999998
+      ],
+      "muzzle": [
+        36.12,
+        -47.300000000000004
+      ]
+    },
     {
       "head": [
         13.76,
@@ -1102,9 +1195,9 @@
   ],
   "loop": false,
   "normal_mode": "moge-2",
-  "source_clip": "609-paramedic-male-death-ash",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\609-paramedic-male-death-ash\\143941_00001_audio.mp4",
-  "source_sha256": "f04b07a8a13dfb2b773343bf5951bb087f3f7e8eb60347f9e1466257b72e2bbd",
+  "source_clip": "817-illustrated-medic-male-death-burnt",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\817-illustrated-medic-male-death-burnt\\120543_00001_audio.mp4",
+  "source_sha256": "40885a3648f92bc7dec8d39abb04b286dbc8560e4b5aa040f0257921530ccebb",
   "source_frames": [
     8,
     11,
@@ -1140,43 +1233,49 @@
     101,
     104,
     107,
-    110
+    110,
+    113,
+    116,
+    119
   ],
   "normal_frame_keys": [
-    "4497ef2c19c525257a3e08a8",
-    "048b3fcadd5bf5a435329523",
-    "e8040b7f92dc768c7d9e985e",
-    "601f995983df26da173dd5ad",
-    "1244512737cd1ae094d5f543",
-    "8bca8e8debc9d94a97e770a2",
-    "6c895facc99444cf6af65cde",
-    "edfcf1c743c03c595f77c936",
-    "efcd8ec81d4da2d975020ca6",
-    "7dd8d1975f97eed00ac04dd2",
-    "7968ab8926262a8ed77924ac",
-    "f5c1ceae1d39372368dea312",
-    "18baf4255f218ba8a52f718d",
-    "fab423c680f366ae15e732be",
-    "c9e88c181d238762835d5dc2",
-    "d43766247521d31abd575f7f",
-    "d45d18f3fdccf54e380a7b95",
-    "e0bd28addb1f0f0648818563",
-    "71f3b53913e47101fa887811",
-    "5c625d53a1ea8b1777518de9",
-    "6f24232483a177d890e23dd8",
-    "fcc10eecddc7ef1dfab60904",
-    "3237b58e765ab542c5ba2156",
-    "8ff5825a5a969603fbb1172f",
-    "d148d906a07c08be07df4065",
-    "8de6ce4a15df84e5801ca20e",
-    "d9d9f912eb9365cab0c31af6",
-    "41cbe2324291d164f621b87c",
-    "c635d6ae730dcdd528187b0c",
-    "1003190bc25ee7d5abaf090a",
-    "7339808ef13e2587a0e2936d",
-    "6823b1feef308c42d80f3677",
-    "aabad71d58bd7c2eca0eaa1d",
-    "a486674d99bc46b31674557c",
-    "aaf7bc52050c6f695fed7756"
+    "f973ebbdbc0d3ff7f0731609",
+    "dbf820b4276ae5dd95a86580",
+    "c2121021ba94ad9df8d5b113",
+    "e47bef35ca9ab255007822da",
+    "c483f09a8a5783d2695a71a5",
+    "9df444117f27887bd63f1d7e",
+    "e1297032043795407ca76e2c",
+    "68dc868371ab05b303197cc2",
+    "c49229f5a7644a7524212a60",
+    "a4b4d71e789ab395d9658b09",
+    "43ce0f1e8767f9da3dca80be",
+    "14962f77ab3eaac77d9c0f60",
+    "ae62090c380945d4f818e14e",
+    "95dc96fa916929c2bcc1e676",
+    "cb5ad5ea87b0ec2a5b5f636d",
+    "1ba92c41c18f53ff2908f553",
+    "77c8b3887131bd2a3fd5f2e3",
+    "425af8c476d50a07b29f666e",
+    "5d3d4a0ad90ffe8d22724c8a",
+    "d4f5e191c68032a66227c9ae",
+    "df601392e69ebf353b8561b2",
+    "8c2002de53a756a1a2a55307",
+    "c0973b80ef605e7cb6cfcba9",
+    "7d1bad7cf19ef61b38a98b76",
+    "3cb04dac85dca67a2ba50ecf",
+    "d94c9d8b33af7ff7c2afa809",
+    "ca9c04e577d9929e0c954acb",
+    "e48077e5ac51affe2c79735c",
+    "ef6ddf54627644282b316ba3",
+    "24c78c9bef534fc52fa78707",
+    "146db99e5ca91acbdae29528",
+    "71511a63d1b3785694d68ff1",
+    "e9f28648018970bca4f8e1bb",
+    "7ddb80551dbb16a2cce67949",
+    "8b4df50e6d5b4ab2d49f833a",
+    "5d6065698abd2dc344d9523f",
+    "10ebd45476f49591132fa4e4",
+    "078478180ce3454e39bd65cc"
   ]
 }

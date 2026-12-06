@@ -1,0 +1,538 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/lab/scenery/stonework.png" id="1"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/wet_floor.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/floor_finish.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/dna_floor_medallion.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/gothic_window.png" id="5"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/balcony.png" id="6"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bookshelves.png" id="7"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/copper_pipe_left.png" id="8"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/copper_pipe_right.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/coolant_pipe_right.png" id="10"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/sconce_left.png" id="11"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/sconce_right.png" id="12"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/sconce_corner.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/dna_banner_left.png" id="14"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/dna_banner_right.png" id="15"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/gallery_rail.png" id="16"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/ladder.png" id="17"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/research_board.png" id="18"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/research_silhouettes.png" id="19"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/research_dna_chart.png" id="20"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/research_anatomy_sketch.png" id="21"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/hanging_lamp.png" id="22"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/clone_vat_left.png" id="23"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/return_vat_housing.png" id="24"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/return_vat_glass.png" id="25"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/clone_vat_middle.png" id="26"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/clone_vat_right.png" id="27"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/remote_anatomy_monitor.png" id="28"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/right_vat_console.png" id="29"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/rear_scanner.png" id="30"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/vat_console_middle.png" id="31"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/vat_console_left.png" id="32"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/left_floor_cable.png" id="33"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/teleport_cable.png" id="34"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/teleport_chamber.png" id="35"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/teleport_door.png" id="36"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/teleport_controls.png" id="37"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bench_left_pipe.png" id="38"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bench_right_pipe.png" id="39"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/workbench_left.png" id="40"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/workbench_right.png" id="41"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bench_left_cloth.png" id="42"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bench_right_cloth.png" id="43"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bench_right_strap.png" id="44"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/desk_lamp.png" id="45"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/glass_flask_left.png" id="46"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/amber_bottle.png" id="47"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/round_flask.png" id="48"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/rear_tube_rack.png" id="49"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/rear_books.png" id="50"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/book_stack.png" id="51"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/open_notebook.png" id="52"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/front_tube_rack.png" id="53"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/syringe_tray.png" id="54"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/scissors_and_forceps.png" id="55"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/gears_and_fittings.png" id="56"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/bench_slips.png" id="57"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/photo_bottle.png" id="58"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/keepsake_vial.png" id="59"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/framed_portrait.png" id="60"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/rose_cloche.png" id="61"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/standing_rose.png" id="62"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/table_candle.png" id="63"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/fallen_rose.png" id="64"]
+[ext_resource type="Texture2D" path="res://art/lab/scenery/right_book_stack.png" id="65"]
+
+[node name="LabScenery" type="Node2D"]
+
+[node name="Surfaces" type="Node2D" parent="."]
+
+[node name="stonework" type="Sprite2D" parent="Surfaces"]
+position = Vector2(0.000000, 0.000000)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("1")
+centered = false
+metadata/depth = 210.0
+
+[node name="wet_floor" type="Sprite2D" parent="Surfaces"]
+position = Vector2(0.000000, 303.570670)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("2")
+centered = false
+metadata/depth = 0.0
+metadata/role = "floor"
+
+[node name="floor_finish" type="Sprite2D" parent="Surfaces"]
+position = Vector2(0.000000, 304.144527)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("3")
+centered = false
+metadata/depth = 0.0
+metadata/role = "floor"
+
+[node name="dna_floor_medallion" type="Sprite2D" parent="Surfaces"]
+position = Vector2(318.086124, 355.791711)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("4")
+centered = false
+metadata/depth = 0.0
+metadata/role = "floor"
+
+[node name="Architecture" type="Node2D" parent="."]
+
+[node name="gothic_window" type="Sprite2D" parent="Architecture"]
+position = Vector2(422.009569, 0.000000)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("5")
+centered = false
+metadata/depth = 183.0
+metadata/role = "window"
+
+[node name="balcony" type="Sprite2D" parent="Architecture"]
+position = Vector2(416.842105, 93.538789)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("6")
+centered = false
+metadata/depth = 239.0
+
+[node name="bookshelves" type="Sprite2D" parent="Architecture"]
+position = Vector2(0.000000, 0.000000)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("7")
+centered = false
+metadata/depth = 209.0
+
+[node name="copper_pipe_left" type="Sprite2D" parent="Architecture"]
+position = Vector2(273.301435, 0.000000)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("8")
+centered = false
+metadata/depth = 255.0
+
+[node name="copper_pipe_right" type="Sprite2D" parent="Architecture"]
+position = Vector2(790.047847, 0.000000)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("9")
+centered = false
+metadata/depth = 241.0
+
+[node name="coolant_pipe_right" type="Sprite2D" parent="Architecture"]
+position = Vector2(761.913876, 52.794899)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("10")
+centered = false
+metadata/depth = 257.0
+
+[node name="sconce_left" type="Sprite2D" parent="Architecture"]
+position = Vector2(342.200957, 25.823592)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("11")
+centered = false
+metadata/depth = 190.0
+
+[node name="sconce_right" type="Sprite2D" parent="Architecture"]
+position = Vector2(732.631579, 22.954304)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("12")
+centered = false
+metadata/depth = 186.0
+
+[node name="sconce_corner" type="Sprite2D" parent="Architecture"]
+position = Vector2(907.177033, 0.000000)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("13")
+centered = false
+metadata/depth = 190.0
+
+[node name="dna_banner_left" type="Sprite2D" parent="Architecture"]
+position = Vector2(384.114833, 58.533475)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("14")
+centered = false
+metadata/depth = 231.0
+
+[node name="dna_banner_right" type="Sprite2D" parent="Architecture"]
+position = Vector2(914.641148, 44.760893)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("15")
+centered = false
+metadata/depth = 229.0
+
+[node name="gallery_rail" type="Sprite2D" parent="Architecture"]
+position = Vector2(0.000000, 18.937301)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("16")
+centered = false
+metadata/depth = 258.0
+
+[node name="ladder" type="Sprite2D" parent="Architecture"]
+position = Vector2(142.392344, 49.925611)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("17")
+centered = false
+metadata/depth = 348.0
+
+[node name="research_board" type="Sprite2D" parent="Architecture"]
+position = Vector2(0.000000, 111.328374)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("18")
+centered = false
+metadata/depth = 320.0
+
+[node name="research_silhouettes" type="Sprite2D" parent="Architecture"]
+position = Vector2(7.464115, 193.390011)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("19")
+centered = false
+metadata/depth = 320.0
+
+[node name="research_dna_chart" type="Sprite2D" parent="Architecture"]
+position = Vector2(74.641148, 177.895855)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("20")
+centered = false
+metadata/depth = 320.0
+
+[node name="research_anatomy_sketch" type="Sprite2D" parent="Architecture"]
+position = Vector2(118.851675, 169.861849)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("21")
+centered = false
+metadata/depth = 320.0
+
+[node name="hanging_lamp" type="Sprite2D" parent="Architecture"]
+position = Vector2(8.038278, 57.959617)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("22")
+centered = false
+metadata/depth = 300.0
+
+[node name="Equipment" type="Node2D" parent="."]
+
+[node name="clone_vat_left" type="Sprite2D" parent="Equipment"]
+position = Vector2(207.272727, 120.510096)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("23")
+centered = false
+metadata/depth = 334.0
+
+[node name="return_vat_housing" type="Sprite2D" parent="Equipment"]
+position = Vector2(318.086124, 134.856536)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("24")
+centered = false
+metadata/depth = 320.0
+
+[node name="return_vat_glass" type="Sprite2D" parent="Equipment"]
+position = Vector2(312.918660, 187.077577)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("25")
+centered = false
+metadata/depth = 320.0
+metadata/role = "vat"
+
+[node name="clone_vat_middle" type="Sprite2D" parent="Equipment"]
+position = Vector2(422.009569, 151.498406)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("26")
+centered = false
+metadata/depth = 308.0
+
+[node name="clone_vat_right" type="Sprite2D" parent="Equipment"]
+position = Vector2(804.976077, 122.805526)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("27")
+centered = false
+metadata/depth = 340.0
+
+[node name="remote_anatomy_monitor" type="Sprite2D" parent="Equipment"]
+position = Vector2(902.009569, 138.299681)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("28")
+centered = false
+metadata/depth = 309.0
+
+[node name="right_vat_console" type="Sprite2D" parent="Equipment"]
+position = Vector2(861.244019, 211.179596)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("29")
+centered = false
+metadata/depth = 337.0
+
+[node name="rear_scanner" type="Sprite2D" parent="Equipment"]
+position = Vector2(489.186603, 223.804463)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("30")
+centered = false
+metadata/depth = 317.0
+
+[node name="vat_console_middle" type="Sprite2D" parent="Equipment"]
+position = Vector2(399.043062, 249.628055)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("31")
+centered = false
+metadata/depth = 335.0
+
+[node name="vat_console_left" type="Sprite2D" parent="Equipment"]
+position = Vector2(297.990431, 248.480340)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("32")
+centered = false
+metadata/depth = 350.0
+
+[node name="left_floor_cable" type="Sprite2D" parent="Equipment"]
+position = Vector2(306.028708, 305.292242)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("33")
+centered = false
+metadata/depth = 347.0
+
+[node name="teleport_cable" type="Sprite2D" parent="Equipment"]
+position = Vector2(466.220096, 326.524973)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("34")
+centered = false
+metadata/depth = 369.0
+
+[node name="teleport_chamber" type="Sprite2D" parent="Equipment"]
+position = Vector2(548.325359, 66.567481)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("35")
+centered = false
+metadata/depth = 386.0
+metadata/role = "tube"
+
+[node name="teleport_door" type="Sprite2D" parent="Equipment"]
+position = Vector2(509.856459, 145.759830)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("36")
+centered = false
+metadata/depth = 366.0
+
+[node name="teleport_controls" type="Sprite2D" parent="Equipment"]
+position = Vector2(715.406699, 224.378321)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("37")
+centered = false
+metadata/depth = 383.0
+
+[node name="Foreground" type="Node2D" parent="."]
+
+[node name="bench_left_pipe" type="Sprite2D" parent="Foreground"]
+position = Vector2(397.894737, 463.103082)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("38")
+centered = false
+metadata/depth = 519.0
+
+[node name="bench_right_pipe" type="Sprite2D" parent="Foreground"]
+position = Vector2(535.693780, 458.512221)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("39")
+centered = false
+metadata/depth = 522.0
+
+[node name="workbench_left" type="Sprite2D" parent="Foreground"]
+position = Vector2(0.000000, 367.842721)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("40")
+centered = false
+metadata/depth = 492.0
+
+[node name="workbench_right" type="Sprite2D" parent="Foreground"]
+position = Vector2(586.794258, 399.978746)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("41")
+centered = false
+metadata/depth = 507.0
+
+[node name="bench_left_cloth" type="Sprite2D" parent="Foreground"]
+position = Vector2(97.607656, 463.103082)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("42")
+centered = false
+metadata/depth = 511.0
+
+[node name="bench_right_cloth" type="Sprite2D" parent="Foreground"]
+position = Vector2(634.449761, 418.916047)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("43")
+centered = false
+metadata/depth = 510.0
+
+[node name="bench_right_strap" type="Sprite2D" parent="Foreground"]
+position = Vector2(880.765550, 463.676939)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("44")
+centered = false
+metadata/depth = 520.0
+
+[node name="desk_lamp" type="Sprite2D" parent="Foreground"]
+position = Vector2(0.000000, 256.514346)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("45")
+centered = false
+metadata/depth = 450.0
+
+[node name="glass_flask_left" type="Sprite2D" parent="Foreground"]
+position = Vector2(0.000000, 332.837407)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("46")
+centered = false
+metadata/depth = 445.0
+
+[node name="amber_bottle" type="Sprite2D" parent="Foreground"]
+position = Vector2(39.043062, 321.360255)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("47")
+centered = false
+metadata/depth = 437.0
+
+[node name="round_flask" type="Sprite2D" parent="Foreground"]
+position = Vector2(53.971292, 321.360255)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("48")
+centered = false
+metadata/depth = 445.0
+
+[node name="rear_tube_rack" type="Sprite2D" parent="Foreground"]
+position = Vector2(93.588517, 332.263549)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("49")
+centered = false
+metadata/depth = 443.0
+
+[node name="rear_books" type="Sprite2D" parent="Foreground"]
+position = Vector2(151.578947, 334.558980)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("50")
+centered = false
+metadata/depth = 440.0
+
+[node name="book_stack" type="Sprite2D" parent="Foreground"]
+position = Vector2(238.277512, 373.581296)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("51")
+centered = false
+metadata/depth = 462.0
+
+[node name="open_notebook" type="Sprite2D" parent="Foreground"]
+position = Vector2(59.138756, 375.876727)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("52")
+centered = false
+metadata/depth = 480.0
+
+[node name="front_tube_rack" type="Sprite2D" parent="Foreground"]
+position = Vector2(0.000000, 421.211477)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("53")
+centered = false
+metadata/depth = 508.0
+
+[node name="syringe_tray" type="Sprite2D" parent="Foreground"]
+position = Vector2(275.598086, 421.211477)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("54")
+centered = false
+metadata/depth = 478.0
+
+[node name="scissors_and_forceps" type="Sprite2D" parent="Foreground"]
+position = Vector2(187.177033, 459.659936)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("55")
+centered = false
+metadata/depth = 509.0
+
+[node name="gears_and_fittings" type="Sprite2D" parent="Foreground"]
+position = Vector2(252.631579, 473.432519)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("56")
+centered = false
+metadata/depth = 520.0
+
+[node name="bench_slips" type="Sprite2D" parent="Foreground"]
+position = Vector2(77.511962, 487.778959)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("57")
+centered = false
+metadata/depth = 518.0
+
+[node name="photo_bottle" type="Sprite2D" parent="Foreground"]
+position = Vector2(716.555024, 354.070138)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("58")
+centered = false
+metadata/depth = 455.0
+
+[node name="keepsake_vial" type="Sprite2D" parent="Foreground"]
+position = Vector2(749.856459, 372.433581)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("59")
+centered = false
+metadata/depth = 454.0
+
+[node name="framed_portrait" type="Sprite2D" parent="Foreground"]
+position = Vector2(752.153110, 331.689692)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("60")
+centered = false
+metadata/depth = 464.0
+
+[node name="rose_cloche" type="Sprite2D" parent="Foreground"]
+position = Vector2(869.282297, 305.292242)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("61")
+centered = false
+metadata/depth = 459.0
+
+[node name="standing_rose" type="Sprite2D" parent="Foreground"]
+position = Vector2(889.377990, 328.820404)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("62")
+centered = false
+metadata/depth = 459.0
+
+[node name="table_candle" type="Sprite2D" parent="Foreground"]
+position = Vector2(861.818182, 387.353879)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("63")
+centered = false
+metadata/depth = 485.0
+
+[node name="fallen_rose" type="Sprite2D" parent="Foreground"]
+position = Vector2(734.928230, 421.785335)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("64")
+centered = false
+metadata/depth = 483.0
+
+[node name="right_book_stack" type="Sprite2D" parent="Foreground"]
+position = Vector2(903.157895, 421.785335)
+scale = Vector2(0.57416268, 0.57385760)
+texture = ExtResource("65")
+centered = false
+metadata/depth = 497.0

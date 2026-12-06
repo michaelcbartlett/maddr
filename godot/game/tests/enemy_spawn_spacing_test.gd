@@ -19,9 +19,11 @@ func _run() -> void:
 			for row in a.Roster.ENTRIES:a.roster_spawned[row[0]]=true
 			a.roster_spawned.erase(kind)
 			var seed_value: int=174+run.wave*17+batch
-			seed(seed_value)
-			var expected:=mini(randi_range(1,3)+floori(run.wave/4.0),int(run.ET[kind].get("group_size",99)))
-			seed(seed_value);var before: int=a.markers.size();a.spawn_group()
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			var expected:=mini(rng.randi_range(1,3)+floori(run.wave/4.0),int(run.ET[kind].get("group_size",99)))
+			a._wave_spawn_rng.seed = seed_value
+			var before: int=a.markers.size();a.spawn_group()
 			check(a.markers.size()-before==expected,kind+" keeps its group count")
 			for marker in a.markers.slice(before):check(marker.type==kind,kind+" keeps its introduction type")
 	check(is_equal_approx(a.spawn_t,timer),"placement never changes the spawn timer")

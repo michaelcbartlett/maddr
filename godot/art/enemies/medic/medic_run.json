@@ -3,7 +3,7 @@
   "native": true,
   "kind": "medic",
   "animation": "run",
-  "frame_width": 80,
+  "frame_width": 98,
   "frame_height": 107,
   "frame_count": 16,
   "fps": 12,
@@ -26,7 +26,7 @@
     1
   ],
   "origin": [
-    38,
+    45,
     95
   ],
   "anchors": [
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "603-paramedic-male-run",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\603-paramedic-male-run\\141648_00001_audio.mp4",
-  "source_sha256": "f04e8a335bb811a2b3a230a36246125b4750420b57447f4c3b03e667ea6ff658",
+  "source_clip": "803-illustrated-medic-male-run",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\803-illustrated-medic-male-run\\104723_00001_audio.mp4",
+  "source_sha256": "b8f59877ff17ebdb36c687055e618efaeeef98618c20604dc7a76323d33e2a8e",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "d146139c4856e5ba0b41f388",
-    "a1f1ded74218cf0d9056d17f",
-    "ff7eb6d7040323698968592a",
-    "fec7d58dd7552c8cdec4ddda",
-    "982d357ce251f199358323fb",
-    "6f0cae25129ed194c67a591e",
-    "16c5b9472e0da44b78bc7f2f",
-    "e55b276e312772b68c5e1320",
-    "48f5053c8fcfbd14aae84d76",
-    "1036abb9004954a00ce609ae",
-    "e8b20ea69be3c7c72d264c2b",
-    "3f0170712588492caf74a884",
-    "6aa3a2796bd7c3e4060e1837",
-    "abd389f2c43638c7c6f7df23",
-    "a3cf9b65c986812af1164eed",
-    "51255e7fe9f927a5cda24197"
+    "b0aac065fbe87439ce0f5c2c",
+    "ad47f1ac93f40411f3431f23",
+    "47189df39579d0cdd83f1b18",
+    "4da43cc1a87571dcbd5ec988",
+    "af1c8c837398642f96a4bd08",
+    "69838115f0cc9e90405e7169",
+    "ffd706ad1e8ca3b89c08c893",
+    "3a14c00e9fdef2a78155f2b0",
+    "5ef69c4aedd4a22127dcdf87",
+    "bc075ae6d0fae02da87142d1",
+    "8e6ebebbde91d768912cd06b",
+    "9ee993609ed6b40d424d246e",
+    "739c2e218493639f461d7c70",
+    "b9c0d1890a49c7f702b35ecb",
+    "f8b195801e6c5554d1739ff3",
+    "3763240340e740aecd182657"
   ]
 }

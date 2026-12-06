@@ -36,7 +36,7 @@ static func tick(e, dt: float, speed: float) -> void:
 			return   # he runs from contact instead of hitting back
 	if distance < e.r + e.A.P.r and e.atk_cd <= 0.0:
 		e.atk_cd = 1.0
-		e.A.hurt_player(e.outgoing_damage())
+		e.A.hurt_player(e.outgoing_damage(), e)
 		if not e.vehicle:
 			e._move(-dir.x * 26.0, -dir.y * 26.0)
 
@@ -214,7 +214,7 @@ static func _charger(e,dt: float,speed: float,distance: float,dir: Vector2) -> v
 		e._move(finish.x-start.x,finish.y-start.y)
 		var player:=Vector2(e.A.P.x,e.A.P.y)
 		if Geometry2D.get_closest_point_to_segment(player,start,Vector2(e.x,e.y)).distance_to(player)<e.r+e.A.P.r and e.atk_cd<=0.0:
-			e.atk_cd=1.0;e.A.hurt_player(e.outgoing_damage())
+			e.atk_cd=1.0;e.A.hurt_player(e.outgoing_damage(), e)
 		if e.action_t<=0.0:e.action_phase="recover";e.action_t=0.55
 	elif e.action_phase=="recover":
 		e.action_t-=dt

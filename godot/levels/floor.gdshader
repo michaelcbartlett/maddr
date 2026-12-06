@@ -14,6 +14,9 @@ uniform float prop_h[8];
 uniform int prop_count = 0;
 uniform vec4 lamp_col : source_color = vec4(1.0);
 uniform bool street_preview = false;
+uniform bool finale_scenery = false;
+uniform float rain_strength = 1.0;
+uniform float wet_sheen = 1.0;
 uniform vec2 street_lamps[24];
 uniform int street_lamp_count = 0;
 uniform vec4 wet_rays[16];
@@ -81,6 +84,7 @@ void fragment() {
 		vec2 off = (vec2(hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.5;
 		float r = length(f - off);
 		float ring = exp(-abs(r - tt * 0.55) * 28.0) * (1.0 - tt) * step(0.35, hash(cell + 9.9));
+		if (street_preview) ring *= rain_strength;
 		g += normalize(f - off + 0.0001) * ring * (street_preview ? 0.12 : 1.4) * wet;
 		col += vec3(0.5, 0.6, 0.7) * ring * (street_preview ? 0.045 : 0.12) * wet;
 		if (street_preview) {
@@ -93,7 +97,7 @@ void fragment() {
 				float streak=exp(-pow((delta.x+ripple)/(12.0+abs(delta.y)*0.11),2.0));
 				float falloff=exp(-abs(delta.y-50.0)/100.0)*smoothstep(-30.0,0.0,delta.y);
 				float broken=0.45+0.55*noise(vec2(floor(w.y/3.0),water_time*1.4));
-				col+=lamp_col.rgb*streak*falloff*broken*wet*0.5;
+				col+=lamp_col.rgb*streak*falloff*broken*wet*0.5*wet_sheen;
 			}
 		}
 		// Active roof lamps reflect only within the shared water mask.
@@ -122,7 +126,7 @@ void fragment() {
 			col+=wet_ray_colors[i].rgb*wet_ray_colors[i].a*wet*broken*(core*0.9+glow*0.25);
 		}
 		spec = vec3(0.9, 0.95, 1.0) * (0.08 * damp + 0.8 * wet); shine = mix(0.35, 1.0, wet);
-		if (street_preview) { spec *= 0.22; shine = mix(0.25,0.65,wet); }
+		if (street_preview) { spec *= 0.22*wet_sheen; shine = mix(0.25,0.65,wet); }
 	} else if (theme_id == 1) {
 		float vein = abs(sin(w.x * 0.012 + w.y * 0.007 + fbm(w * 0.008) * 7.0));
 		col *= 1.0 - 0.1 * smoothstep(0.97, 1.0, 1.0 - vein);
@@ -150,12 +154,13 @@ void fragment() {
 		if (distance(base.rgb, trace) < 0.1) {
 			float lane = hash(vec2(floor(w.y / 64.0), floor(w.x / 640.0)));
 			float p = fract(w.x / 420.0 - TIME * (0.35 + lane * 0.5) + lane * 5.0);
-			col += cyan * (smoothstep(0.86, 1.0, p) * 2.2 + 0.25);
+			float pulse = smoothstep(0.86, 1.0, p);
+			col += cyan * (finale_scenery ? pulse * 0.42 : pulse * 2.2 + 0.25);
 		}
 		vec3 gridc = vec3(0.086, 0.188, 0.227);
 		if (distance(base.rgb, gridc) < 0.05) {
 			float ring = fract(length(w - world_size * 0.5) / 520.0 - TIME * 0.22);
-			col += cyan * (smoothstep(0.93, 1.0, ring) * 0.9 + 0.08);
+			if (!finale_scenery) col += cyan * (smoothstep(0.93, 1.0, ring) * 0.9 + 0.08);
 		}
 		spec = vec3(0.4, 0.9, 1.0) * 0.6; shine = 0.9;
 	}

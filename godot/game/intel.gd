@@ -1,5 +1,6 @@
 extends RefCounted
-## Villain Intel: a meta currency that outlives runs (like game/unlocks.gd). Cops sometimes drop an Intel dossier;
+## Science (shown to players as "Science"; the code, save file and rules key keep the old name "intel"): a meta
+## currency that outlives runs (like game/unlocks.gd). Cops sometimes drop a Science dossier;
 ## collected dossiers remain at risk until the round is survived. Banked points can fund discovered blueprints
 ## or be assigned to shop modules to "rig the depot": every assigned point on a
 ## module raises its weight whenever offers are rolled. Points can be moved freely: removing one returns it to the
@@ -8,7 +9,8 @@ extends RefCounted
 ## Test runs keep everything in memory only (same rule as unlocks); tests that check saving set `path`/`persist`.
 
 const SAVE_PATH := "user://intel.json"
-const VERSION := 1
+const VERSION := 2
+const DEVELOPMENT_COST_MULTIPLIER := 5
 
 var path := SAVE_PATH
 var persist := true
@@ -18,6 +20,7 @@ var alloc: Dictionary = {}     # item id -> points assigned (> 0 only)
 var earned_run := 0            # points collected during the current run (cleared by begin_run)
 var pending := 0               # carried this round; banked only by surviving the round, never saved
 var investments: Dictionary = {}   # permanent blueprint funding, paid from banked unspent Intel
+var depot_reservation := ""         # funded module requested in the opening shops of each run
 
 func _init(intel_rules: Dictionary = {}, test_mode := false) -> void:
 	rules = intel_rules
@@ -101,25 +104,34 @@ func clear_all() -> bool:
 	return true
 
 func reset() -> void:
-	unspent = 0; alloc = {}; earned_run = 0; pending=0;investments={}
+	unspent = 0; alloc = {}; earned_run = 0; pending=0;investments={}; depot_reservation = ""
 	save()
+
+func set_depot_reservation(id: String) -> bool:
+	var previous := depot_reservation
+	depot_reservation = id
+	if save(): return true
+	depot_reservation = previous
+	return false
 
 func save() -> bool:
 	if not persist: return true
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null: push_warning("intel: can't write " + path); return false
-	f.store_string(JSON.stringify({"version": VERSION, "unspent": unspent, "alloc": alloc, "investments":investments}, "  "))
+	f.store_string(JSON.stringify({"version": VERSION, "unspent": unspent, "alloc": alloc, "investments":investments,
+		"depot_reservation":depot_reservation}, "  "))
 	f.flush()
 	return f.get_error() == OK
 
 func load_save() -> void:
-	unspent = 0; alloc = {}; earned_run = 0; pending=0;investments={}
+	unspent = 0; alloc = {}; earned_run = 0; pending=0;investments={}; depot_reservation = ""
 	if not FileAccess.file_exists(path): return
 	var j := JSON.new()
 	if j.parse(FileAccess.get_file_as_string(path)) != OK or not (j.data is Dictionary):
 		push_warning("intel: ignoring unreadable " + path); return
 	var v: Dictionary = j.data
 	unspent = maxi(0, int(v.get("unspent", 0)))
+	if v.get("depot_reservation") is String: depot_reservation = v.depot_reservation
 	var a: Variant = v.get("alloc", {})
 	if a is Dictionary:
 		for k in a:
@@ -129,8 +141,9 @@ func load_save() -> void:
 			unspent += n - kept
 			if k is String and kept > 0: alloc[k] = kept
 	var funded: Variant=v.get("investments",{})
+	var funding_scale := DEVELOPMENT_COST_MULTIPLIER if int(v.get("version",1)) < 2 else 1
 	if funded is Dictionary:
 		for id in funded:
 			var value: Variant=funded[id]
 			if id is String and typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) and float(value)>0.0:
-				investments[id]=int(value)
+				investments[id]=int(value)*funding_scale

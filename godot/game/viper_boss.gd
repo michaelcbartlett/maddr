@@ -38,7 +38,7 @@ static func tick(e, dt: float, speed: float) -> void:
 			else:
 				e.x = step.x; e.y = step.y
 				if e.atk_cd <= 0.0 and Geometry.circle_fraction(origin, step, target, e.r + a.P.r) >= 0.0:
-					a.hurt_player(e.dmg); e.atk_cd = 1.0
+					a.hurt_player(e.dmg, e); e.atk_cd = 1.0
 				a.part(e.x, e.y - 10, 0, 0, 0.16, COLOR, 5)
 				if step.distance_to(goal) < 1.0:
 					e.zig_cursor += 1
@@ -63,7 +63,7 @@ static func destroy(a, missile: Dictionary) -> void:
 	if missile.t <= 0.0: return
 	missile.t = 0.0
 	a.poof(missile.x, missile.y, COLOR, 9, 100, 3)
-	a.booms.append({"x":missile.x, "y":missile.y, "r":22.0, "t":0.2, "col":COLOR})
+	a.blast_visual(Vector2(missile.x, missile.y), 22.0, COLOR, &"metal", 0.2)
 	a.snd("break")
 
 static func intercept(a, start: Vector2, finish: Vector2, width: float) -> void:

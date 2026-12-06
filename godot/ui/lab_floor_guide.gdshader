@@ -39,7 +39,7 @@ void fragment() {
 	// would cut across the props, so the guide only marks the open floor.
 	float open_floor = 1.0 - smoothstep(405.0, 435.0, p.y);
 	float rim = exp(-pow(d / 4.0, 2.0)) * (0.45 + 0.55 * near) * pulse * open_floor;
-	float halo = exp(-pow(max(-d, 0.0) / 22.0, 2.0)) * step(d, 0.0) * 0.16;
+	float halo = exp(-pow(abs(d) / 22.0, 2.0)) * (1.0 - smoothstep(-2.0, 6.0, d)) * open_floor * 0.16;
 	vec3 glow = vec3(0.3, 0.92, 1.0) * (rim + halo);
 	float dark = outside * 0.42;
 	// Premultiplied: darken behind, add glow on top.

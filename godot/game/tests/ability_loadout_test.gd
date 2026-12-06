@@ -44,7 +44,7 @@ func _run() -> void:
 	check(scene.state == "abilities" and paused and scene.ability_s.visible, "Tab opens a paused mid-wave ability screen")
 	check(arena.visible and arena.P.hp == 17 and arena.wave_t == 12.5, "the same arena, health and wave timer remain in place")
 	check(scene.ability_s._buttons.size() == 6, "every owned ability offers both X and Y assignments")
-	check(scene.ability_s.slots_l.text.contains("Grenade") and scene.ability_s.slots_l.text.contains("Tesla Coil"), "current slot assignments are named")
+	check(scene.ability_s.slots_l.text.contains("Chem Beaker") and scene.ability_s.slots_l.text.contains("Tesla Coil"), "current slot assignments are named")
 	check(root.gui_get_focus_owner() is Button and scene.ability_s.is_ancestor_of(root.gui_get_focus_owner()), "opening gives the controller a live menu action")
 	check(arena.consumables.cooldowns == cooldowns and arena.action_cooldown == boss_cooldown, "opening never resets ability cooldowns")
 	var swap: Button = scene.ability_s._buttons["tesla_coil:x"]

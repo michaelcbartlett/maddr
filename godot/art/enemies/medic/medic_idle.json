@@ -3,8 +3,8 @@
   "native": true,
   "kind": "medic",
   "animation": "idle",
-  "frame_width": 77,
-  "frame_height": 107,
+  "frame_width": 82,
+  "frame_height": 106,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    38,
-    96
+    39,
+    94
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "601-paramedic-male-idle",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\601-paramedic-male-idle\\141112_00001_audio.mp4",
-  "source_sha256": "9882c445beb5a78c18826e8b225d5743660fbc04626576c2e611042a3fd156c1",
+  "source_clip": "801-illustrated-medic-male-idle",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\801-illustrated-medic-male-idle\\101732_00001_audio.mp4",
+  "source_sha256": "5a6a3896f9eda4e29f2f57c55b3b667bec1ea1b87cb488442c60a9dd06583fcd",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "14787071ca1ad3c5b657253e",
-    "a980f1bb4f82832e19111114",
-    "02264c030b4b8c9cb0ce20bd",
-    "5e125ebea095e395cef0db3f",
-    "3d0cd3adba027837797dc867",
-    "ce6e3020be26b7ba0317bf91",
-    "daf045a355d3edfbf82ef683",
-    "be9ef120edad147526892acc",
-    "54ea6aa55c7d8b7ef15caba5",
-    "13be553f115e0f93e6ed8081",
-    "d55909f5b52e7d8e0f0ab708",
-    "d5aeac27f20a964fd040dfc3",
-    "b76dc85fa9bb7f3e79dfa3ba",
-    "d31a96b846a33b57f2a073c9",
-    "92ba2565474e477f868fef41",
-    "11d417a1c81db148830c9601"
+    "16c9e85b8d5c4863d7c25c92",
+    "d7667ff5d58ec98f47c5cc10",
+    "a250fa781b48b1f65db22121",
+    "db21237550f023e0393ff72d",
+    "1903399c8be2a896087d74ff",
+    "c99b528a97b1b2674434c0b8",
+    "73ef80bdf4bab78f2ff52d4b",
+    "439e2316870dc4f19acf56f7",
+    "c6d29a134cf5bb4b7b85f372",
+    "a21769ce977f2f1ff4e72c5c",
+    "0d4e9332ea05364dff46cea3",
+    "3c81c5b4a4dcf6aa1f683854",
+    "76ff765bb3466983a7f54e86",
+    "f960fc271f4309c8b42cd535",
+    "1e78ba63fab25112179677fa",
+    "4f36539492363eac3a474552"
   ]
 }

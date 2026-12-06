@@ -3,8 +3,8 @@
   "native": true,
   "kind": "police_captain",
   "animation": "walk",
-  "frame_width": 98,
-  "frame_height": 110,
+  "frame_width": 96,
+  "frame_height": 112,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    52,
-    99
+    48,
+    100
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "502-police-captain-walk",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\502-police-captain-walk\\042315_00001_audio.mp4",
-  "source_sha256": "f989eae57902728378afd8ab61565b86520cd44ba28f43f3e0a0c5673022c7cf",
+  "source_clip": "745-illustrated-police-captain-walk",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\745-illustrated-police-captain-walk\\232617_00001_audio.mp4",
+  "source_sha256": "5bfe0d23a330e323a73b9490794a1813f2ebc80b0c53f9d9ec791474b75a33cf",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "fc8f17925dc1ae30f305d61e",
-    "964d4d83fc6fb26ae776f530",
-    "509e6921fcb597219275382e",
-    "751040f219ef64bf120cb61e",
-    "e8d53c345846ef30e0ea86c6",
-    "1b225236686511520f835a5e",
-    "20be1d8b2fa69eff330e0a68",
-    "bc53944ced7013b4c321290e",
-    "d3c5c6f6641c4c4c8df13c22",
-    "d03fb3f691a94700341a8d66",
-    "65d355633519e47483ce20e2",
-    "b94824d4a4c24858e109857a",
-    "3e79641a20c6ffe388c9569a",
-    "ba7688b47c8294ca565c97a9",
-    "7996ce6bbdb78c065598ce50",
-    "b700c8f5a08675847f2b979c"
+    "7ba1f84831ac6023c4f764a5",
+    "776c6a8a4932b5447a6d55f1",
+    "95efa5a68c05353ee335d7d3",
+    "50079bf123b7734594ced13b",
+    "a3dab2f5ccc584639770d5f3",
+    "f25b23c4f4bf8855776ed7f6",
+    "a90b93bf9f8c3d9c297dd91e",
+    "865c2cb529420785df918465",
+    "19c7c08335aba672b7bd11fc",
+    "2061fcadef27bb5c67b91921",
+    "d06928442ef03d9af0d05eb8",
+    "06a28e4ab0709feebd1e2636",
+    "beb41b676b2e0918ac20c05e",
+    "bb2cc9317c46babe7c3b4335",
+    "20450b5719840d83200ba8a8",
+    "fe9e0f2ab1b459f7a62778ff"
   ]
 }

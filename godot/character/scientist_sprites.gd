@@ -277,11 +277,19 @@ static func front_frame(source: Dictionary, moving: bool) -> Dictionary:
 
 static var _reactions: Dictionary = {}
 const REACTION_FPS := {"tazed":18.0,"burn":14.0,"hurt":18.0,"cackle":24.0}
+
+static func reaction_frame_index(name: String, time: float) -> int:
+	var count := int(data().get("reactions",{}).get(name,0))
+	if count == 0: return -1
+	var index := int(time*float(REACTION_FPS[name]))
+	return mini(index,count-1) if name == "hurt" else posmod(index,count)
+
 ## A full-body reaction frame, or null when that art is not present. "hurt" holds its last frame.
 static func reaction(name: String, time: float) -> Texture2D:
-	var count := int(data().get("reactions",{}).get(name,0))
-	if count == 0: return null
+	var index := reaction_frame_index(name,time)
+	if index < 0: return null
 	if not _reactions.has(name):
+		var count := int(data().reactions[name])
 		var sheet: Image = (load(DIR+name+".png") as Texture2D).get_image(); sheet.decompress()
 		var normals: Image = null
 		if ResourceLoader.exists(DIR+name+"_n.png"):
@@ -296,8 +304,7 @@ static func reaction(name: String, time: float) -> Texture2D:
 			texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			list.append(texture)
 		_reactions[name] = list
-	var index := int(time*float(REACTION_FPS[name]))
-	return _reactions[name][mini(index,count-1) if name == "hurt" else posmod(index,count)]
+	return _reactions[name][index]
 
 static func xray(frame_data: Dictionary) -> Texture2D:
 	if frame_data.has("native_xray"): return frame_data.native_xray

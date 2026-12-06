@@ -22,7 +22,7 @@ func _run() -> void:
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)
 	scene._enter_lab(); scene.lab_s.weapon_bench.emit(); await process_frame
-	run.unlocks.unlocked.append_array(["ammo:bullet","ammo:razor"]);scene.design_s.refresh();await process_frame
+	run.unlocks.unlocked.append_array(["ammo:bullet","ammo:razor"]);run.unlocks.prefunded.append_array(["ammo:bullet","ammo:razor"]);scene.design_s.refresh();await process_frame
 	var card: Button = scene.design_s.ammo_box.get_child(2)
 	card.grab_focus(); await process_frame
 	await _tap(JOY_BUTTON_A)
@@ -50,10 +50,10 @@ func _run() -> void:
 	await _tap(JOY_BUTTON_A)
 	_check(scene.state == "play", "A activates the highlighted difficulty choice")
 	scene._on_cleared(); await process_frame
-	run.scrap = 1000; run.offers = [{"it":run.ITEM.bionic_arm,"price":10,"sold":false}, {"it":run.ITEM.bionic_arm,"price":10,"sold":false}]
+	run.scrap = 1000; run.offers = [{"it":run.ITEM.fins,"price":10,"sold":false}, {"it":run.ITEM.fins,"price":10,"sold":false}]
 	scene.shop_s.refresh(); await process_frame; scene.shop_s.focus_default()
 	await _tap(JOY_BUTTON_A)
-	_check(run.CNT.get("bionic_arm",0) == 1 and run.scrap == 990, "A buys the focused shop offer exactly once")
+	_check(run.CNT.get("fins",0) == 1 and run.scrap == 990, "A buys the focused shop offer exactly once")
 	await process_frame
 	scene.shop_s.next_btn.grab_focus(); await _tap(JOY_BUTTON_A)
 	_check(scene.state == "play", "A starts the next wave when that button is highlighted")

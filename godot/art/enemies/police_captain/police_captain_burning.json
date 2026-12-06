@@ -3,8 +3,8 @@
   "native": true,
   "kind": "police_captain",
   "animation": "burning",
-  "frame_width": 104,
-  "frame_height": 109,
+  "frame_width": 112,
+  "frame_height": 106,
   "frame_count": 16,
   "fps": 12,
   "holds": [
@@ -26,8 +26,8 @@
     1
   ],
   "origin": [
-    55,
-    97
+    50,
+    95
   ],
   "anchors": [
     {
@@ -513,9 +513,9 @@
   ],
   "loop": true,
   "normal_mode": "moge-2",
-  "source_clip": "513-police-captain-burning",
-  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\513-police-captain-burning\\090723_00001_audio.mp4",
-  "source_sha256": "5bd2f9b3846240103a052d457cbc1950c3eaf1eaf0274f415c708a6dc3e325fd",
+  "source_clip": "761-illustrated-police-captain-burning",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\761-illustrated-police-captain-burning\\005202_00001_audio.mp4",
+  "source_sha256": "b83f102e586cab21360b227e48f1aa05708dd14fc6d75d3666bdd930d40b7d9e",
   "source_frames": [
     30,
     32,
@@ -535,21 +535,21 @@
     60
   ],
   "normal_frame_keys": [
-    "687ad1e05a9095333c245556",
-    "cd034706b2c8cfdf553e8666",
-    "be998c402aba272982d638af",
-    "abf1572df4c361704aa26e94",
-    "5504906628ef39771a1d9c79",
-    "4ec87baa9d670f760e4ddada",
-    "8f4e7b5529b520e38de19221",
-    "025daeb39f7e40d29f15479f",
-    "81f6e8699b8b9d4a6b8ba447",
-    "21dabca4da15be8a1042885d",
-    "f48e3df0b5aff6b3ea807ce8",
-    "61a474c8eb44926ea4585410",
-    "d9231edd7888dd6ea7800a04",
-    "aca39a0c8c2a7c9f5523ace6",
-    "cbf1561b36313a063a11bec5",
-    "bd68dcb10e1fe883e4841a8e"
+    "20bf06ac7a12c7446e4f01e7",
+    "d8bf986b9abf09b45c9652ab",
+    "779115b518d05d5efce2daea",
+    "f9d80b2d04513daec27d927f",
+    "a9fb72014140c37a91fb98d2",
+    "72bd2d867e83319ea34138e3",
+    "86527a37daefa07d6708b891",
+    "283f8a0f22d61a7a57cb3853",
+    "5b3067da2c6eb91bbc430c4c",
+    "fb4a70cad8dc6b57edbb6382",
+    "e19ee9934f81d7edb6ceb13b",
+    "f5723b68f786a8232345a825",
+    "a871ec27f112b45db36c1225",
+    "7857e4aceaae5e5150fd0725",
+    "0e00e35ee186d333ea7a1591",
+    "667caa1d82a51e1e93f7e043"
   ]
 }

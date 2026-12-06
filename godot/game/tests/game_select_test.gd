@@ -35,10 +35,14 @@ func _run() -> void:
 	var run=root.get_node("Run");run.save_slots=reload
 	_check(run.select_save_slot(1) and run.unlocks.best_wave==8 and run.intel.unspent==14,"Run binds the imported unlock and Intel files")
 	run.unlocks.note_wave(10);run.intel.collect(3)
+	var checkpoint := {"version":1,"screen":"play","run":{"wave":10}}
+	_check(reload.summary(1).used and reload.save_resume(checkpoint), "writing current unlock metadata does not block checkpoint saves")
 	_check(run.select_save_slot(2),"a second game can be opened")
 	_check(run.unlocks.best_wave==0 and run.intel.total()==0 and run.unlocks.highest_difficulty==1,"new slots have independent progression")
 	run.unlocks.note_wave(4);run.intel.collect(5)
 	_check(run.select_save_slot(1) and run.unlocks.best_wave==10 and run.intel.unspent==17,"switching back restores Game 1 progress")
+	_check(reload.resume_games().any(func(game):return int(game.slot)==1 and game.checkpoint.run.wave==10), "a restarted reader finds the run beside the newer unlock metadata")
+	reload.clear_resume()
 	_check(run.select_save_slot(2) and run.unlocks.best_wave==4 and run.intel.unspent==5,"Game 2 keeps its own progress")
 	_check(FileAccess.get_file_as_string(saves.legacy_directory.path_join("unlocks.json"))==JSON.stringify(old_unlocks),"new progress never overwrites the original flat save")
 	_write(saves.slot_path(3),{"version":999})

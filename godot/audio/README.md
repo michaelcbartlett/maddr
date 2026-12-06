@@ -21,4 +21,4 @@ Replace a recording with a file of the same name and format, then relaunch the g
 | Menus and transitions | ui, select, reroll, buy1, buy2, clear1, clear2, win, lose, logo, logo2 |
 | Melee and fallback recordings | punch, stab, slash, whip. Recorded knife and sword variants take precedence over stab and slash when used. |
 
-The numbered weapon recordings and weather recordings include original source credits in their folders. Keep the existing mix levels in mind when auditioning replacements. Godot manages the adjacent `.import` metadata.
+The effect, numbered weapon and weather recordings include original source credits in their folders. `clear2` and `logo2` are intentionally silent because `clear1` and `logo` carry the full sting. Keep the existing mix levels in mind when auditioning replacements. Godot manages the adjacent `.import` metadata.

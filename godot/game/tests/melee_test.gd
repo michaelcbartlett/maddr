@@ -8,7 +8,7 @@ var failures := 0
 
 func _initialize() -> void: call_deferred("_run")
 
-## Whip primary + Bionic Arm can buy the Mad Katana as the automatic secondary (dual wield). The katana
+## Whip primary + Bionic Arm can buy the Bionic Sword as the automatic secondary (dual wield). The sword
 ## offer is gated only by scrap, priced like every offer by wave, and the shop says how much is missing.
 func _test_dual_wield_shop() -> void:
 	scene._show("title")
@@ -16,7 +16,7 @@ func _test_dual_wield_shop() -> void:
 	run.build.items = ["bionic_arm", "extender", "knuckles", "servos"]; run.build.off = null; run.recompute()
 	_check(run.has_primary_melee() and run.item_available(run.ITEM.katana), "katana arm offer is available with a whip primary and a bare Bionic Arm")
 	var price: int = run.wave_price(run.ITEM.katana.c)
-	_check(price == roundi(62 * (1.0 + run.RULES.shop.price_growth * 8)), "wave 9 katana price is the normal wave scaling of its base cost (%d)" % price)
+	_check(price == roundi(62 * (1.0 + run.RULES.shop.price_growth * 7)), "shop 8 sword price is the normal wave scaling of its base cost (%d)" % price)
 	run.scrap = 9; run.offers = [{"it": run.ITEM.katana, "price": price, "sold": false}, {"it": run.ITEM.cell, "price": run.wave_price(run.ITEM.cell.c), "sold": false}]
 	scene.shop_s.refresh(); scene._show("shop"); await process_frame
 	for card in scene.shop_s.offers_box.get_children():
@@ -37,8 +37,8 @@ func _test_dual_wield_shop() -> void:
 	scene.shop_s.swap_btn.pressed.emit(); await process_frame
 	_check(run.primary_melee_spec().kind == "katana" and run.melee_spec().kind == "whip", "Swap hands makes the katana primary and the whip the auto secondary")
 	_check(run.primary_weapon_id() == "katana" and run.arm_off().kind == "whip" and run.weapon_name().ends_with("Sword"), "the villain draws and names the swapped hands")
-	_check(run.build.items == items_before and run.build.ammo == ammo_before and run.sell_price("katana") == roundi(62 * (1.0 + run.RULES.shop.price_growth * 8) * 0.45), "swapping hands changes no ownership or sale values")
-	_check(scene.shop_s.secondary_l.text.contains("MAIN · Mad Katana") and scene.shop_s.secondary_l.text.contains("ARM · Shock Whip"), "shop shows which weapon is in each hand")
+	_check(run.build.items == items_before and run.build.ammo == ammo_before and run.sell_price("katana") == floori(price * run.SELL_RATE), "swapping hands preserves ownership and sale values")
+	_check(scene.shop_s.secondary_l.text.contains("MAIN · Bionic Sword") and scene.shop_s.secondary_l.text.contains("ARM · Shock Whip"), "shop shows which weapon is in each hand")
 	_check(root.gui_get_focus_owner() == scene.shop_s.swap_btn, "the controller stays on Swap hands")
 	scene.shop_s.swap_btn.pressed.emit(); await process_frame
 	_check(run.primary_melee_spec().kind == "whip" and run.melee_spec().kind == "katana", "pressing again swaps back")
@@ -47,7 +47,7 @@ func _test_dual_wield_shop() -> void:
 	run.build.items.append("time_freeze"); run.build.off = {"kind": "time_freeze"}; run.recompute()
 	_check(not run.can_swap_hands() and run.primary_melee_spec().kind == "whip", "a utility on the arm leaves the primary in the main hand")
 	scene.shop_s.refresh(); await process_frame
-	_check(scene.shop_s.arm_btn.visible and scene.shop_s.arm_btn.text.contains("Mad Katana"), "the arm button offers to mount the owned katana")
+	_check(scene.shop_s.arm_btn.visible and scene.shop_s.arm_btn.text.contains("Bionic Sword"), "the arm button offers to mount the owned sword")
 	scene.shop_s.arm_btn.pressed.emit(); await process_frame
 	_check(run.build.off.kind == "katana" and not run.hands_swapped() and run.melee_spec().kind == "katana", "mounting re-equips the katana on the Bionic Arm")
 	_check(root.gui_get_focus_owner() == scene.shop_s.arm_btn, "the controller stays on the arm button")
@@ -89,7 +89,7 @@ func _cop(dx: float, dy := 0.0):
 func _swing() -> void:
 	for i in 60:
 		a._update_melee(1.0 / 60.0)
-		if a.P.melee_hit and a.P.melee_t <= 0.0: return
+		if not a._secondary_swing_hits.is_empty() and a.P.melee_t <= 0.0: return
 
 func _primary(kind: String, items: Array = []) -> void:
 	_start(items)
@@ -202,6 +202,11 @@ func _run() -> void:
 	# Archived mechanics still have coverage; normal gameplay keeps these disabled.
 	ProjectSettings.set_setting("game/melee_enabled",true)
 	run = root.get_node("Run")
+	for id in ["knife", "whip", "katana", "servos", "extender", "knuckles", "berserker", "cell", "bellows", "venom", "geiger", "payraise", "windings"]:
+		run.unlocks.unlocked.append("item:" + id)
+		run.unlocks.prefunded.append("item:" + id)
+	run.unlocks.unlocked.append("ammo:katana")
+	run.unlocks.prefunded.append("ammo:katana")
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)
 
@@ -211,7 +216,7 @@ func _run() -> void:
 	_start(["bionic_arm"])
 	for id in ["knife", "whip", "katana", "servos", "extender", "knuckles"]:
 		_check(run.item_available(run.ITEM[id]), "%s is offered once the arm is owned" % id)
-	_check(run.melee_spec().reach == 58.0, "bare arm keeps the fist")
+	_check(run.melee_spec().is_empty(), "bare arm has only the shove action")
 
 	# per-weapon cooldowns
 	for kind in ["knife", "whip", "katana"]:
@@ -266,7 +271,7 @@ func _run() -> void:
 	_check(is_equal_approx(up.reach, base.reach * 1.2), "telescoping forearm adds 20% reach")
 	_check(is_equal_approx(up.dmg, base.dmg * 1.25), "brass knuckles add 25% melee damage")
 	_start(["bionic_arm", "servos"])
-	_check(run.melee_spec().cd < 0.72, "melee upgrades also apply to the bare fist")
+	_check(run.melee_spec().is_empty(), "melee upgrades leave the unmounted arm shove-only")
 
 	# damage-type amplifiers gate on their effect and scale it
 	_start([])

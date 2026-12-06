@@ -19,7 +19,7 @@ song from 0:00 to about 1:35, then fades the music out over the last two bars, 1
 
 | Time | Shot | Suggested on-screen text |
 |---|---|---|
-| 0:00.1 – 0:06.6 | AngryRatGames logo animation: the rat fights the ninjas, then a close-up of its angry face | **AngryRatGames**, popping in at about 0:04.3 when the face fills the frame. This is where the game puts it. Optional small line underneath, 0:05.0: "presents" |
+| 0:00.1 – 0:06.6 | Studio logo animation: the rat fights the ninjas, then a close-up of its angry face | **Carakal Games**, popping in at about 0:04.3 when the face fills the frame. This is where the game puts it. |
 | 0:06.6 – 0:13.2 | Night street, rain. The doctor strolls in; cops and detectives close in; he opens fire at 0:09.9 | 0:07.0: "THE POLICE HAVE YOU SURROUNDED." · 0:09.9, on the first shot: "GOOD." |
 | 0:13.2 – 0:16.5 | Bank close-up: Auto-Repeater lasers down the red carpet | none, let the lasers breathe. Or 0:13.2: "BUILD A" |
 | 0:16.5 – 0:23.0 | Gun build: a new part bolts onto the gun on every beat (16 parts) | 0:16.5: "DOOMSDAY WEAPON" · 0:19.8: "ONE PART AT A TIME" · 0:21.4: "(MOSTLY BY THEFT)", small |

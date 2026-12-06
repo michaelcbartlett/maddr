@@ -2,8 +2,9 @@ extends Node
 ## Window weather owns its own sound and clock, independent of combat and clone timing.
 const RAIN_PATH="res://audio/weather/rain_loop.ogg"
 const THUNDER_PATH="res://audio/weather/thunder.ogg"
+const LabRoom=preload("res://ui/lab_environment.gd")
 var room: Control
-var plates: Array[TextureRect]=[]
+var scenery: LabRoom
 var rain: AudioStreamPlayer
 var thunder: AudioStreamPlayer
 var clock:=0.0
@@ -53,7 +54,4 @@ func tick(dt: float) -> void:
 	_sync()
 
 func _sync() -> void:
-	for plate in plates:
-		var material:=plate.material as ShaderMaterial
-		material.set_shader_parameter("storm_clock",clock)
-		material.set_shader_parameter("storm_flash",flash_power())
+	scenery.set_weather(clock,flash_power())

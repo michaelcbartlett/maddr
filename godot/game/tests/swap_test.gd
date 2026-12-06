@@ -103,7 +103,7 @@ func _run() -> void:
 	run.sell("part:frame")
 	_check(run.FRAMES[run.build.frame].id == "pistol", "selling the frame restores the Ray Pistol")
 	# ---- unlocked start: parts swap back to that start, and Laser / Pistol can be bought ----
-	run.new_run(); run.unlocks.unlocked.append("ammo:bullet")
+	run.new_run(); run.unlocks.unlocked.append("ammo:bullet"); run.unlocks.prefunded.append("ammo:bullet")
 	_check(run.set_start("ammo", 1) and run.ammo_id() == "bullet", "unlocked Bullets start")
 	run.offers = [_offer("part_ammo_laser")]; run.scrap = 1000
 	_check(run.item_available(run.offers[0].it) and run.buy(0) and run.ammo_id() == "laser", "a Bullets start can buy the Laser")
@@ -148,7 +148,7 @@ func _run() -> void:
 	run.new_run(); run.unlocks.unlocked.erase("item:lens")
 	_check(run.S.beam == 0 and not run.item_available(run.ITEM.lens), "no lens before the meta unlock")
 	_check(not run.item_available(run.ITEM.sustain), "Sustained Beam needs the lens first")
-	run.unlocks.unlocked.append("item:lens")
+	run.unlocks.unlocked.append("item:lens"); run.unlocks.prefunded.append("item:lens")
 	_check(run.item_available(run.ITEM.lens), "unlocked lens is offered with a laser equipped")
 	run.offers = [{"it": run.ITEM.lens, "price": 1, "sold": false}]; run.scrap = 10
 	_check(run.buy(0) and run.S.beam == 1 and not run.item_available(run.ITEM.lens), "buying the lens makes lasers beams (one copy)")

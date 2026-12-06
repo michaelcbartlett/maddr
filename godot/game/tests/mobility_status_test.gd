@@ -14,6 +14,7 @@ func _run():
 		for effect in Status.COLORS:
 			var id: String=prefix+"_"+String(effect).to_lower()
 			check(run.ITEM.has(id),id+" is a purchasable item")
+			run.unlocks.unlocked.append("item:" + id); run.unlocks.prefunded.append("item:" + id)
 			run.build.items=[id];run.recompute()
 			check(float(run.S[prefix+effect])>0.0 and run.item_available(run.ITEM[id]),id+" contributes stats and is available")
 	run.build.items=["shove_burn","shove_poison","shove_frost","shove_shock","shove_radiation"];run.recompute()
@@ -38,9 +39,11 @@ func _run():
 	a.dash.press()
 	for i in 20:a.dash.update(a,1.0/60.0,Vector2.RIGHT,0,false,false)
 	check(a.dash.trails.size()==1 and e.poison_s==1 and e.rad_s==1,"dash leaves a continuous trail and applies each effect only once per target")
+	a.dash.update(a,1.55,Vector2.ZERO,0,false,false)
 	var late=a.make_enemy("cop",850,560);late.hp=500;late.max_hp=500
 	a.dash.update(a,0.1,Vector2.ZERO,0,false,false)
-	check(late.poison_s==1 and late.rad_s==1,"walking into a lingering trail applies statuses")
+	check(late.poison_s==1 and late.rad_s==1,"walking into a trail after its old expiry still applies statuses")
+	check(a.dash.GHOST_LIFE > 0.28, "phase afterimages fade for longer")
 	a.dash.update(a,2.0,Vector2.ZERO,0,false,false)
 	check(a.dash.trails.is_empty(),"trail expires")
 	a.dash.reset();check(a.dash.trails.is_empty(),"wave reset clears trails")

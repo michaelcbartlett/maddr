@@ -26,6 +26,11 @@ func _run() -> void:
 	for i in 4:await process_frame
 	check(scene.state=="game_select","New Game opens the four-slot picker")
 	await scene._select_game(2);run.wave=4;run.scrap=123;run.build.items.append("offhand");run.recompute();scene._start_wave()
+	var layout: Array = scene.arena.arena_level.props.map(func(p): return [p.kind, p.rect])
+	var wave_theme: Dictionary = scene.arena.arena_level.theme.duplicate()
+	var arrival: Vector2 = scene.arena.arena_level.spawn
+	var opening_delays: Array = []
+	for i in 4: opening_delays.append(scene.arena._next_spawn_delay())
 	scene.arena.P.hp=13;scene.arena.P.x=312;scene.arena.wave_t=9
 	var enemy=scene.arena.make_enemy("cop",500,500)
 	scene._show("paused");scene._return_to_title()
@@ -36,7 +41,11 @@ func _run() -> void:
 	check(is_instance_valid(enemy) and scene.arena.enemies.has(enemy),"Continue retains live enemies")
 	# Serialize through the real atomic profile writer, then reconstruct all scene/run state.
 	var disk=Slots.new(true);disk.persist=true;disk.directory="res://test-results/continue-selftest_%d"%Time.get_ticks_usec();disk.legacy_directory=disk.directory
-	check(disk.activate(2) and disk.save_resume(scene._wave_checkpoint),"wave checkpoint writes successfully")
+	check(disk.activate(2),"persistent profile opens")
+	var unlocks=load("res://game/unlocks.gd").new(run.RULES.unlocks,true)
+	unlocks.path=disk.slot_path(2,"unlocks.json");unlocks.persist=true
+	unlocks.unlocked=["item:phase_extender"];unlocks.prefunded=["item:phase_extender"]
+	check(unlocks.save() and disk.save_resume(scene._wave_checkpoint),"wave checkpoint writes beside the current unlock schema")
 	scene.free()
 	var reload=Slots.new(true);reload.persist=true;reload.directory=disk.directory;reload.legacy_directory=disk.directory
 	run.save_slots=reload;run._slot_memory.clear();run.new_run()
@@ -45,6 +54,11 @@ func _run() -> void:
 	await scene._continue_game()
 	check(scene.state=="play" and run.save_slots.active_slot==2 and run.wave==4 and run.scrap==123 and run.build.items.has("offhand"),"disk Continue skips slot selection and restores wave, money and build")
 	check(scene.arena.wave_t==run.wave_len(4),"reopened combat resumes at the wave checkpoint")
+	check(layout == scene.arena.arena_level.props.map(func(p): return [p.kind, p.rect]), "disk Continue restores the generated street layout")
+	check(wave_theme == scene.arena.arena_level.theme and arrival == scene.arena.arena_level.spawn, "disk Continue restores the district arrival and weather")
+	var restored_delays: Array = []
+	for i in 4: restored_delays.append(scene.arena._next_spawn_delay())
+	check(opening_delays == restored_delays, "disk Continue restores the wave's reinforcement cadence")
 	check(int(run.save_slots.summary(2).runs_started)==0,"Continue does not count as a new run")
 	scene._on_cleared();run.scrap=77;run.offers[0].sold=true;scene._return_to_title()
 	var shop_checkpoint: Dictionary=run.save_slots.summary(2).resume

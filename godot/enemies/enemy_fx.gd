@@ -2,6 +2,7 @@ extends Node2D
 ## Emissive (unlit, additive) overlays for one enemy: boss power effects, stun stars, mind-control
 ## swirl and drone beacons. Drawn as a child of the Enemy node so it follows it and sorts with it.
 const Sheets = preload("res://enemies/enemy_sheets.gd")
+const DRONE_LAMP := Color("#ff705d")
 static var _material: CanvasItemMaterial
 var enemy
 
@@ -21,11 +22,19 @@ func _draw() -> void:
 	var sheet := EnemyArt.sheet(EnemyView.sprite_key(e))
 	draw_fx(self, sheet, g.state, g.frame, Vector2(0, sheet.foot - g.lift) + g.jitter, e.face, e.A.time if e.A else 0.0,
 		{"hero": e.hero, "ally": e.ally, "type": e.type, "laser": e.laser, "frozen": e.frozen_t > 0.0 or e.time_lock > 0.0,
-		"swing": e.action_t if e.action_phase == "swing" else -1.0})
+		"swing": e.action_t if e.action_phase == "swing" else -1.0, "drone_scale": EnemyView._squash(e) if e.type == "drone" else Vector2.ONE})
 
 static func _w(sheet: Dictionary, st: String, fi: int, name: String, at: Vector2, face: int, fallback := Vector2(0, -30)) -> Vector2:
 	var a := Sheets.anchor(sheet, st, fi, name, fallback)
 	return at + Vector2(a.x * face, a.y)
+
+static func drone_lens(sheet: Dictionary, state: String, frame: int, face: int) -> Vector2:
+	# The lens sits beneath the authored chassis anchor on the current pursuit drone.
+	var pod := Sheets.anchor(sheet, state, frame, "chest", Vector2(7, -31))
+	return Vector2((pod.x - 1.0) * face, pod.y + 10.0)
+
+static func drone_pulse(t: float, at_x: float) -> float:
+	return 0.72 + 0.28 * sin(t * 6.3 + at_x * 0.014)
 
 ## Shared with the gallery. `info` keys: hero, ally, type, laser, frozen.
 static func draw_fx(ci: CanvasItem, sheet: Dictionary, st: String, fi: int, at: Vector2, face: int, t: float, info: Dictionary) -> void:
@@ -42,14 +51,17 @@ static func draw_fx(ci: CanvasItem, sheet: Dictionary, st: String, fi: int, at: 
 		for k in 6:
 			var a2 := t * 6.0 + k * TAU / 6.0
 			ci.draw_rect(Rect2((head2 + Vector2(cos(a2) * 7.0, -14 + sin(a2) * 2.0)).round(), Vector2(2, 1)), Color("#d07bff", 0.8))
-	if info.get("type", "") == "drone" and st != "death" and not frozen:
-		# emissive beacon over the baked light bar: alternating red / blue with a soft halo
-		var on := sin(t * 8.0) > 0.0
-		var top := at + Vector2(0, -30)
-		var lamp := top + (Vector2(-2, 1) if on else Vector2(3, 1))
-		var col := Color("#ff2a2a") if on else Color("#2a6aff")
-		ci.draw_circle(lamp, 5.0, Color(col, 0.22)); ci.draw_circle(lamp, 2.5, Color(col, 0.5))
-		ci.draw_rect(Rect2(top + (Vector2(-4, 0) if on else Vector2(1, 0)), Vector2(4, 2)), col)
+	if info.get("type", "") == "drone" and not st.begins_with("death") and not frozen:
+		var scale: Vector2 = info.get("drone_scale", Vector2.ONE)
+		var pulse := drone_pulse(t, ci.get_global_transform().origin.x + at.x)
+		var lamp := at + drone_lens(sheet, st, fi, face) * scale
+		var halo := Vector2(18, 14) * scale
+		ci.draw_texture_rect(LightPool.light_tex(), Rect2(lamp - halo, halo * 2.0), false, Color(DRONE_LAMP, 0.65 * pulse))
+		ci.draw_circle(lamp, 2.4 * scale.x, Color("#ffe0bc", 0.84 * pulse), true, -1.0, true)
+		for offset in [Vector2(-25, -12), Vector2(30, -5)]:
+			var marker := lamp + Vector2(offset.x * face, offset.y) * scale
+			ci.draw_circle(marker, 5.5 * scale.x, Color("#ffb95f", 0.23 * pulse))
+			ci.draw_circle(marker, 1.6 * scale.x, Color("#ffe3a1", 0.82 * pulse))
 	var swing: float = info.get("swing", -1.0)
 	# Her authored combo already shows the wind-up; a round hand glow reads as an extra object.
 	if swing >= 0.0 and not frozen and sheet.kind != "cop_female":

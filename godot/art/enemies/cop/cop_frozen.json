@@ -1,1 +1,60 @@
-{"format": "enemy-edited-clip-v1", "native": true, "kind": "cop", "animation": "frozen", "frame_width": 176, "frame_height": 116, "frame_count": 1, "fps": 1, "holds": [1], "origin": [98, 108], "anchors": [{"head": [0, -64], "eye": [10, -58], "eye_far": [3, -58], "chest": [0, -34], "hand_n": [20, -32], "hand_f": [-16, -28], "muzzle": [33.6, -44.0]}], "loop": false, "normal_mode": "moge-2", "source_clip": "113-cop-frozen", "source_frames": [70]}
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "cop",
+  "animation": "frozen",
+  "frame_width": 82,
+  "frame_height": 100,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    40,
+    89
+  ],
+  "anchors": [
+    {
+      "head": [
+        12.8,
+        -64.0
+      ],
+      "eye": [
+        17.6,
+        -57.599999999999994
+      ],
+      "eye_far": [
+        9.6,
+        -57.599999999999994
+      ],
+      "chest": [
+        0,
+        -33.6
+      ],
+      "hand_n": [
+        20.0,
+        -32.0
+      ],
+      "hand_f": [
+        -16.0,
+        -28.0
+      ],
+      "muzzle": [
+        33.6,
+        -44.0
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "712-illustrated-cop-frozen",
+  "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\712-illustrated-cop-frozen\\165155_00001_audio.mp4",
+  "source_sha256": "117c5c6f08224b374ac95975a8b78c792cf4e92958344b768a40c28f2da78dc4",
+  "source_frames": [
+    50
+  ],
+  "normal_frame_keys": [
+    "fce72a217b34cfd964148a7a"
+  ]
+}

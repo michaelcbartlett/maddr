@@ -44,6 +44,8 @@ const RainyStreet = preload("res://levels/rainy_street.gd")
 const ParkedVehicle = preload("res://levels/parked_vehicle.gd")
 const CityDistricts = preload("res://levels/city_districts.gd")
 const BankHall=preload("res://levels/bank_hall.gd")
+const Prison = preload("res://levels/prison.gd")
+const FinaleScenery = preload("res://levels/finale_scenery.gd")
 
 var theme_id := "street"
 var theme: Dictionary = THEMES.street
@@ -60,6 +62,8 @@ var _floors := {}
 var _floor_sprite: Sprite2D
 var _floor_tiles: Array[Sprite2D] = []
 var water_texture: Texture2D
+var objective_site: Node2D
+var finale_scenery: FinaleScenery
 var parking_seed := -1
 const FLOOR_TILE_WIDTH := 2048  # The long train exceeds common GPU texture width limits.
 
@@ -72,6 +76,7 @@ static func theme_for_wave(wave: int, order: Array = ORDER) -> String:
 	return order[(maxi(1,wave)-1) % order.size()]
 
 func build(id: String, wave := 1) -> void:
+	_clear_scenery()
 	theme_id = id if THEMES.has(id) else "street"; theme = THEMES[theme_id].duplicate()
 	if _floor_sprite == null: _ready()
 	for tile in _floor_tiles:tile.scale=Vector2.ONE
@@ -129,6 +134,7 @@ func build(id: String, wave := 1) -> void:
 	queue_redraw()
 
 func build_blank() -> void:
+	_clear_scenery()
 	if _floor_sprite == null: _ready()
 	for tile in _floor_tiles:tile.scale=Vector2.ONE
 	theme_id = "blank"
@@ -154,10 +160,13 @@ func build_blank() -> void:
 	_spawn_streetlight(post,STUDIO_LAMP_SCALE)
 	navigation.configure(walls,size); queue_redraw()
 
-func build_bank_hall() -> void:
+func build_bank_hall(layout_seed := -1, wave := 6) -> void:
+	_clear_scenery()
 	if _floor_sprite==null:_ready()
 	theme_id="bank_hall";theme={"name":"NORTHSTAR BANK","ambient":Color(0.88,0.87,0.83),"wall":Color("#67472c"),"trim":Color("#c2a66b"),"lamp":Color("#ffe8bb"),"floor":"marble","prop":""}
-	size=BankHall.SIZE;spawn=BankHall.SPAWN;walls.clear();props.clear();lamps.clear();decor.clear()
+	var look := BankHall.wave_look(wave)
+	theme.merge(look, true)
+	size=BankHall.SIZE;spawn=BankHall.arrival(wave);walls.clear();props.clear();lamps.clear();decor.clear()
 	for node in prop_nodes:node.queue_free()
 	prop_nodes.clear()
 	for tile in _floor_tiles:tile.visible=tile==_floor_sprite
@@ -165,26 +174,37 @@ func build_bank_hall() -> void:
 	_floor_sprite.texture=ImageTexture.create_from_image(image);_floor_sprite.position=Vector2.ZERO;_floor_sprite.scale=size
 	var material:=ShaderMaterial.new();material.shader=preload("res://levels/bank_floor.gdshader")
 	material.set_shader_parameter("world_size",size);material.set_shader_parameter("rose_center",BankHall.ROSE)
-	material.set_shader_parameter("ceiling_lamps",PackedVector2Array(BankHall.LAMPS));material.set_shader_parameter("ceiling_lamp_count",0);_floor_sprite.material=material
+	material.set_shader_parameter("ceiling_lamps", PackedVector2Array(BankHall.LAMPS))
+	material.set_shader_parameter("ceiling_lamp_count", BankHall.LAMPS.size())
+	material.set_shader_parameter("fixture_tint", theme.lamp)
+	material.set_shader_parameter("fixture_power", theme.fixture_power)
+	material.set_shader_parameter("stone_tint", theme.stone)
+	material.set_shader_parameter("inlay_tint", theme.inlay)
+	material.set_shader_parameter("inlay_layout", theme.inlay_layout)
+	_floor_sprite.material = material
 	water_texture=null
-	BankHall.furnish(self);navigation.configure(walls,size);queue_redraw()
+	BankHall.furnish(self, layout_seed, wave);navigation.configure(walls,size);queue_redraw()
 
 ## Arena-run finale (waves 16–20): one of the old wave themes rebuilt at the street's 3200x2200 footprint,
 ## twice the old arena, so the last chapter keeps the street's escape room and enemy density. Floor pixels
-## are doubled to match the studio's 2x character scale; props keep the old layout at double size.
+## are doubled to match the studio's 2x character scale.
 const FINALE_SCALE := 2
-func build_finale(id: String, title := "", wave := 16) -> void:
+func build_finale(id: String, title := "", wave := 16, layout_seed := -1) -> void:
+	_clear_scenery()
 	if _floor_sprite == null: _ready()
 	theme_id = id if THEMES.has(id) and id != "train" else "museum"; theme = THEMES[theme_id].duplicate()
 	if title != "": theme.name = title
 	size = Vector2(AW, AH) * FINALE_SCALE; spawn = Levels.SPAWN * FINALE_SCALE; water_texture = null
+	if FinaleScenery.LOOKS.has(theme_id):
+		finale_scenery = FinaleScenery.new(theme_id, size)
+		add_child(finale_scenery)
 	walls.clear(); props.clear(); lamps.clear()
 	for node in prop_nodes: node.queue_free()
 	prop_nodes.clear()
 	var key := "finale_" + theme_id
 	if not _floors.has(key):
 		decor.clear()
-		var image := _make_floor(theme_id)
+		var image := _make_floor(theme_id, finale_scenery != null)
 		image.resize(int(size.x), int(size.y), Image.INTERPOLATE_NEAREST)
 		var textures: Array = []
 		for x in range(0, image.get_width(), FLOOR_TILE_WIDTH):
@@ -203,9 +223,15 @@ func build_finale(id: String, title := "", wave := 16) -> void:
 		tile.texture = tiles[i]; tile.position = Vector2(i * FLOOR_TILE_WIDTH, 0)
 		var material := ShaderMaterial.new(); material.shader = FLOOR_SHADER; tile.material = material
 	var prop_size: Vector2 = PROP_SIZE[theme.prop] * FINALE_SCALE
-	var rng := RandomNumberGenerator.new(); rng.seed = hash(theme_id) + wave * 37
+	var rng := RandomNumberGenerator.new(); rng.seed = layout_seed if layout_seed >= 0 else hash(theme_id) + wave * 37
 	for i in SOLID_SLOTS.size():
-		var c: Vector2 = SOLID_SLOTS[i] * FINALE_SCALE
+		var slot: Vector2 = SOLID_SLOTS[i]
+		if layout_seed >= 0:
+			# Keep the centre, dock lights and perimeter lanes clear of cover.
+			var shift := Vector2(rng.randi_range(-125, 125), rng.randi_range(-65, 65))
+			if i < 4 and finale_outdoor(): shift.y = rng.randi_range(-40, 40)
+			slot += shift
+		var c := slot * FINALE_SCALE
 		var s := prop_size
 		if i >= 4 and theme.prop == "container": s = Vector2(prop_size.y, prop_size.x)   # the north/south pair is turned
 		var rect := Rect2(c - s / 2.0, s)
@@ -225,23 +251,28 @@ func build_finale(id: String, title := "", wave := 16) -> void:
 ## Finale themes that show lamp posts and get pooled street lighting.
 func finale_outdoor() -> bool: return theme.floor == "planks"
 
-func build_rainy_street(mission := false, wave := 1) -> void:
+func build_rainy_street(mission := false, wave := 1, layout_seed := -1, district_seed := -1, look := {}) -> void:
+	_clear_scenery()
 	if _floor_sprite == null: _ready()
 	for tile in _floor_tiles:tile.scale=Vector2.ONE
 	theme_id = "rainy_street"
 	theme = {"name":"RAINY STREETS","ambient":STUDIO_TIMES[0],"wall":Color("#303944"),
 		"trim":Color("#a39a71"),"lamp":Color("#ffd9a0"),"floor":"street","prop":""}
+	theme.merge(look, true)
 	size = Vector2(RainyStreet.SIZE); spawn = RainyStreet.SPAWN
-	if water_texture==null: water_texture=ImageTexture.create_from_image(RainyStreet.water_image())
 	walls.clear(); props.clear(); lamps.clear(); decor.clear()
+	if not mission:
+		for at in RainyStreet.DRAINS:
+			decor.append({"pos": Vector2(at), "kind": "grate"})
 	for node in prop_nodes: node.queue_free()
 	prop_nodes.clear()
 	if not _floors.has(theme_id):
 		var image := RainyStreet.make_floor(); var textures: Array = []
 		for x in range(0,image.get_width(),FLOOR_TILE_WIDTH):
 			textures.append(ImageTexture.create_from_image(image.get_region(Rect2i(x,0,mini(FLOOR_TILE_WIDTH,image.get_width()-x),image.get_height()))))
-		_floors[theme_id] = textures
-	var textures: Array = _floors[theme_id]
+		_floors[theme_id] = {"tiles": textures, "water": ImageTexture.create_from_image(RainyStreet.water_image())}
+	var textures: Array = _floors[theme_id].tiles
+	water_texture = _floors[theme_id].water
 	while _floor_tiles.size()<textures.size():
 		var tile := Sprite2D.new(); tile.centered = false; tile.z_index = -10; add_child(tile); _floor_tiles.append(tile)
 	for i in _floor_tiles.size():
@@ -250,7 +281,7 @@ func build_rainy_street(mission := false, wave := 1) -> void:
 		tile.texture = textures[i]; tile.position = Vector2(i*FLOOR_TILE_WIDTH,0)
 		var material := ShaderMaterial.new(); material.shader = FLOOR_SHADER; tile.material = material
 	lamps = RainyStreet.lamp_positions()
-	if wave==5 and not mission:lamps=lamps.filter(func(at):return not Rect2(1100,0,1000,780).has_point(at))
+	if wave==5 and not mission:lamps=lamps.filter(func(at):return not BankHall.FACADE_BOUNDS.has_point(at))
 	if mission:
 		lamps.clear()
 		for x in range(200,3200,520):
@@ -258,13 +289,12 @@ func build_rainy_street(mission := false, wave := 1) -> void:
 			lamps.append(Vector2(x+110,1328))
 	for post in lamps:
 		_spawn_streetlight(post,STUDIO_LAMP_SCALE)
-	if parking_seed<0: parking_seed=randi()
-	var parking_slots: Array = RainyStreet.parking_layout(parking_seed+wave*37)
+	var parking_slots: Array
 	if mission:
 		spawn = Vector2(95,1100)
 		walls.append({"rect":Rect2(0,0,size.x,991), "open":false})
 		walls.append({"rect":Rect2(0,1300,size.x,size.y-1300), "open":false})
-		parking_slots.clear()
+		parking_slots = []
 		# Diner turnout, delivery chicane, split crossing, alley throat, final cordon.
 		var formations := [
 			["police-sedan","left",480,1042],
@@ -277,6 +307,13 @@ func build_rainy_street(mission := false, wave := 1) -> void:
 			var body := ParkedVehicle.footprint(slot[0],slot[1])
 			var center := Vector2(slot[2],slot[3])
 			parking_slots.append({"vehicle_id":slot[0], "view":slot[1], "rect":Rect2(center-body/2,body), "siren_phase":parking_slots.size()*0.21})
+	else:
+		if parking_seed < 0 and layout_seed < 0: parking_seed = randi()
+		var facade := BankHall.FACADE_BOUNDS if wave == 5 else Rect2()
+		if wave == 5: spawn = Vector2(1600, 1000)
+		elif not look.is_empty(): spawn = CityDistricts.district(wave, district_seed).arrival
+		var seed_value := layout_seed if layout_seed >= 0 else parking_seed + wave * 37
+		parking_slots = RainyStreet.parking_layout(seed_value, facade, spawn, layout_seed >= 0)
 	for parking in parking_slots:
 		var data: Dictionary=parking.duplicate(true)
 		data.merge({"kind":"car","color":Color.WHITE,"police":data.vehicle_id=="police-sedan","h":ParkedVehicle.BODY_HEIGHT,
@@ -285,9 +322,46 @@ func build_rainy_street(mission := false, wave := 1) -> void:
 		walls.append({"rect":data.rect,"shot_rect":Rect2(data.rect.position-Vector2(0,data.h),data.rect.size+Vector2(0,data.h)),"open":false,"prop_index":props.size()}); props.append(data)
 		var vehicle:=ParkedVehicle.new(); vehicle.setup(data)
 		(prop_parent if prop_parent!=null else self).add_child(vehicle); prop_nodes.append(vehicle)
-	if wave==5 and not mission:BankHall.facade(self);spawn=Vector2(1600,1000)
-	CityDistricts.dress(self,wave,true,mission)
+	if wave==5 and not mission:BankHall.facade(self)
+	CityDistricts.dress(self, wave, true, mission, district_seed)
 	navigation.configure(walls,size); _update_floor_material(); queue_redraw()
+
+## Mount a custom backdrop and register its ordinary wall and prop records.
+func build_objective_site(site: Node2D) -> void:
+	_clear_scenery()
+	if _floor_sprite == null: _ready()
+	for tile in _floor_tiles: tile.hide()
+	for node in prop_nodes: node.queue_free()
+	prop_nodes.clear()
+	walls.clear(); props.clear(); lamps.clear(); decor.clear()
+	water_texture = null
+	theme_id = site.site_id
+	theme = site.site_theme.duplicate()
+	size = site.site_size
+	spawn = site.site_spawn
+	objective_site = site
+	site.z_index = -10
+	add_child(site)
+	site.furnish(self)
+	navigation.configure(walls, size)
+	queue_redraw()
+
+func _clear_scenery() -> void:
+	if objective_site != null:
+		objective_site.hide()
+		objective_site.queue_free()
+		objective_site = null
+	if finale_scenery != null:
+		finale_scenery.hide()
+		finale_scenery.queue_free()
+		finale_scenery = null
+
+func build_prison() -> void:
+	build_objective_site(Prison.new())
+
+func release_prison_cell() -> void:
+	if objective_site is Prison and objective_site.release_cell():
+		navigation.configure(walls, size)
 
 const STUDIO_LAMP_SCALE := 1.9   # in proportion to the 128px scientist
 const StreetlightArt=preload("res://levels/streetlight_art.gd")
@@ -321,6 +395,7 @@ func _update_floor_material() -> void:
 		if not tile.visible: continue
 		var m: ShaderMaterial = tile.material
 		m.set_shader_parameter("theme_id", FLOOR_IDS.find(theme.floor))
+		m.set_shader_parameter("finale_scenery", finale_scenery != null)
 		m.set_shader_parameter("world_size", size)
 		m.set_shader_parameter("floor_origin", tile.position)
 		m.set_shader_parameter("floor_size", tile.texture.get_size())
@@ -335,6 +410,8 @@ func _update_floor_material() -> void:
 		m.set_shader_parameter("use_water_map",theme_id=="rainy_street")
 		if theme_id=="rainy_street":
 			m.set_shader_parameter("water_map",water_texture); m.set_shader_parameter("water_world_size",size)
+			m.set_shader_parameter("rain_strength", theme.get("rain", 1.0))
+			m.set_shader_parameter("wet_sheen", theme.get("wet", 1.0))
 		var positions := PackedVector2Array()
 		for i in 24: positions.append(lamps[i] if i<lamps.size() else Vector2(-9999,-9999))
 		m.set_shader_parameter("street_lamps",positions)
@@ -392,7 +469,7 @@ static func _blend(g: Image, r: Rect2i, c: Color) -> void:
 		for x in range(r.position.x, r.end.x):
 			g.set_pixel(x, y, g.get_pixel(x, y).blend(c))
 
-func _make_floor(id: String) -> Image:
+func _make_floor(id: String, has_finale_scenery := false) -> Image:
 	var t: Dictionary = THEMES[id]
 	var g := Image.create(AW, AH, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new(); rng.seed = hash(id) + 17
@@ -445,14 +522,18 @@ func _make_floor(id: String) -> Image:
 				g.fill_rect(Rect2i(p.x - 40, p.y - 26, 80, 52), Color("#6a7480")); g.fill_rect(Rect2i(p.x - 36, p.y - 22, 72, 44), Color("#2a3a5a"))
 				_blend(g, Rect2i(p.x - 30, p.y - 18, 16, 36), Color(0.8, 0.9, 1.0, 0.25))
 			for x in range(40, AW - 40, 120): g.fill_rect(Rect2i(x, 60, 3, AH - 120), Color(0.2, 0.21, 0.24))   # tar seams
-			_ring(g, Rect2i(800 - 60, 550 - 60, 120, 120), Color("#e8e0c8"), 6); g.fill_rect(Rect2i(800 - 20, 550 - 34, 8, 68), Color("#e8e0c8")); g.fill_rect(Rect2i(800 + 12, 550 - 34, 8, 68), Color("#e8e0c8")); g.fill_rect(Rect2i(800 - 20, 547, 40, 6), Color("#e8e0c8"))   # helipad H
+			if not has_finale_scenery:
+				_ring(g, Rect2i(800 - 60, 550 - 60, 120, 120), Color("#e8e0c8"), 6); g.fill_rect(Rect2i(800 - 20, 550 - 34, 8, 68), Color("#e8e0c8")); g.fill_rect(Rect2i(800 + 12, 550 - 34, 8, 68), Color("#e8e0c8")); g.fill_rect(Rect2i(800 - 20, 547, 40, 6), Color("#e8e0c8"))   # helipad H
 		"tile":
-			g.fill(Color("#9aa6b4"))
+			var tile_light := Color("#798698") if has_finale_scenery else Color("#a8b4c2")
+			var tile_dark := Color("#737f91") if has_finale_scenery else Color("#9eaab8")
+			g.fill(Color("#5d6778") if has_finale_scenery else Color("#9aa6b4"))
 			for y in range(0, AH, 32):
 				for x in range(0, AW, 32):
-					g.fill_rect(Rect2i(x, y, 31, 31), Color("#a8b4c2") if ((x + y) / 32) % 2 else Color("#9eaab8"))
+					g.fill_rect(Rect2i(x, y, 31, 31), tile_light if ((x + y) / 32) % 2 else tile_dark)
 			for i in 900: _blend(g, Rect2i(ri.call(0, AW), ri.call(0, AH), ri.call(2, 6), ri.call(1, 3)), Color(0.2, 0.24, 0.3, 0.12))
-			g.fill_rect(Rect2i(AW / 2 - 70, AH / 2 - 70, 140, 140), Color("#2c3c5c")); _ring(g, Rect2i(AW / 2 - 56, AH / 2 - 56, 112, 112), Color("#ffd23c"), 4)   # badge
+			if not has_finale_scenery:
+				g.fill_rect(Rect2i(AW / 2 - 70, AH / 2 - 70, 140, 140), Color("#2c3c5c")); _ring(g, Rect2i(AW / 2 - 56, AH / 2 - 56, 112, 112), Color("#ffd23c"), 4)   # badge
 		"parquet":
 			g.fill(Color("#5a3a22"))
 			for y in range(0, AH, 24):
@@ -468,14 +549,18 @@ func _make_floor(id: String) -> Image:
 			for i in 220: _blend(g, Rect2i(ri.call(16, AW - 40), ri.call(AH - 68, AH - 22), ri.call(8, 24), 2), Color(0.7, 0.9, 1.0, 0.25))
 			g.fill_rect(Rect2i(16, AH - 74, AW - 32, 4), Color("#e8e0c8"))
 		"grid":
-			g.fill(Color("#0e1218"))
-			for x in range(0, AW, 64): g.fill_rect(Rect2i(x, 0, 1, AH), Color("#16303a"))
-			for y in range(0, AH, 64): g.fill_rect(Rect2i(0, y, AW, 1), Color("#16303a"))
+			var panel := Color("#1d2836") if has_finale_scenery else Color("#0e1218")
+			var seam := Color("#293e4c") if has_finale_scenery else Color("#16303a")
+			g.fill(panel)
+			for x in range(0, AW, 64): g.fill_rect(Rect2i(x, 0, 1, AH), seam)
+			for y in range(0, AH, 64): g.fill_rect(Rect2i(0, y, AW, 1), seam)
 			for i in 30:
 				var y: int = ri.call(1, AH / 64 - 1) * 64; var x: int = ri.call(0, AW / 64 - 4) * 64
 				g.fill_rect(Rect2i(x, y, 64 * ri.call(2, 6), 2), Color("#1f8aa0"))   # data traces
-			_ring(g, Rect2i(AW / 2 - 90, AH / 2 - 90, 180, 180), Color("#3ae0ff"), 2); _ring(g, Rect2i(AW / 2 - 60, AH / 2 - 60, 120, 120), Color("#1f8aa0"), 2)
+			if not has_finale_scenery:
+				_ring(g, Rect2i(AW / 2 - 90, AH / 2 - 90, 180, 180), Color("#3ae0ff"), 2); _ring(g, Rect2i(AW / 2 - 60, AH / 2 - 60, 120, 120), Color("#1f8aa0"), 2)
 	# border wall with trim
+	if has_finale_scenery: return g
 	var wc: Color = t.wall; var trim: Color = t.trim
 	g.fill_rect(Rect2i(0, 0, AW, 16), wc); g.fill_rect(Rect2i(0, AH - 16, AW, 16), wc); g.fill_rect(Rect2i(0, 0, 16, AH), wc); g.fill_rect(Rect2i(AW - 16, 0, 16, AH), wc)
 	for x in range(0, AW, 40): g.fill_rect(Rect2i(x, 4, 20, 8), trim); g.fill_rect(Rect2i(x + 10, AH - 12, 20, 8), trim)

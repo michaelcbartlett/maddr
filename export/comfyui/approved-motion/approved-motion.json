@@ -1,0 +1,26 @@
+{
+  "flee": {
+    "clip": "505-police-captain-flee",
+    "kind": null,
+    "file": "flee--505-police-captain-flee.mp4",
+    "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\505-police-captain-flee\\085253_00001_audio.mp4",
+    "seconds": 5.18,
+    "sha256": "51ae93b88b9da8820e1c27cb11c306933d48449dbd4df9884121710a6434e423"
+  },
+  "death-launch": {
+    "clip": "583-police-captain-death-launch",
+    "kind": null,
+    "file": "death-launch--583-police-captain-death-launch.mp4",
+    "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\583-police-captain-death-launch\\140827_00001_audio.mp4",
+    "seconds": 5.18,
+    "sha256": "e693656f1507dc28e40229252dba321c037fa9cb51a8a03a999478d7d23dcd30"
+  },
+  "death-melt": {
+    "clip": "469-witch-death-melt",
+    "kind": null,
+    "file": "death-melt--469-witch-death-melt.mp4",
+    "source_video": "C:\\Users\\micha\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\output\\video\\mad-villain-sprite\\batch\\469-witch-death-melt\\011600_00001_audio.mp4",
+    "seconds": 5.18,
+    "sha256": "00fd7f5157585c74d7aabced0b8904a4d330662fb291ab460ad5834550d0f2b6"
+  }
+}
