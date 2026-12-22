@@ -67,6 +67,21 @@ func _run() -> void:
 	for i in 12: a.beam_audio.update(a, true, 1.0 / 60.0)
 	check(not contact.playing and a.beam_audio._contact_t == 0.0, "the sizzle stops when the beam leaves the target")
 	a.beam_audio.touch(); a.beam_audio.reset(); check(a.beam_audio._contact_t == 0.0, "a reset clears beam contact")
+	# Effect cues rotate through their takes, tuned ones hold their pitch, and a free voice is always preferred.
+	for player in sounds._players: player.stop()
+	check(sounds._cue_takes("boom").size() >= 3 and sounds._cue_takes("hurt").size() >= 3, "common cues have several takes")
+	var previous := -1; var repeated := false
+	for i in 12:
+		sounds._last.erase("boom"); sounds.play("boom")
+		if sounds._last_variant.boom == previous: repeated = true
+		previous = sounds._last_variant.boom
+	check(not repeated, "a cue never plays the same take twice running")
+	sounds.play("key"); check(sounds._players[posmod(sounds._next - 1, sounds._players.size())].pitch_scale == 1.0, "musical cues stay in tune")
+	for player in sounds._players: player.stop()
+	sounds._next = 0; sounds.play("win"); sounds._next = 0; sounds.play("hurt")
+	check(sounds._players[0].stream == sounds._streams["win"], "a new effect does not cut off a sting while voices are free")
+	for cue in sounds.P: check(not sounds._cue_takes(cue).is_empty(), cue + " plays a recording, not the fallback synth")
+	check(AudioServer.get_bus_effect_count(AudioServer.get_bus_index("SFX")) == 1 and AudioServer.get_bus_effect_count(0) == 1, "the mix is protected from clipping")
 	for player in sounds._players: player.stop(); player.stream = null
 	clear.call(); await process_frame; scene.free(); await process_frame
 	print("HIT SOUNDS: %d checks, %d failures" % [checks, failures]); quit(1 if failures else 0)

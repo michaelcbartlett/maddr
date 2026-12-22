@@ -1,10 +1,9 @@
-Weapon sounds, all CC0 (public domain), cut and leveled by tools/audio/install_recorded_sounds.py
+Generated locally with MiniMax H3 (ComfyUI) from tools/audio/make_recipes.py, cut and leveled by tools/audio/master_sfx.py:
+  gun_*, blade_1-5, knife_*, bullet_hit_*, metal_hit_*, crit_hit_*
+  laser_hit_* layers generated impacts, arcs and sizzle; ricochet_* layers a generated strike with a synthesized whine.
 
-gun_*: The Free Firearm Sound Library - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney
-  https://opengameart.org/content/the-free-firearm-sound-library
-blade_*, knife_*: Swishes Sound Pack - artisticdude
-  https://opengameart.org/content/swishes-sound-pack
-sword_*, blade_ping_*: 20 Sword Sound Effects (Attacks and Clashes) - StarNinjas
+Recordings, CC0 (public domain):
+  sword_*, blade_ping_*: 20 Sword Sound Effects (Attacks and Clashes) - StarNinjas
   https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
-laser_hit_*, metal_hit_*, crit_hit_*: built by tools/audio/build_hit_sounds.py (laser_hit layers chain_lightning_*, metal_hit layers blade_ping_*)
-bullet_hit_*, ricochet_*: synthesized by tools/audio/build_weapon_sounds.py
+
+All other files are earlier recordings; only their levels changed.

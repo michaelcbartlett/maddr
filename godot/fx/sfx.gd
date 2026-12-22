@@ -36,22 +36,23 @@ const P := {
 }
 
 ## Recorded sounds: res://audio/weapons/<group>_1.wav (or .ogg) .. _N. Drop in replacements with
-## the same names. group: [volume dB, throttle ms]
+## the same names. group: [volume dB, throttle ms]. Every file is mastered to one loudness, so these
+## numbers alone are the mix; tools/audio/level_recordings.py brings a replacement to that loudness.
 const GROUPS := {
-	"gun_pistol": [-9.0, 45], "gun_blunder": [-7.0, 60], "gun_rifle": [-8.0, 60], "gun_repeater": [-11.0, 40],
-	"blade": [-10.0, 45], "blade_ping": [-14.0, 60], "sword": [-9.0, 60], "knife": [-10.0, 50], "ricochet": [-17.0, 70], "bullet_hit": [-11.0, 60],
-	"microwave_impact": [6.0, 0], "slug_muzzle": [5.0, 45],
-	"laser_rifle": [-7.0, 55], "laser_repeater": [-6.5, 45],
-	"ironclad_landing": [-5.0, 0],
-	"beaker_land": [0.5, 0],
-	"prop_break": [-2.0, 55], "glass_break": [-2.0, 55],
-	"light_shot": [-8.0, 40], "heavy_shot": [-2.0, 60],
-	"revolver_reload": [-7.0, 0], "revolver_seat": [-10.0, 0],
-	"tesla_coil": [-5.0, 90], "chain_lightning": [-3.5, 55],
+	"gun_pistol": [-1.0, 45], "gun_blunder": [2.0, 60], "gun_rifle": [1.0, 60], "gun_repeater": [-5.0, 40],
+	"blade": [-5.0, 45], "blade_ping": [-11.0, 60], "sword": [-4.0, 60], "knife": [-5.0, 50], "ricochet": [-14.0, 70], "bullet_hit": [-8.0, 60],
+	"microwave_impact": [2.0, 0], "slug_muzzle": [0.0, 45],
+	"laser_rifle": [-3.0, 55], "laser_repeater": [-6.0, 45],
+	"ironclad_landing": [4.0, 0],
+	"beaker_land": [-4.0, 0],
+	"prop_break": [-4.0, 55], "glass_break": [-4.0, 55],
+	"light_shot": [-5.0, 40], "heavy_shot": [-1.0, 60],
+	"revolver_reload": [-6.0, 0], "revolver_seat": [-9.0, 0],
+	"tesla_coil": [-7.0, 90], "chain_lightning": [-4.0, 55],
 	# Enemy contact sits under the gunshot; the throttle keeps a piercing volley to one sound.
-	"laser_hit": [-10.0, 60], "metal_hit": [-11.0, 65], "crit_hit": [-14.0, 90],
-	"enemy_death": [4.0, 70], "machine_death": [-3.0, 70],
-	"focused_laser": [0.0, 55], "heavy_laser": [0.0, 55], "beam_release": [0.0, 55],
+	"laser_hit": [-9.0, 60], "metal_hit": [-9.0, 65], "crit_hit": [-7.0, 90],
+	"enemy_death": [-4.0, 70], "machine_death": [-5.0, 70],
+	"focused_laser": [-4.0, 55], "heavy_laser": [2.0, 55], "beam_release": [-8.0, 55],
 }
 ## Groups that share another group's recordings but keep their own level and throttle.
 const ALIASES := {"slug_muzzle":"microwave_impact", "machine_death":"prop_break"}
@@ -114,7 +115,7 @@ func play_group(group: String, gain_db := 0.0) -> bool:
 	_last[group] = now
 	var index := _variant_index(group, list.size())
 	_last_variant[group] = index
-	var p := _players[_next]; _next = (_next + 1) % _players.size()
+	var p := _voice()
 	var path: String=list[index]
 	if not _streams.has(path):_streams[path]=recording(path)
 	if _streams[path]==null:return false
@@ -153,9 +154,39 @@ func _render(d: Array) -> AudioStreamWAV:
 
 ## Synth names that now have recordings.
 const RECORDED := {"slash":"sword","stab":"knife"}
-## Relative trims for the quieter recorded transients and the loud two-tone wave cue.
-const CUE_DB := {"las": 8.0, "zap": 5.0, "siren": -6.0}
-var _recording_gain := {}
+## Tuned cues keep their pitch. Everything else drifts slightly, so repeats never sound stamped out.
+const MUSICAL := ["ui", "select", "reroll", "buy1", "buy2", "clear1", "clear2", "win", "lose", "logo", "logo2",
+	"key", "gotkey", "siren", "arrival", "capclick", "mind"]
+const MAX_TAKES := 8
+var _takes := {}
+
+## A cue's recordings: effects/<name>.wav, then optional <name>_2.wav .. <name>_8.wav.
+func _cue_takes(name: String) -> Array:
+	if not _takes.has(name):
+		var list := []
+		for i in range(1, MAX_TAKES + 1):
+			var path := "res://audio/effects/%s.wav" % (name if i == 1 else "%s_%d" % [name, i])
+			if FileAccess.file_exists(path) or ResourceLoader.exists(path): list.append(path)
+		_takes[name] = list
+	return _takes[name]
+
+func _cue_stream(name: String) -> AudioStream:
+	var takes := _cue_takes(name)
+	if takes.is_empty():
+		if not _streams.has(name): _streams[name] = _render(P[name])
+		return _streams[name]
+	var index := _variant_index(name, takes.size()); _last_variant[name] = index
+	var key: String = name if index == 0 else takes[index]
+	if not _streams.has(key): _streams[key] = recording(takes[index])
+	return _streams[key]
+
+## Round robin, but never cut off a long cue while another voice is free.
+func _voice() -> AudioStreamPlayer:
+	for i in _players.size():
+		var candidate := (_next + i) % _players.size()
+		if not _players[candidate].playing: _next = candidate; break
+	var p := _players[_next]; _next = (_next + 1) % _players.size()
+	return p
 
 func play(name: String, pitch := 1.0) -> void:
 	if not P.has(name): return
@@ -164,10 +195,8 @@ func play(name: String, pitch := 1.0) -> void:
 	if P[name][5]:
 		if _last.has(name) and now - _last[name] < 55: return
 		_last[name] = now
-	var p := _players[_next]; _next = (_next + 1) % _players.size()
-	if not _streams.has(name):
-		var file := recording("res://audio/effects/%s.wav" % name)
-		_streams[name] = file if file!=null else _render(P[name])
-		if file != null: _recording_gain[name] = CUE_DB.get(name, 0.0)
-	if name in ["las", "boom", "zap"]: pitch *= _variation_rng.randf_range(0.94, 1.03)
-	p.stream = _streams[name]; p.pitch_scale = pitch; p.volume_db = MIX_DB + float(_recording_gain.get(name, 0.0)); p.play()
+	var stream := _cue_stream(name)
+	if stream == null: return
+	var p := _voice()
+	if name not in MUSICAL: pitch *= _variation_rng.randf_range(0.95, 1.05)
+	p.stream = stream; p.pitch_scale = pitch; p.volume_db = MIX_DB; p.play()

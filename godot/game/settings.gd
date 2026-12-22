@@ -17,8 +17,21 @@ func _ready() -> void:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus(); var index := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(index, bus); AudioServer.set_bus_send(index, "Master")
+	_add_dynamics()
 	if not memory_only: load_preferences()
 	apply_audio()
+
+## Crowded fights stack a dozen effects at once. Gentle glue on the effects and a ceiling on the
+## whole mix keep that from turning into digital clipping.
+func _add_dynamics() -> void:
+	var effects := AudioServer.get_bus_index("SFX")
+	if AudioServer.get_bus_effect_count(effects) == 0:
+		var glue := AudioEffectCompressor.new()
+		glue.threshold = -14.0; glue.ratio = 3.0; glue.attack_us = 3000.0; glue.release_ms = 120.0
+		AudioServer.add_bus_effect(effects, glue)
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var ceiling := AudioEffectHardLimiter.new(); ceiling.ceiling_db = -1.0; ceiling.release = 0.1
+		AudioServer.add_bus_effect(0, ceiling)
 
 func volume(bus: String) -> float:
 	return float(volumes.get(bus, 1.0))

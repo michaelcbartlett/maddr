@@ -2144,6 +2144,7 @@ func _update_projs(dt: float) -> void:
 			SceneryDamage.weapon_hit(self, wall.get("wall", {}), projectile.dmg, projectile.type, finish)
 			if projectile.type=="shrink":_shrink_burst(finish-velocity.normalized())
 			blaster_fx.impact(finish,wall.normal,projectile.color)
+			if projectile.type=="bullet": Sfx.play_group("ricochet")
 			if projectile.type!="razor" or projectile.bounces<=0:
 				projectile.life = 0.0; break
 			velocity = velocity.bounce(wall.normal); Sfx.play_group("blade_ping")
