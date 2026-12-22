@@ -30,7 +30,11 @@ func _run() -> void:
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)
 	_start([])
-	_check(run.item_available(run.ITEM.capacitor), "starting laser can buy the capacitor without a blueprint or arm")
+	_check(not run.item_available(run.ITEM.capacitor), "the capacitor stays out of shops until its blueprint is funded")
+	run.unlocks.collect_blueprint("capacitor"); run.unlocks.bank_pending()
+	run.intel.collect(run.unlock_cost("capacitor")); run.invest_unlock("capacitor", run.unlock_cost("capacitor"))
+	_start([])
+	_check(run.item_available(run.ITEM.capacitor), "a funded capacitor is offered for the starting laser without an arm")
 	run.scrap = 100; run.offers = [{"it":run.ITEM.capacitor,"price":32,"sold":false}]
 	_check(run.buy(0) and run.scrap==68, "capacitor can be purchased for its base price")
 	_check(not run.item_available(run.ITEM.capacitor), "capacitor is a single purchase")

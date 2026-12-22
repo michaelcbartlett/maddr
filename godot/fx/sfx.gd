@@ -39,7 +39,7 @@ const P := {
 ## the same names. group: [volume dB, throttle ms]
 const GROUPS := {
 	"gun_pistol": [-9.0, 45], "gun_blunder": [-7.0, 60], "gun_rifle": [-8.0, 60], "gun_repeater": [-11.0, 40],
-	"blade": [-10.0, 45], "blade_ping": [-14.0, 60], "sword": [-9.0, 60], "knife": [-10.0, 50], "ricochet": [-17.0, 70], "bullet_hit": [-14.0, 45],
+	"blade": [-10.0, 45], "blade_ping": [-14.0, 60], "sword": [-9.0, 60], "knife": [-10.0, 50], "ricochet": [-17.0, 70], "bullet_hit": [-11.0, 60],
 	"microwave_impact": [6.0, 0], "slug_muzzle": [5.0, 45],
 	"laser_rifle": [-7.0, 55], "laser_repeater": [-6.5, 45],
 	"ironclad_landing": [-5.0, 0],
@@ -48,8 +48,13 @@ const GROUPS := {
 	"light_shot": [-8.0, 40], "heavy_shot": [-2.0, 60],
 	"revolver_reload": [-7.0, 0], "revolver_seat": [-10.0, 0],
 	"tesla_coil": [-5.0, 90], "chain_lightning": [-3.5, 55],
+	# Enemy contact sits under the gunshot; the throttle keeps a piercing volley to one sound.
+	"laser_hit": [-10.0, 60], "metal_hit": [-11.0, 65], "crit_hit": [-14.0, 90],
+	"enemy_death": [4.0, 70], "machine_death": [-3.0, 70],
 	"focused_laser": [0.0, 55], "heavy_laser": [0.0, 55], "beam_release": [0.0, 55],
 }
+## Groups that share another group's recordings but keep their own level and throttle.
+const ALIASES := {"slug_muzzle":"microwave_impact", "machine_death":"prop_break"}
 var _groups := {}
 var _last_variant := {}
 var _microwave_impacts: Array = []
@@ -61,7 +66,7 @@ var _variation_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for i in 16:
+	for i in 24:   # frequent hit sounds must not cut off longer cues
 		var p := AudioStreamPlayer.new(); p.bus = "SFX"; add_child(p); _players.append(p)
 
 ## Source checkouts read replacement recordings directly. Builds use imported resources.
@@ -75,12 +80,12 @@ static func recording(path: String) -> AudioStream:
 	return load(path) if ResourceLoader.exists(path) else null
 
 func _variants(group: String) -> Array:
-	if group == "slug_muzzle": return _variants("microwave_impact")
+	if ALIASES.has(group): return _variants(ALIASES[group])
 	if not _groups.has(group):
 		var paths := []
 		for i in range(1,17):
 			for extension in ["wav","ogg"]:
-				var path := "res://audio/weapons/%s_%d.%s" % [group,i,extension]
+				var path := "res://audio/%s/%s_%d.%s" % ["effects" if group == "enemy_death" else "weapons",group,i,extension]
 				if FileAccess.file_exists(path) or ResourceLoader.exists(path):
 					paths.append(path);break
 		_groups[group]=paths
@@ -148,6 +153,9 @@ func _render(d: Array) -> AudioStreamWAV:
 
 ## Synth names that now have recordings.
 const RECORDED := {"slash":"sword","stab":"knife"}
+## Relative trims for the quieter recorded transients and the loud two-tone wave cue.
+const CUE_DB := {"las": 8.0, "zap": 5.0, "siren": -6.0}
+var _recording_gain := {}
 
 func play(name: String, pitch := 1.0) -> void:
 	if not P.has(name): return
@@ -160,4 +168,6 @@ func play(name: String, pitch := 1.0) -> void:
 	if not _streams.has(name):
 		var file := recording("res://audio/effects/%s.wav" % name)
 		_streams[name] = file if file!=null else _render(P[name])
-	p.stream = _streams[name]; p.pitch_scale = pitch; p.volume_db = MIX_DB; p.play()
+		if file != null: _recording_gain[name] = CUE_DB.get(name, 0.0)
+	if name in ["las", "boom", "zap"]: pitch *= _variation_rng.randf_range(0.94, 1.03)
+	p.stream = _streams[name]; p.pitch_scale = pitch; p.volume_db = MIX_DB + float(_recording_gain.get(name, 0.0)); p.play()

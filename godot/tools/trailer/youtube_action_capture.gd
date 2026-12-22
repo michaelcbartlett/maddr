@@ -85,6 +85,7 @@ func _process(_dt: float) -> bool:
 	arena._process(1.0/FPS)
 	arena.villain.modulate.a=1.0
 	arena.nums.clear();arena.banner_t=0.0;arena.ironclad_title_t=0.0;arena.surge_title_t=0.0
+	arena.pickups = arena.pickups.filter(func(p): return not p.has("blueprint"))
 	scene.hud.hide();scene.level_music.stop()
 	var after:=Vector2(arena.P.x,arena.P.y)
 	var actual_speed:=before.distance_to(after)*FPS
@@ -215,6 +216,10 @@ func _begin(wave: int,items: Array,ammo:="laser",weapon:="pistol",zoom:=1.12,at:
 	run.build.frame=maxi(0,run.FRAMES.find_custom(func(p):return p.id==weapon))
 	run.build.off=null;run._rebuild_off();run.recompute()
 	scene._start_wave();scene._show("play");scene.hud.hide();scene.level_music.stop()
+	# Cuts start mid-fight. Do not replay the wave siren at every edit.
+	var sounds = root.get_node("Sfx")
+	for voice in sounds._players:
+		if voice.stream != null and voice.stream == sounds._streams.get("siren"): voice.stop()
 	arena.spawn_t=100000.0;arena.civ_t=100000.0;arena.crate_t=100000.0
 	arena.P.boss_spawned=true;arena.banner_t=0.0;arena.siren_t=0.0
 	if arena.teleport_arrival!=null:arena.teleport_arrival.reset(arena)

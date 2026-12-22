@@ -351,5 +351,58 @@
     "vanish",
     "stagger",
     "stunned"
+  ],
+  "civ_suit": [
+    "idle",
+    "walk",
+    "flee",
+    "hurt",
+    "stunned",
+    "frozen",
+    "sick",
+    "burning",
+    "death",
+    "death_launch"
+  ],
+  "civ_tourist": [
+    "idle",
+    "walk",
+    "flee",
+    "hurt",
+    "stunned",
+    "frozen",
+    "sick",
+    "burning",
+    "death",
+    "death_launch"
+  ],
+  "civ_granny": [
+    "idle",
+    "walk",
+    "flee",
+    "hurt",
+    "stunned",
+    "frozen",
+    "sick",
+    "burning",
+    "death",
+    "death_launch"
+  ],
+  "civ_jogger": [
+    "idle",
+    "walk",
+    "flee",
+    "hurt",
+    "stunned",
+    "frozen",
+    "sick",
+    "burning",
+    "death",
+    "death_launch"
+  ],
+  "civ_prisoner": [
+    "idle",
+    "walk",
+    "run"
   ]
 }

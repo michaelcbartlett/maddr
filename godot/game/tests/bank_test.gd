@@ -41,6 +41,7 @@ func _rob() -> void:
 	a.P.x = a.BankVault.DOOR.x; a.P.y = a.BankVault.DOOR.y + 40; a.bank_vault.update(a, 0.016)
 
 func _run() -> void:
+	ProjectSettings.set_setting("game/demo_enabled", false)   # covers waves beyond the demo
 	seed(2024)
 	run = root.get_node("Run")
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
@@ -75,7 +76,7 @@ func _run() -> void:
 	var pickups_before: int = a.pickups.size()
 	a.P.x = a.BankVault.DOOR.x; a.P.y = a.BankVault.DOOR.y + 40; bv.update(a, 0.016)
 	_check(bv.opened and run.bank_cracked, "the key opens the vault")
-	_check(a.pickups.size() > pickups_before + 20, "the vault spills cash")
+	_check(a.pickups.size() == pickups_before and bv.payout == 0, "the first vault holds the blueprint, not cash")
 	_check(bv.reward == "vault_plating" and bv.unlocked and run.build.items.has("vault_plating"), "difficulty 1 unlocks and installs Vault Door Plating")
 	_check(run.unlocks.is_unlocked("item", "vault_plating"), "the reward stays unlocked")
 
@@ -85,7 +86,10 @@ func _run() -> void:
 	_start_bank(1)
 	_check(a.bank_vault.active, "a new run brings the robbery back")
 	_rob()
-	_check(a.bank_vault.opened and not a.bank_vault.unlocked, "a repeat vault on the same difficulty installs but doesn't re-unlock")
+	_check(a.bank_vault.opened and not a.bank_vault.unlocked and not run.build.items.has("vault_plating"), "a repeat vault gives no second blueprint or free copy")
+	var cash: Array = a.pickups.filter(func(p): return p.has("cash"))
+	var total: float = cash.reduce(func(sum, p): return sum + p.v, 0.0)
+	_check(a.bank_vault.payout >= 150 and absf(total - a.bank_vault.payout) < 0.5, "a repeat vault spills its whole scrap payout")
 
 	# ---- one unlockable per difficulty ----
 	for level in range(2, 6):

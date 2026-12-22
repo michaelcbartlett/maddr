@@ -6,4 +6,5 @@ blade_*, knife_*: Swishes Sound Pack - artisticdude
   https://opengameart.org/content/swishes-sound-pack
 sword_*, blade_ping_*: 20 Sword Sound Effects (Attacks and Clashes) - StarNinjas
   https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+laser_hit_*, metal_hit_*, crit_hit_*: built by tools/audio/build_hit_sounds.py (laser_hit layers chain_lightning_*, metal_hit layers blade_ping_*)
 bullet_hit_*, ricochet_*: synthesized by tools/audio/build_weapon_sounds.py

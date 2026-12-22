@@ -51,7 +51,7 @@ func _run() -> void:
 
 	# blueprints are never seized
 	_start()
-	a.pickups.append({"x": a.P.x + 600, "y": a.P.y, "v": 0.0, "vx": 0.0, "vy": 0.0, "age": 0.0, "blueprint": "disint"})
+	a.pickups.append({"x": a.P.x + 600, "y": a.P.y, "v": 0.0, "vx": 0.0, "vy": 0.0, "age": 0.0, "blueprint": "disint", "tint": Color.WHITE, "icon": "", "label": "BLUEPRINT"})
 	a.end_wave()
 	_check(a.pickups.any(func(p): return p.has("blueprint")), "uncollected blueprints survive the wave end untouched")
 

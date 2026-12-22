@@ -91,23 +91,9 @@ func _run() -> void:
 	a.P.disguise_t = 0; e.action_phase = ""; e.action_cd = 0; e.tick(0.01)
 	a.walls = [{"rect":Rect2(970,350,35,450),"open":false}]; a.nav.configure(a.walls,Vector2(a.AW,a.AH)); _ticks(e,1.4)
 	_check(a.ebul.is_empty(), "twin blasters cannot emit through cover")
-	# Monocle I -> II, max-range pad crosshair, mouse-following reticle, selling and offer cap.
+	# The aiming lens (Telescoping Monocle) is retired: shops never stock it.
 	_start(); run.scrap = 1000
-	_check(run.aim_guide_level() == 0, "fresh runs have no aiming monocle")
-	for level in [1,2]:
-		run.offers = [{"it":run.ITEM.telescope,"price":14,"sold":false}]
-		_check(run.buy(0) and run.aim_guide_level() == level, "purchase upgrades the monocle to level %d" % level)
-		controls.aim_src = "pad"; a.P.aim = 0.4; a._sync_villain()
-		var origin: Vector2 = a.villain.muzzle_global(0) if level == 2 else a.villain.shoulder_global()
-		var reach: float = run.D.range if level == 2 else minf(run.D.range,170)
-		_check(a.aim_marker_position().distance_to(origin+Vector2.from_angle(a.P.aim)*reach) < 0.01, "level %d controller marker uses the intended range" % level)
-	_check(not run.item_available(run.ITEM.telescope), "shops stop offering the monocle after level II")
-	controls.aim_src = "mouse"
-	_check(a.aim_marker_position().distance_to(a.get_global_mouse_position()) < 0.01, "level II follows the actual mouse position")
-	run.build.items.append("scope"); run.recompute(); controls.aim_src = "pad"
-	_check(is_equal_approx(a.aim_marker_position().distance_to(a.villain.muzzle_global(0)),run.D.range), "controller crosshair follows range upgrades")
-	run.sell("telescope"); _check(run.aim_guide_level() == 1 and run.item_available(run.ITEM.telescope), "selling level II restores the first-level guide and upgrade offer")
-	run.sell("telescope"); _check(run.aim_guide_level() == 0, "selling the final monocle removes the guide")
+	_check(not run.item_enabled(run.ITEM.telescope) and not run.item_available(run.ITEM.telescope), "shops never offer the retired aiming lens")
 	if OS.get_cmdline_user_args().has("--screenshots"): await _captures()
 	print("RIVAL SCIENTIST / MONOCLE TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures > 0 else 0)
@@ -116,7 +102,7 @@ func _captures() -> void:
 	_start(); run.theme_order = ["spyhq"]; a.start_wave()
 	a.spawn_t = 1000; a.civ_t = 1000; a.crate_t = 1000; a.P.inv = 1000; a.P.x = 650; a.P.y = 550
 	a.banner_t = 0; a.siren_t = 0; a.wave_t = 48
-	run.build.items = ["telescope","telescope"]; run.recompute(); a.villain.set_items()
+	run.build.items = []; run.recompute(); a.villain.set_items()
 	controls.aim_src = "pad"; a.P.aim = 0
 	var e = a.make_enemy("boss",1010,535); a.boss = e; e.action_cd = 0; e.tick(0.01)
 	a._sync(0); scene._show("play"); a.set_process(false); await _shot("rival-vex-aim")

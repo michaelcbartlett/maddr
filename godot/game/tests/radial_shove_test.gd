@@ -23,7 +23,7 @@ func slide_for(e) -> Dictionary:
 		if motion.e==e:return motion
 	return {}
 func _run() -> void:
-	run=root.get_node("Run");run.new_run();run.save_slots=load("res://game/save_slots.gd").new(true)
+	run=root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run);run.new_run();run.save_slots=load("res://game/save_slots.gd").new(true)
 	var scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
 	scene.set_process(false);arena=scene.arena;arena.set_process(false);arena._studio_allow=true
 	fresh(0)

@@ -30,6 +30,8 @@ func _run() -> void:
 	Input.action_press("move_right");a._update_play(0.1);Input.action_release("move_right")
 	check(a.P.x>before.x and a.P.disguise_t>0.0,"ordinary walking preserves the disguise")
 	for action in ["fire","fire_off","dash","shove","detonate"]:
+		# The off-hand trigger only counts as an action with a gun mounted there.
+		run.build.off={"kind":"gun","ammo":0,"frame":0,"items":[]} if action=="fire_off" else null
 		activate();Input.action_press(action);a._update_play(0.016);Input.action_release(action)
 		check(a.P.disguise_t==0.0,action+" ends disguise before its action")
 		a.dash.reset();a.shove.reset();a.boss_move.clear();a.state="play"

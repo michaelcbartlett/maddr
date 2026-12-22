@@ -46,6 +46,7 @@ const CityDistricts = preload("res://levels/city_districts.gd")
 const BankHall=preload("res://levels/bank_hall.gd")
 const Prison = preload("res://levels/prison.gd")
 const FinaleScenery = preload("res://levels/finale_scenery.gd")
+const CityCorners = preload("res://levels/city_corners.gd")
 
 var theme_id := "street"
 var theme: Dictionary = THEMES.street
@@ -64,6 +65,7 @@ var _floor_tiles: Array[Sprite2D] = []
 var water_texture: Texture2D
 var objective_site: Node2D
 var finale_scenery: FinaleScenery
+var corner_ground: Node2D       # painted lots under the street-corner props
 var parking_seed := -1
 const FLOOR_TILE_WIDTH := 2048  # The long train exceeds common GPU texture width limits.
 
@@ -314,17 +316,20 @@ func build_rainy_street(mission := false, wave := 1, layout_seed := -1, district
 		elif not look.is_empty(): spawn = CityDistricts.district(wave, district_seed).arrival
 		var seed_value := layout_seed if layout_seed >= 0 else parking_seed + wave * 37
 		parking_slots = RainyStreet.parking_layout(seed_value, facade, spawn, layout_seed >= 0)
-	for parking in parking_slots:
-		var data: Dictionary=parking.duplicate(true)
-		data.merge({"kind":"car","color":Color.WHITE,"police":data.vehicle_id=="police-sedan","h":ParkedVehicle.BODY_HEIGHT,
-			"hp":160.0,"max_hp":160.0,"material":"metal","flammable":true,"broken":false,
-			"marks":[],"burn_t":0.0,"burn_dps":0.0,"fuse":-1.0,"char":0.0,"flash":0.0,"wreck_t":0.0})
-		walls.append({"rect":data.rect,"shot_rect":Rect2(data.rect.position-Vector2(0,data.h),data.rect.size+Vector2(0,data.h)),"open":false,"prop_index":props.size()}); props.append(data)
-		var vehicle:=ParkedVehicle.new(); vehicle.setup(data)
-		(prop_parent if prop_parent!=null else self).add_child(vehicle); prop_nodes.append(vehicle)
+	for parking in parking_slots: place_vehicle(parking)
 	if wave==5 and not mission:BankHall.facade(self)
 	CityDistricts.dress(self, wave, true, mission, district_seed)
+	if not mission and layout_seed >= 0: CityCorners.dress(self, wave, layout_seed, BankHall.FACADE_BOUNDS if wave == 5 else Rect2())
 	navigation.configure(walls,size); _update_floor_material(); queue_redraw()
+
+func place_vehicle(parking: Dictionary) -> void:
+	var data: Dictionary=parking.duplicate(true)
+	data.merge({"kind":"car","color":Color.WHITE,"police":data.vehicle_id=="police-sedan","h":ParkedVehicle.BODY_HEIGHT,
+			"hp":160.0,"max_hp":160.0,"material":"metal","flammable":true,"broken":false,
+		"marks":[],"burn_t":0.0,"burn_dps":0.0,"fuse":-1.0,"char":0.0,"flash":0.0,"wreck_t":0.0})
+	walls.append({"rect":data.rect,"shot_rect":Rect2(data.rect.position-Vector2(0,data.h),data.rect.size+Vector2(0,data.h)),"open":false,"prop_index":props.size()}); props.append(data)
+	var vehicle:=ParkedVehicle.new(); vehicle.setup(data)
+	(prop_parent if prop_parent!=null else self).add_child(vehicle); prop_nodes.append(vehicle)
 
 ## Mount a custom backdrop and register its ordinary wall and prop records.
 func build_objective_site(site: Node2D) -> void:
@@ -351,6 +356,8 @@ func _clear_scenery() -> void:
 		objective_site.hide()
 		objective_site.queue_free()
 		objective_site = null
+	if corner_ground != null:
+		corner_ground.hide(); corner_ground.queue_free(); corner_ground = null
 	if finale_scenery != null:
 		finale_scenery.hide()
 		finale_scenery.queue_free()

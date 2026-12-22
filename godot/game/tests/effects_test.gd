@@ -24,9 +24,12 @@ func _run() -> void:
 	_test_projectile_sweeps()
 	_test_sustained_damage()
 	_test_particles()
+	_test_motion()
 	_test_drone_fx()
 	_test_chain_lightning_fx()
 	if _screenshot: await _capture_examples()
+	for e in arena.enemies: e.gfx.skip_corpse=true
+	await process_frame;scene.free();await process_frame   # let deferred corpses attach so they are freed too
 	print("GUN EFFECT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -181,6 +184,46 @@ func _test_particles() -> void:
 	_check(arena.lights._lights[0].color==Color("#ff4a4a"),"impact light matches the blaster color")
 	fx.update(1.0)
 	_check(fx.particles.is_empty() and fx.impacts.is_empty(),"sparks and impact lights expire")
+	for angle in [-0.25, 0.0, 0.25]:
+		fx.muzzle(Vector2.ZERO, Vector2.from_angle(angle), Color.ORANGE)
+	_check(fx.muzzles.size() == 1 and fx.muzzles[0].direction.is_equal_approx(Vector2.RIGHT), "split volley shares a centered cone")
+	fx.muzzle(Vector2.ZERO, Vector2.LEFT, Color.BLUE)
+	_check(fx.muzzles.size() == 2, "opposite shots retain separate illumination")
+	arena.lights.begin()
+	fx.add_lights(arena.lights)
+	_check(is_equal_approx(arena.lights._lights[0].rotation, PI * 0.5), "backward shot projects left")
+	arena.lights.begin()
+	arena.lights.add_downlight(Vector2.ZERO, Color.WHITE, 1.0, 100.0)
+	_check(is_zero_approx(arena.lights._lights[0].rotation), "reused street lamp faces down")
+	fx.update(0.2)
+	_check(fx.muzzles.is_empty(), "muzzle illumination expires")
+
+func _test_motion() -> void:
+	var art: Array = arena.wave_sprite_kinds(8)
+	_check(art.has("brute") and art.has("brute_female"), "both brute appearances load before the first spawn")
+	_check(not arena.wave_sprite_kinds(1).has("brute_female"), "late waves do not delay the opening street")
+	var feel = preload("res://fx/juice.gd").new()
+	feel.enabled = true
+	feel.hitstop(0.01)
+	_check(is_equal_approx(feel.scale_dt(0.04), 0.03 + 0.01 * feel.STOP_SCALE), "partial stop leaves the rest of a long frame playable")
+	var pool = arena.lights
+	pool.begin()
+	pool.limit_to(Rect2(0, 0, 100, 100))
+	pool.add(Vector2(110,50), Color.WHITE, 1.0, 20)
+	pool.add_cone(Vector2(500,50), Vector2.LEFT, Color.WHITE, 1.0, 80)
+	_check(pool.count() == 1 and pool._lights[0].texture == pool.light_tex(), "offscreen cones preserve lights overlapping the screen edge")
+	pool.begin()
+	for fps in [30, 60, 144]:
+		_reset([],1)
+		_fire_test_projectile("bullet",100,200)
+		for tick in int(ceil(0.05 * fps)): arena._update_projs(1.0 / fps)
+		var line: PackedVector2Array = arena.projs[0].trail
+		_check(is_equal_approx(line[0].distance_to(line[-1]), 620.0 * maxf(0.032, 1.0 / fps)), "bullet exposure at %d FPS" % fps)
+	arena.juice.enabled = true
+	var victim = _target(300,200)
+	arena.kill(victim)
+	_check(is_equal_approx(arena.juice.scale_dt(0.016), 0.016), "ordinary kills never pause input")
+	arena.juice.enabled = DisplayServer.get_name() != "headless"
 
 func _test_drone_fx() -> void:
 	_reset()

@@ -26,6 +26,7 @@ func _run() -> void:
 	run.consumables_owned={"grenade":true,"shrink_pill":true,"tesla_coil":true};run.recompute()
 	run.assign_ability("tesla_coil","y");run.scrap=0
 	a.consumables.cooldowns={"grenade":3.0}
+	scene.state="play"   # only a wave in progress can be cleared
 	scene._on_cleared()
 	check(scene.state=="shop" and run.wave==2,"real wave completion opens the next shop")
 	check(run.scrap==0,"finishing a wave costs no scrap")

@@ -15,7 +15,7 @@ func capture(name: String) -> void:
 func _run() -> void:
 	root.size = Vector2i(960, 540)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../.local/first-run-balance"))
-	var run = root.get_node("Run"); run.new_run(); run.wave = 2; run.scrap = 40
+	var run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run); run.new_run(); run.wave = 2; run.scrap = 40
 	var kit = load("res://ui/ui_kit.gd")
 	var fit := Control.new(); fit.size = Vector2(960, 540); fit.theme = kit.theme(); root.add_child(fit)
 	var shop = load("res://ui/shop_screen.gd").new(); fit.add_child(shop)

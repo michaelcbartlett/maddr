@@ -284,7 +284,7 @@ func start_wave() -> void:
 		if not arena_run and arena_dog_ready:EnemyArt.sheet("dog")
 		if not arena_run and arena_swat_ready:EnemyArt.sheet("swat_shield")
 		if arena_run:
-			for row in Roster.available(self,Run.wave):EnemyArt.sheet(row[3])
+			for kind in wave_sprite_kinds(Run.wave): EnemyArt.sheet(kind)
 			var spec=boss_spec()
 			if spec!=null:EnemyArt.sheet("hero_"+spec.id)
 	_pickup_run_serial = Run.run_serial
@@ -319,6 +319,7 @@ func start_wave() -> void:
 		drop_blueprint(_blueprint_key(p), safe_landing(nearby, 12.0, arena_level.spawn))
 	heist.reset(self)
 	bank_vault.reset(self)
+	_place_civilians()
 	var final_wave := int(Run.RULES.finale.to)
 	site_heist.reset(self, Run.wave == (final_wave - 1 if level == "isotope_lab" else final_wave))
 	if site_heist.in_progress():
@@ -361,6 +362,12 @@ func _setup_level() -> void:
 			"prison":
 				level = "prison"
 				arena_level.build_prison()
+			"rooftop", "police", "spyhq":
+				level = Run.finale_theme()
+				var site := SiteHeist.FinaleSite.new(level, Run.finale_name(), Run.site_layout_seed)
+				arena_level.build_objective_site(site)
+				# The locked room opens up before the objective wave, so there is more floor to survive on.
+				if Run.wave != int(Run.RULES.finale.to): site.open_gate(arena_level)
 			_:
 				level = "finale"
 				arena_level.build_finale(Run.finale_theme(), Run.finale_name(), Run.wave, Run.wave_seed("finale cover"))
@@ -438,6 +445,50 @@ func _base_ability_cooldown(id: String) -> float:
 		"iron_slam": return 10.0
 		"iron_charge": return Run.MODULE_COOLDOWNS.iron_charge
 	return float(Run.ABILITY_COOLDOWNS.get(id, 1.0))
+
+## Both initial loading and shop transitions need every eligible appearance.
+## Spawn limits still reflect the outgoing wave here and must not exclude art.
+func wave_sprite_kinds(wave: int) -> Array:
+	var kinds := []
+	for row in Roster.ENTRIES:
+		if row[0] == "k9" and not arena_dog_ready: continue
+		if row[0] == "swat_shield" and not arena_swat_ready: continue
+		if wave >= int(row[1]) and EnemyArt.Sheets.EditedArt.has(row[3], "idle"):
+			kinds.append(row[3])
+	for pair in [["brute", "brute_female"], ["medic", "medic_female"]]:
+		if kinds.has(pair[0]) and EnemyArt.Sheets.EditedArt.has(pair[1], "idle"):
+			kinds.append(pair[1])
+	if civilian_cap(wave) > 0:
+		for kind in EnemyArt.CIVPALS: kinds.append("civ_" + kind)
+	return kinds
+
+## Bystanders share the campaign's street and bank. Finale sites are closed to the public.
+func civilian_cap(wave: int) -> int:
+	var rules: Dictionary = Run.RULES.civilians
+	if arena_level.BankHall.active(wave): return int(rules.bank)
+	return int(rules.street) if wave < int(Run.RULES.finale.from) else 0
+
+## Bank customers are already queuing when the villain arrives; the street has a few pedestrians.
+func _place_civilians() -> void:
+	if not arena_run or opening_mission or sandbox(): return
+	civ_t = randf_range(5, 9)
+	for i in civilian_cap(Run.wave): _spawn_civilian(420.0)
+
+func _spawn_civilian(clearance: float) -> Enemy:
+	var at := _outside_spawn(clearance)
+	if level == "bank_hall":
+		for attempt in 20:   # customers come in through the lobby, not behind the teller line
+			if at.y > 900.0: break
+			at = _outside_spawn(clearance)
+	var e := make_enemy("civ", at.x, at.y)
+	if e != null: e.bank = level == "bank_hall"   # the lobby doors lock once the villain walks in
+	return e
+
+func _update_civilians(dt: float) -> void:
+	civ_t -= dt
+	if civ_t > 0.0: return
+	civ_t = randf_range(float(Run.RULES.civilians.every[0]), float(Run.RULES.civilians.every[1]))
+	if enemies.filter(func(e): return e.civ and not e.dead).size() < civilian_cap(Run.wave): _spawn_civilian(520.0)
 
 func make_enemy(type: String, x: float, y: float) -> Enemy:
 	if sandbox() and not _studio_allow: return null
@@ -649,6 +700,10 @@ func safe_landing(at: Vector2,radius: float,fallback: Vector2) -> Vector2:
 			if not in_wall(point.x,point.y,radius+1.0):return point
 	return fallback
 
+## Floor behind a finale's closed gate, where nothing could reach the villain.
+func in_locked_room(x: float, y: float) -> bool:
+	return site_heist.site != null and is_instance_valid(site_heist.site) and site_heist.site.locked_room().has_point(Vector2(x, y))
+
 func in_wall(x: float, y: float, pad := 0.0) -> bool:
 	for w in _wall_index.query(Rect2(Vector2(x-pad,y-pad),Vector2.ONE*(pad*2+1))):
 		if w.open: continue
@@ -699,7 +754,9 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 	var melee_reflection: bool = o.get("melee_reflection", false)
 	if not melee_reflection:
 		amt *= e.damage_taken(o.get("element", "physical"))
-		amt *= Enemy.Tactics.shield_multiplier(e, o)
+		var shield: float = Enemy.Tactics.shield_multiplier(e, o)
+		if shield < 1.0 or amt > 0.0: _hit_sound(e, o, shield < 1.0)
+		amt *= shield
 	if amt <= 0.0: return
 	if Run.S.bloodDamagePct > 0.0 and standing_in_blood(): amt *= 1.0 + Run.S.bloodDamagePct
 	var orb := OrbArm.owns_source(int(o.get("source", UNBOUND_SHOT)))
@@ -716,6 +773,7 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 		if counts.get("strong_capacitor",0)>0 and e.hp>=e.max_hp:amt*=2.0
 		elif counts.get("weak_capacitor",0)>0:amt*=1.0+clampf(1.0-e.hp/maxf(1.0,e.max_hp),0.0,1.0)
 	if proc and (o.get("crit",false) or randf() < S.crit): amt *= 2.0; crit = true
+	if crit and _is_shot_hit(o): Sfx.play_group("crit_hit")
 	e.hp -= amt; e.flash = 0.07
 	_note_ironclad_research(e)
 	gore.wound(e, amt, o, crit)
@@ -755,6 +813,26 @@ func hit(e: Enemy, amt: float, o := {}) -> void:
 		var fatal_options: Dictionary = o.duplicate()
 		fatal_options["fatal_damage"] = amt
 		kill(e, fatal_options)
+
+## Direct weapon contact only. Explosions, lightning and damage over time carry their own cues or stay quiet.
+func _is_shot_hit(o: Dictionary) -> bool:
+	return o.get("proc", false) and o.has("source") and o.get("element", "physical") == "physical" and not o.get("microwave_burst", false) and not _is_beam_tick(o)
+
+## Sustained beams damage ten times a second; they sizzle through beam_audio instead.
+func _is_beam_tick(o: Dictionary) -> bool:
+	return o.get("beam", false) and o.has("pfm")
+
+func _hit_sound(e: Enemy, o: Dictionary, blocked: bool) -> void:
+	if _is_beam_tick(o): beam_audio.touch(); return
+	if not _is_shot_hit(o): return
+	if blocked or gore.is_machine(e): Sfx.play_group("metal_hit")
+	elif o.get("laser", false): Sfx.play_group("laser_hit")
+	else: Sfx.play_group("bullet_hit")
+
+## Bosses have their own defeat cue, and dogs run away instead of dying.
+func _kill_sound(e: Enemy) -> void:
+	if e.boss or e.ally or e.type == "k9": return
+	Sfx.play_group("machine_death" if gore.is_machine(e) else "enemy_death")
 
 ## Ebola Ammo is a weapon coating. Robots, vehicles, civilians and allies cannot catch it.
 func infect_ebola(e: Enemy, damage: float) -> void:
@@ -945,16 +1023,17 @@ func make_minion(e: Enemy, orb := false) -> void:
 func kill(e: Enemy, hit_options := {}) -> void:
 	if e.dead: return
 	e.dead = true; Run.kills += 1
+	_kill_sound(e)
 	if not e.civ and not e.ally:
 		juice.burst(body_middle(e), 30.0 if e.heavy else 22.0, Color("#ffcf7a"), 0.24)
-		juice.hitstop(0.05 if e.heavy else 0.032)
-		shake = maxf(shake, 3.5 if e.heavy else 2.0)
+		# Crowds should never stall movement or aiming. Boss defeats have their own stop.
+		if e.heavy: shake = maxf(shake, 3.5)
 	if e.type == "k9" and not hit_options.get("microwave_burst", false):
 		e.begin_retreat(Vector2(e.x - P.x, e.y - P.y))
 	else:
 		_enemy_death_effects(e, hit_options)
 	if e.civ:
-		var cash := (5.0 + Run.wave * 1.0) * e.rich
+		var cash: float = (float(Run.RULES.civilians.cash) if arena_run else 5.0 + Run.wave) * e.rich
 		for i in 3: pickups.append({"x": e.x, "y": e.y, "v": cash / 3.0, "vx": randf_range(-90, 90), "vy": randf_range(-90, 90), "cash": 1})
 		add_num(e.x, e.y - 24, "$$$", Color("#5aff7a"), true)
 
@@ -1193,7 +1272,6 @@ func fire_gun(type: String, ang: float, mul: float, ox: float, oy: float, sus, b
 			for e in near:
 				pr.hit[e] = true; hit(e, dmg, {"source": source, "proc": true,"laser":type=="laser", "razor":type=="razor", "crit":timed_crit, "kx": cx * 0.4, "ky": sy * 0.4, "mul": mul})
 				blaster_fx.impact(body_middle(e),-Vector2(cx,sy),color)
-				if type == "bullet": Sfx.play_group("bullet_hit")
 				if type == "razor": poof(e.x, e.y, Color("#c01828"), 3, 60, 2)
 				if type == "repulsor": repulse(e, Vector2(cx, sy))
 				pr.pierce -= 1
@@ -1602,7 +1680,7 @@ func _outside_spawn(radius_min: float = 260.0) -> Vector2:
 	var point := Vector2(P.x, P.y)
 	for attempt in 40:
 		point = Vector2(randf_range(60, AW - 60), randf_range(60, AH - 60))
-		if point.distance_squared_to(Vector2(P.x, P.y)) >= radius_min * radius_min and not in_wall(point.x, point.y, 28): return point
+		if point.distance_squared_to(Vector2(P.x, P.y)) >= radius_min * radius_min and not in_wall(point.x, point.y, 28) and not in_locked_room(point.x, point.y): return point
 	return point
 
 ## The street is far larger than the view: keep the fight near the villain instead of across the map.
@@ -1615,7 +1693,7 @@ func _street_spawn(approach: float = INF) -> Vector2:
 			angle = _wave_position_rng.randf_range(0.0, TAU) if arena_run else randf() * TAU
 		var distance := randf_range(340.0, 720.0) if not arena_run else _wave_position_rng.randf_range(340.0, 720.0)
 		var point := Vector2(P.x, P.y) + Vector2.from_angle(angle) * distance
-		if point.x < 60 or point.y < 60 or point.x > AW - 60 or point.y > AH - 60 or in_wall(point.x, point.y, 28): continue
+		if point.x < 60 or point.y < 60 or point.x > AW - 60 or point.y > AH - 60 or in_wall(point.x, point.y, 28) or in_locked_room(point.x, point.y): continue
 		return point
 	return _outside_spawn()
 
@@ -1873,7 +1951,8 @@ func _update_play(dt: float) -> void:
 			elif level == "isotope_lab" and Run.wave == int(Run.RULES.finale.to): entry = SiteHeist.Lab.ISOTOPE + Vector2(0, 60)   # Sandra appears at the empty isotope cradle
 			markers.append({"x": entry.x, "y": entry.y, "t": 1.4, "type": "boss"})
 		# ---- civilians wander in, panic, drop cash when hit and escape at the edges ----
-		if not studio_waves:
+		if arena_run: _update_civilians(dt)
+		elif not studio_waves:
 			civ_t -= dt
 			if civ_t <= 0:
 				civ_t = randf_range(4, 8)
@@ -2007,7 +2086,15 @@ func _update_projs(dt: float) -> void:
 		if projectile.type == "rocket": BossAbilities.update_rocket(self,projectile,dt); continue
 		projectile.life -= dt; projectile.spin += dt*25.0
 		if projectile.life<=0.0: continue
-		projectile.trail = PackedVector2Array([Vector2(projectile.x,projectile.y)])
+		var tail := Vector2(projectile.x, projectile.y)
+		if projectile.type in ["bullet", "freeze", "shrink"]:
+			# Retain a short exposure at high refresh rates. Never extend behind spawn.
+			var motion := Vector2(projectile.vx, projectile.vy)
+			var exposure := maxf(0.0, 0.032 - dt)
+			var age: float = projectile.get("tracer_age", 0.0)
+			tail -= motion * minf(age, exposure)
+			projectile.tracer_age = age + dt
+		projectile.trail = PackedVector2Array([tail])
 		var remaining = dt
 		# At most two ricochets plus the final segment in a frame.
 		for segment in 3:
@@ -2088,11 +2175,13 @@ func _projectile_wall_hit(start: Vector2, finish: Vector2, radius: float) -> Dic
 	return closest
 
 func _update_fx(dt: float) -> void:
-	beam_audio.update(self, state == "play" and beams.any(func(beam): return beam.sus and beam.fresh))
+	beam_audio.update(self, state == "play" and beams.any(func(beam): return beam.sus and beam.fresh), dt)
 	blaster_fx.update(dt); gore.update(dt); juice.update(dt)
 	for field in utility_fields: field.time -= dt
 	utility_fields = utility_fields.filter(func(field): return field.time>0.0)
-	for p in parts: p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.t -= dt
+	var drag := pow(0.92, dt * 60.0)
+	var travel := (1.0 - drag) / (60.0 * 0.08)
+	for p in parts: p.x += p.vx * travel; p.y += p.vy * travel; p.vx *= drag; p.vy *= drag; p.t -= dt
 	parts = parts.filter(func(p): return p.t > 0)
 	for n in nums:
 		n.t -= dt
@@ -2134,6 +2223,8 @@ func _sync(dt: float) -> void:
 	var wet_emitters: Array=[]
 	if teleport_arrival!=null and teleport_arrival.active:
 		wet_emitters.append({"pos":Vector2(P.x,P.y+8.),"col":teleport_arrival.COLOR,"e":teleport_arrival.strength()*2.0})
+	if arena_level.theme.floor in ["street", "marble"]:
+		blaster_fx.reflect_flashes(wet_emitters)
 	for prop in arena_level.prop_nodes:
 		if prop.has_method("wet_emissions") and prop.global_position.distance_squared_to(Vector2(P.x,P.y))<800.0*800.0:
 			wet_emitters.append_array(prop.wet_emissions())
@@ -2150,6 +2241,8 @@ func _sync(dt: float) -> void:
 	if arena_run and Run.wave==5: focus.y-=clampf((1100.0-P.y)*0.5,0.0,150.0)
 	var leaning := state == "play" and P.disguise_t <= 0.0
 	juice.camera(cam, follow, focus, P.aim, P.move_velocity, P.recoil, shake, dt, 1.0 if leaning else 0.0)
+	if juice.enabled:
+		lights.limit_to(Rect2(cam.get_screen_center_position() - view_size * 0.5, view_size).grow(48.0))
 	_add_lights()
 	if ambient_fx.visible: ambient_fx.update(dt, cam.get_screen_center_position(), get_viewport_rect().size / cam.zoom / 2.0)
 	mission_ground.queue_redraw(); ground.queue_redraw(); fx_add.queue_redraw(); fx_top.queue_redraw()
@@ -2183,6 +2276,8 @@ func _add_lights() -> void:
 		lights.add(Vector2(P.x,P.y-30),teleport_arrival.COLOR,teleport_arrival.strength()*2.2,170,60)
 	# Keep the player readable even when many projectiles request lights.
 	lights.add(Vector2(P.x-40,P.y-60),Color.WHITE if character_studio else Color("#fff2dc"),0.25 if character_studio else 0.55,140,60)
+	if character_studio and arena_level.theme.floor == "street":
+		lights.add(Vector2(P.x+24,P.y-49), Color("#80caff"), 0.48, 88, 26)
 	if arena_level.finale_scenery != null:
 		var visible_size := get_viewport_rect().size / cam.zoom
 		var visible_area := Rect2(cam.get_screen_center_position() - visible_size * 0.5, visible_size)
@@ -2319,6 +2414,9 @@ func _draw_ground(g: Node2D) -> void:
 			var radius: float = s.get("radius", 105.0)
 			g.draw_circle(Vector2(s.x, s.y), radius, Color(1, 0.24, 0.16, 0.15 + 0.25 * f))
 			g.draw_arc(Vector2(s.x, s.y), maxf(1.0, radius * f), 0, TAU, 48, Color("#ff4030"), 2)
+		if e.recover_t > 0.0:   # Ironclad is winded: a pulsing gold ring at his feet marks the punish window
+			var pulse: float = 0.5 + 0.5 * sin(e.recover_t * 18.0)
+			g.draw_arc(Vector2(e.x, e.y + 4), e.r + 14.0, 0, TAU, 40, Color(1, 0.84, 0.3, 0.45 + 0.4 * pulse), 3)
 		if e.charge_t < 0 and e.charging <= 0 and e.hero != "paragon":
 			g.draw_line(Vector2(e.x, e.y), Vector2(P.x, P.y), Color(1, 0.24, 0.16, 0.6), 3)
 	for s in strikes:
@@ -2481,17 +2579,13 @@ func _draw_shot_glow(g: Node2D) -> void:
 	for p in projs:
 		if not SHOT_GLOW.has(p.type): continue
 		var col: Color = SHOT_GLOW[p.type]; var at := Vector2(p.x, p.y); var r := maxf(3.0, float(p.r))
-		g.draw_circle(at, r * 4.5, Color(col, 0.07)); g.draw_circle(at, r * 2.4, Color(col, 0.16))
+		var extent := Vector2.ONE * clampf(r * 8.0, 26.0, 56.0)
+		g.draw_texture_rect(LightPool.light_tex(), Rect2(at - extent, extent * 2), false, Color(col, 0.32))
+		g.draw_circle(at, r * 2.4, Color(col, 0.16))
 	for b in ebul:
 		if b.get("seeker", false): continue
 		var col: Color = b.get("col", Color("#ff4040")); var r := maxf(2.5, float(b.r))
 		g.draw_circle(Vector2(b.x, b.y), r * 4.0, Color(col, 0.08)); g.draw_circle(Vector2(b.x, b.y), r * 2.2, Color(col, 0.18))
-
-func aim_marker_position() -> Vector2:
-	if Run.aim_guide_level() >= 2:
-		if Controls.aim_src == "mouse": return get_global_mouse_position()
-		return villain.muzzle_global(0) + Vector2.from_angle(P.aim)*float(Run.D.range)
-	return villain.shoulder_global() + Vector2.from_angle(P.aim)*minf(float(Run.D.range),170.0)
 
 func _draw_blueprint(g: Node2D, p: Dictionary) -> void:
 	var ground_pos := Vector2(p.x, p.y)
@@ -2625,12 +2719,3 @@ func _draw_fx_top(g: Node2D) -> void:
 			g.draw_string(font, Vector2(-w / 2, 0) + o, n.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, outline)
 		g.draw_string(font, Vector2(-w / 2, 0), n.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(n.col.lightened(0.5 * exp(-age * 14.0)), al))
 		g.draw_set_transform(Vector2.ZERO)
-	# aim guide: only with the Telescoping Monocle
-	if S.aimGuide and state == "play":
-		var c := aim_marker_position()
-		var col := Color("#ff5a5a") if Controls.firing() else Color(0.7, 1, 0.24, 0.8)
-		for ab in [[-8, -1], [5, -1], [-1, -8], [-1, 5]]:
-			g.draw_rect(Rect2(c.x + ab[0], c.y + ab[1], 2 if ab[0] == -1 else 3, 3 if ab[0] == -1 else 2), col)
-		if Run.aim_guide_level() >= 2:
-			g.draw_circle(c,1.5,col)
-			g.draw_arc(c,12,0,TAU,32,Color(col,0.45),1)

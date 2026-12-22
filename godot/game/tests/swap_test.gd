@@ -18,7 +18,7 @@ func _offer(id: String, price := -1) -> Dictionary:
 
 func _run() -> void:
 	seed(9001)
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	run.unlocks.highest_difficulty = 5 # balance checks cover every tier
 	var scene = load(MAIN).instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)

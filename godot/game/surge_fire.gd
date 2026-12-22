@@ -4,6 +4,8 @@ const LIFE := 4.5
 const WIDTH := 10.0
 const SPEED := 760.0
 const CYCLE := 6.0   # was 7.5: playtest found Surge far too easy
+const BOLT_SPEED := 320.0   # was 380: faster than any cop shot and only ~0.45s to impact from his closest landing
+const WINDUP := 0.35        # after a teleport Surge crackles in place before the fan, instead of firing on landing
 
 static func begin(e) -> bool:
 	var a=e.A
@@ -41,10 +43,28 @@ static func tick(e,dt: float) -> bool:
 			e.fire_cursor+=1
 			if e.fire_cursor>=e.fire_points.size():
 				e.action_phase="fire_recover";e.action_t=0.7
-				volley(e,5,0.16,380.0)   # standing safe inside the box is not an answer: leave through the open side or dash
+				volley(e,5,0.16,BOLT_SPEED)   # standing safe inside the box is not an answer: leave through the open side or dash
 	else:
 		e.action_t-=dt
 		if e.action_t<=0.0:e.action_phase="";e.fire_cd=CYCLE;e.blink_cd=maxf(e.blink_cd,0.8)
+	return true
+
+## Teleport landing: start the visible wind-up; the fan (and rage ring) fires when it ends.
+static func telegraph(e, rage: bool) -> void:
+	e.volley_t = WINDUP; e.volley_rage = rage; e.A.snd("charge")
+
+## Holds Surge in place during the wind-up. Returns true while it owns his turn.
+static func tick_windup(e, dt: float) -> bool:
+	if e.volley_t <= 0.0: return false
+	e.volley_t -= dt
+	if e.volley_t > 0.0: return true
+	e.volley_t = 0.0
+	volley(e, 5, 0.16, BOLT_SPEED)
+	if e.volley_rage:
+		for i in 16:
+			var a := i * TAU / 16.0
+			e.A.ebul.append({"x": e.x, "y": e.y, "vx": cos(a) * 230, "vy": sin(a) * 230, "r": 5.0, "dmg": e.dmg * 0.5, "t": 3.0, "col": Color("#fff36b"), "zap": true})
+	e.volley_rage = false
 	return true
 
 ## A fan of lightning bolts aimed at the villain.
@@ -69,6 +89,17 @@ static func update(a,dt: float,from: Vector2,dashing: bool) -> void:
 
 static func draw(a,g: Node2D) -> void:
 	if a.state!="play":return
+	# Wind-up tell: a ring closing in on Surge and faint lines along the coming fan.
+	for e in a.enemies:
+		if e.dead or e.volley_t <= 0.0: continue
+		var k: float = 1.0 - e.volley_t / WINDUP
+		var at := Vector2(e.x, e.y - 10)
+		var flicker := 0.6 + 0.4 * sin(a.time * 60.0)
+		g.draw_arc(at, lerpf(46.0, 14.0, k), 0.0, TAU, 28, Color(1.0, 0.95, 0.42, (0.35 + 0.55 * k) * flicker), 2.0 + 2.0 * k)
+		var aim := atan2(a.P.y - e.y, a.P.x - e.x)
+		for i in 5:
+			var dir := Vector2.from_angle(aim + (i - 2) * 0.16)
+			g.draw_line(at + dir * 18.0, at + dir * lerpf(60.0, 150.0, k), Color(1.0, 0.95, 0.42, 0.18 + 0.32 * k), 2.0)
 	for trail in a.fire_trails:
 		var alpha:=minf(1.0,trail.t/0.5)
 		g.draw_line(trail.a,trail.b,Color(1.0,0.2,0.02,0.6*alpha),WIDTH*2.0)

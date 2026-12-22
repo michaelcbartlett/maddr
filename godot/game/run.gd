@@ -54,7 +54,7 @@ const MODULE_COOLDOWNS := {"guard":6.0, "teleport":14.0, "zigzag":7.0, "iron_sla
 const STATUS_RECHARGE_STATS := {"freeze_ray":"cryoRecharge", "time_freeze":"cryoRecharge", "shrink_ray":"statusRecharge", "tesla_coil":"statusRecharge"}
 ## {"x": id, "y": id, "x_t": n, "y_t": n}. The player assigns abilities to X or Y in the shop; stamps are kept for saves.
 var ability_slots := {"x":"", "y":"", "x_t":0, "y_t":0}
-const OPTIONAL_FIELDS := ["ability_slots", "free_rerolls", "tonic_luck", "tonic_wave", "site_layout_seed", "random_blueprint_waves", "depot_reservation_used"]
+const OPTIONAL_FIELDS := ["ability_slots", "free_rerolls", "tonic_luck", "tonic_wave", "site_layout_seed", "random_blueprint_waves", "depot_reservation_used", "banned_items"]
 ## A shop dose is consumed on purchase, lasts through its fight and the following shop, and never stacks.
 var tonic_luck := 0.0
 var tonic_wave := 0
@@ -214,9 +214,10 @@ func capacitor_id(orb := false) -> String:
 		if build.items[i] in CAPACITORS:return build.items[i]
 	return ""
 
-const RESUME_FIELDS = ["build", "custom_name", "arm_cooldowns", "consumable_charges", "selected_consumable", "consumables_owned", "ability_slots", "tonic_luck", "tonic_wave", "scrap", "scrap_f", "kills", "total_scrap", "wave", "offers", "reroll_cost", "free_rerolls", "heat", "difficulty", "theme_order", "heist_wave", "bank_cracked", "site_layout_seed", "random_blueprint_waves", "depot_reservation_used"]
+const RESUME_FIELDS = ["build", "custom_name", "arm_cooldowns", "consumable_charges", "selected_consumable", "consumables_owned", "ability_slots", "tonic_luck", "tonic_wave", "scrap", "scrap_f", "kills", "total_scrap", "wave", "offers", "reroll_cost", "free_rerolls", "heat", "difficulty", "theme_order", "heist_wave", "bank_cracked", "site_layout_seed", "random_blueprint_waves", "depot_reservation_used", "banned_items"]
 var random_blueprint_waves: Array = []
 var depot_reservation_used := false
+var banned_items: Array = []   # module ids banned from this run's depot (one per funded ban slot)
 
 func run_snapshot() -> Dictionary:
 	var snapshot: Dictionary={}
@@ -663,7 +664,7 @@ func new_run() -> void:
 	unlocks.begin_run(); intel.begin_run()
 	custom_name = false; scrap = 0; scrap_f = 0.0; kills = 0; total_scrap = 0; wave = 1
 	offers = []; reroll_cost = first_reroll_cost(); free_rerolls = 0
-	random_blueprint_waves = []; depot_reservation_used = false
+	random_blueprint_waves = []; depot_reservation_used = false; banned_items = []
 	arm_cooldowns = {"time_freeze":0.0,"proximity_bomb":0.0,"seeker_rack":0.0,"shrink_ray":0.0,"freeze_ray":0.0}
 	consumable_charges = {"disguise":0, "grenade":0, "shrink_pill":0, "enlarge_pill":0, "tesla_coil":0}; selected_consumable = "disguise"; consumables_owned = {}
 	ability_slots = {"x":"", "y":"", "x_t":0, "y_t":0}
@@ -722,7 +723,10 @@ func invest_unlock(id: String,amount: int,part := "item") -> bool:
 	if part=="item" and (not ITEM.has(id) or not item_enabled(ITEM[id])):return false
 	if not unlocks.is_unlocked(part,id) or part_ready(part,id):return false
 	if not intel.invest(fund_key(part,id),amount,unlock_cost(id,part)):return false
-	if part=="item" and part_ready(part,id) and item_available(ITEM[id],true):install_item(ITEM[id])
+	if part=="item" and part_ready(part,id):
+		if item_available(ITEM[id],true):install_item(ITEM[id])
+		# A freshly funded module is held in the next run's opening depot unless the player already chose one.
+		if not can_reserve_depot_item(intel.depot_reservation) and can_reserve_depot_item(id):intel.set_depot_reservation(id)
 	return true
 
 func needs_blueprint(part: String, id: String) -> bool:
@@ -1028,7 +1032,6 @@ func _orb_item_available(it: Dictionary, any_wave: bool) -> bool:
 	if it.id == "lens" and (orb_stats.beam or not orb_stats.guns.has("laser")): return false
 	if it.id == "sustain" and (not orb_stats.guns.has("laser") or not orb_stats.beam or orb_stats.sustain >= 2): return false
 	if it.id in ["split", "split_mk2"] and (orb_derived.shots >= 9 or orb_stats.guns[0] == "hook"): return false
-	if it.id == "telescope" and int(orb_counts.get(it.id, 0)) >= 2: return false
 	if it.has("gun") and (orb_stats.guns.has(it.gun) or orb_stats.guns.size() >= 4): return false
 	match String(it.get("requires_effect", "")):
 		"poison":
@@ -1045,6 +1048,7 @@ func _orb_item_available(it: Dictionary, any_wave: bool) -> bool:
 	return true
 
 func stock_available(it: Dictionary) -> bool:
+	if banned_items.has(it.get("id", "")): return false
 	return item_available(it) or (has_unlocked_orb() and item_available(it, false, true))
 
 ## Run.wave is the NEXT combat wave while shopping; all depot math uses the completed wave.
@@ -1076,7 +1080,6 @@ func item_available(it: Dictionary, any_wave := false, orb := false) -> bool:
 			if not S.bleed: return false
 	if it.id in CAPACITORS and (capacitor_id()==it.id or not has_laser()): return false
 	if it.id in POWER_ITEMS and CNT.get(it.id,0)>0:return false
-	if it.id == "telescope" and aim_guide_level() >= 2: return false
 	if it.has("swap"): return part_available(it)
 	if not depot_blueprint_ready(it): return false
 	if it.has("consumable"): return not owns_consumable(it.consumable)
@@ -1117,9 +1120,6 @@ func grenade_radius() -> float: return 114.0 * sqrt(float(S.boomMul)) * (1.0 + f
 func has_laser() -> bool:
 	if (S.guns as Array).has("laser"): return true
 	return build.off != null and build.off.get("kind", "gun") == "gun" and AMMO[int(build.off.get("ammo", 0))].id == "laser"
-
-func aim_guide_level() -> int:
-	return clampi(int(CNT.get("telescope",0)),0,2)
 
 ## Cumulative thresholds, checked from legendary down. Subtraction gives disjoint slot odds.
 ## Intel biases items within a tier; it never bypasses the rarity gates.
@@ -1164,9 +1164,39 @@ func free_rerolls_per_wave() -> int:
 	for id in build.items: amount += int(ITEM[id].get("shop_rerolls", 0))
 	return amount
 
+# =============== DEPOT BANS ===============
+## Science funds up to MAX_BAN_SLOTS permanent slots in order (rules.json intel.ban_slot_costs); each slot bans
+## one offer per run. Funding is kept in the intel investments ledger under "depot_ban:N".
+const MAX_BAN_SLOTS := 6
+func ban_slot_cost(n: int) -> int:
+	var costs: Array = RULES.get("intel", {}).get("ban_slot_costs", [10, 15, 20, 25, 30, 35])
+	return int(costs[clampi(n - 1, 0, costs.size() - 1)])
+func ban_slot_key(n: int) -> String: return "depot_ban:%d" % n
+func ban_slots() -> int:
+	var n := 0
+	while n < MAX_BAN_SLOTS and intel.blueprint_funded(ban_slot_key(n + 1), ban_slot_cost(n + 1)): n += 1
+	return n
+## The slot currently being funded (1-based), or 0 once all are funded.
+func next_ban_slot() -> int: return 0 if ban_slots() >= MAX_BAN_SLOTS else ban_slots() + 1
+func invest_ban_slot(amount: int) -> bool:
+	var n := next_ban_slot()
+	return n > 0 and intel.invest(ban_slot_key(n), amount, ban_slot_cost(n))
+func bans_left() -> int: return maxi(0, ban_slots() - banned_items.size())
+func can_ban_offer(i: int) -> bool:
+	if i < 0 or i >= offers.size() or bans_left() <= 0: return false
+	var o: Dictionary = offers[i]
+	return not o.sold and not o.it.has("swap") and ITEM.has(o.it.get("id", "")) and not banned_items.has(o.it.id)
+## Bans the offer's module for the rest of the run and restocks that slot; the other cards stay as they are.
+func ban_offer(i: int) -> bool:
+	if not can_ban_offer(i): return false
+	banned_items.append(offers[i].it.id)
+	gen_offers(true, false, true)
+	return true
+
 func toggle_offer_lock(i: int) -> bool:
 	if i < 0 or i >= offers.size() or offers[i].sold or not stock_available(offers[i].it): return false
 	offers[i].locked = not offers[i].get("locked", false)
+	if not offers[i].locked: offers[i].erase("reserved")
 	return true
 
 ## Prefer new stock; only allow a repeat when the eligible pool cannot fill a slot otherwise.
@@ -1206,7 +1236,7 @@ func gen_offers(preserve_locked := true, avoid_previous := false, preserve_stock
 	var reservation: String = intel.depot_reservation
 	if opening_shop and not depot_reservation_used and w <= int(RULES.shop.early_support_through) and can_reserve_depot_item(reservation):
 		var it: Dictionary = ITEM[reservation]
-		if item_available(it):
+		if item_available(it) and not banned_items.has(reservation):
 			depot_reservation_used = picked.has(reservation)
 			if not depot_reservation_used:
 				for i in count:
@@ -1215,6 +1245,8 @@ func gen_offers(preserve_locked := true, avoid_previous := false, preserve_stock
 					picked.append(reservation)
 					depot_reservation_used = true
 					break
+		# A reservation is one-shot: once stocked it does not come back held in every later game.
+		if depot_reservation_used: intel.set_depot_reservation("")
 	offers = []
 	for i in count:
 		if held.has(i):
@@ -1663,14 +1695,23 @@ func bank_reward(level: int = -1) -> String:
 	var i := (difficulty if level < 0 else level) - 1
 	return str(rewards[i]) if i >= 0 and i < rewards.size() else ""
 
-## The villain opened the bank vault: unlock this difficulty's bank reward for good (first time only) and bolt a
-## free copy onto the gun for the rest of the run. Returns {id, unlocked: bool}.
+## The villain opened the bank vault. The first time on a difficulty unlocks its bank reward for good and bolts a free
+## copy onto the gun for the rest of the run; after that the vault holds scrap. Returns {id, unlocked: bool, payout: int}.
 func claim_bank() -> Dictionary:
 	var id := bank_reward()
-	var got: Array = unlocks.note_bank(difficulty)
-	if id != "" and module_unlocked(id):
+	var first: bool = unlocks.note_bank(difficulty).has("item:" + id)
+	if first and module_unlocked(id):
 		install_item(ITEM[id])
-	return {"id": id, "unlocked": got.has("item:" + id)}
+	return {"id": id, "unlocked": first, "payout": 0 if first else bank_payout()}
+
+## Scrap in a vault whose blueprint is already owned.
+func bank_payout() -> int:
+	var bank: Dictionary = RULES.get("bank", {})
+	return roundi((float(bank.get("payout", 0)) + float(bank.get("payout_per_wave", 0)) * wave) * payout_mult())
+
+## True while this difficulty's vault still holds its blueprint.
+func bank_blueprint_waiting() -> bool:
+	return ITEM.has(bank_reward()) and not unlocks.is_unlocked("item", bank_reward())
 
 ## Arena run finale (rules.json finale): the last waves move to the heist picked by the run's difficulty.
 func is_finale_wave(w: int = -1) -> bool:

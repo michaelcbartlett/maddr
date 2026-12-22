@@ -325,12 +325,7 @@ func _preload_enemy_art(force:=false,checkpoint: Dictionary={}) -> void:
 			var wave: int=checkpoint.get("run",{}).get("wave",Run.wave)
 			var difficulty: int=checkpoint.get("run",{}).get("difficulty",Run.difficulty)
 			var roster=preload("res://game/arena_roster.gd")
-			for row in roster.ENTRIES:
-				if row[0]=="k9" and not arena.arena_dog_ready:continue
-				if row[0]=="swat_shield" and not arena.arena_swat_ready:continue
-				if wave>=int(row[1]) and EnemyArt.Sheets.EditedArt.has(row[3],"idle"):kinds.append(row[3])
-			for pair in [["brute","brute_female"],["medic","medic_female"]]:
-				if kinds.has(pair[0]) and EnemyArt.Sheets.EditedArt.has(pair[1],"idle"):kinds.append(pair[1])
+			kinds.append_array(arena.wave_sprite_kinds(wave))
 			var boss_spec: Variant=roster.boss_for(wave,difficulty)
 			if boss_spec!=null:kinds.append("hero_"+boss_spec.id)
 	if arena.arena_clay_ready:

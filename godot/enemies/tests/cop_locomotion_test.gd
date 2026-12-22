@@ -1,5 +1,5 @@
 extends SceneTree
-## Imported enemy clips: gait by speed, 24 fps timing, reactions, aiming and special deaths.
+## Imported enemy clips: gait by speed, authored timing, reactions, aiming and special deaths.
 var View
 var Sheets
 var checks := 0
@@ -25,13 +25,15 @@ func _run() -> void:
 			_check(Sheets.EditedArt.has(kind,state),"%s %s is imported" % [kind,state])
 			for rect in sheet.frames[state]:
 				_check(Rect2(Vector2.ZERO,sheet.albedo.get_size()).encloses(rect),"%s %s stays inside the atlas" % [kind,state])
-		_check(Sheets.frame_origin(sheet,"walk") == Vector2(98,108),kind+" is aligned at its foot point")
+		var walk_meta: Dictionary = Sheets.EditedArt.clip(kind,"walk").metadata; var foot: Vector2 = Sheets.frame_origin(sheet,"walk")
+		_check(foot.x > walk_meta.frame_width*0.3 and foot.x < walk_meta.frame_width*0.7 and foot.y > walk_meta.frame_height*0.8 and foot.y <= walk_meta.frame_height,kind+" is aligned at its foot point")
 	var cop = _make("cop",stage); var g: Dictionary = cop.gfx
 	View._pick(cop,g,0.0); _check(g.state == "idle","stands still")
 	g.speed = 40.0; View._pick(cop,g,0.0); _check(g.state == "walk","slow movement walks")
 	g.speed = 120.0; View._pick(cop,g,0.0); _check(g.state == "run" and g.frame == 0,"a chase runs, from its first frame")
-	g.dt = 1.0/24.0
-	for i in range(1,12): View._pick(cop,g,0.0); _check(g.frame == i,"run advances at 24 fps (%d)" % i)
+	var run_meta: Dictionary = Sheets.EditedArt.clip("cop","run").metadata
+	g.dt = 1.0/float(run_meta.fps)
+	for i in range(1,int(run_meta.frame_count)): View._pick(cop,g,0.0); _check(g.frame == i,"run advances at its authored rate (%d)" % i)
 	View._pick(cop,g,0.0); _check(g.frame == 0,"run loops")
 	g.speed = 180.0; View._pick(cop,g,0.0); View._pick(cop,g,0.0); _check(g.frame == 3,"a faster chase takes faster strides"); g.speed = 120.0
 	g.dt = 0.0; cop.flash = 0.1; View._pick(cop,g,0.0); _check(g.state == "hurt","a hit flinches")

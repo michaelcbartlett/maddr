@@ -326,6 +326,8 @@
     "name": "Telescoping Monocle",
     "desc": "Aim guide. Buy a second for an upgraded crosshair.",
     "look": "A stacked spyglass eyepiece that extends from your eye as you aim",
+    "hidden": true,
+    "_removed": "Aiming lens retired; hidden so saves that own it still load. The aim guide is no longer drawn.",
     "set": {
       "aimGuide": 1
     }

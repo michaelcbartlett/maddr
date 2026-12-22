@@ -40,7 +40,7 @@ func _run() -> void:
 						for x in art.get_width():
 							if (art.get_pixel(x, y).a > 0) != (normal.get_pixel(x, y).a > 0): bad += 1
 					_check(bad == 0, "%s %s/%d normals match the silhouette" % [kind, state, i])
-				else:
+				elif not kind.ends_with("_clay"):   # the paused clay sets have no procedural originals
 					var original = Painter.new().paint(kind, state, i)
 					_check(art.get_data() == original.outlined_image().get_data(), "%s %s/%d keeps procedural art" % [kind, state, i])
 	print("EDITED ART: %d kinds, %d checks, %d failures" % [manifest.size(), checks, failures])

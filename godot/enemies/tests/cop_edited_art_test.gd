@@ -48,7 +48,7 @@ func _run() -> void:
 				if data[pixel + 3] > 0: data[pixel] = 255 - data[pixel]
 			_check(data == normal.get_data(), "%s/%d left-facing normals mirror correctly" % [state, i])
 	for state in Painter.states("cop"): _check(Sheets.EditedArt.has("cop",state),state+" has imported art")
-	_check(Edited.fps("walk") == 24.0 and Edited.fps("idle") == 24.0, "new cop uses 24 fps")
+	_check(Edited.fps("walk") == 12.0 and Edited.fps("idle") == 12.0, "the illustrated cop moves at 12 fps")
 	var cached := Sheets.cached("cop")
 	_check(cached.albedo.get_data() == sheet.albedo.get_data(), "disk cache includes edited artwork")
 	_check(cached.normal.get_data() == sheet.normal.get_data(), "disk cache includes matched normals")

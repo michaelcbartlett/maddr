@@ -1224,6 +1224,7 @@ func render_weapon(bend = WBEND0, spec = null, off = false, include_arm: bool = 
 		ammo=ammo.duplicate()
 		ammo.id={"pulse":"laser","recall_disc":"razor","mirror":"razor","repulsor":"bullet"}[ammo.id]
 	var fr = getv(getv(FRAMES, getv(X, "frame")), "id")
+	if fr == "revolver": fr = "pistol"   # shares the pistol's drawing until it has its own
 	var anims = []
 	var gold = (n.call("greed") > 0)
 	var metal = ("#e8c030" if truth(gold) else "#9aa4ae")

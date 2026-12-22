@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "civ_suit",
+  "animation": "frozen",
+  "frame_width": 66,
+  "frame_height": 101,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    32,
+    91
+  ],
+  "anchors": [
+    {
+      "head": [
+        13.120000000000001,
+        -65.60000000000001
+      ],
+      "eye": [
+        18.04,
+        -59.04
+      ],
+      "eye_far": [
+        9.84,
+        -59.04
+      ],
+      "chest": [
+        0,
+        -34.44
+      ],
+      "hand_n": [
+        20.5,
+        -32.800000000000004
+      ],
+      "hand_f": [
+        -16.400000000000002,
+        -28.7
+      ],
+      "muzzle": [
+        34.44,
+        -45.1
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "911-civ-suit-idle",
+  "source_video": ".local\\comfy-civilians\\output\\video\\mad-villain-sprite\\batch\\911-civ-suit-idle\\175317_00001_audio.mp4",
+  "source_sha256": "a6a817ce85ae4867c9b87cc6f3ae765805dc51c5f99179ab055698d7938c3f5c",
+  "source_frames": [
+    40
+  ],
+  "normal_frame_keys": [
+    "683d9a52653557ff8b55ac06"
+  ]
+}

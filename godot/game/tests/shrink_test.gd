@@ -25,7 +25,7 @@ func _cop(type := "cop", dx := 200.0):
 	return e
 
 func _run() -> void:
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)
 

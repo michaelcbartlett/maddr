@@ -11,21 +11,28 @@ func _run():
 	var scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
 	scene.set_process(false);var a=scene.arena;a.set_process(false);scene.character_studio=true;a.character_studio=true
 	await scene._select_game(1)
-	for wave in [5,20]:
+	# Both Ironclad fights are optional. Overdrive guards wave 20 from the second difficulty up.
+	run.unlocks.highest_difficulty=5
+	for fight in [[5,1,2.2],[20,2,2.0]]:
+		var wave: int=fight[0];run.set_difficulty(fight[1])
 		run.wave=wave;scene._start_wave();a.teleport_arrival.reset(a)
-		check(is_equal_approx(a.wave_dur,run.wave_len(wave)*2.0),"Ironclad wave %d doubles the time"%wave)
+		check(a.boss_spec().id=="ironclad" and is_equal_approx(a.wave_dur,maxf(run.wave_len(wave,false)*float(fight[2]),a.SiteHeist.MIN_DURATION if a.site_heist.in_progress() else 0.0)),"Ironclad wave %d extends the time"%wave)
 		var iron=a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.wave_t=0.01;a.pickups.clear();a._update_play(0.02)
 		check(a.state=="clear" and iron.hp>0,"Ironclad wave %d moves on when the clock runs out"%wave)
-		check(a.banner_txt.contains("ESCAPED"),"the escaping boss is announced")
+		# Wave 20 also ends a site heist, whose missed objective takes over the banner.
+		if wave==5:check(a.banner_txt.contains("ESCAPED"),"the escaping boss is announced")
 		check(not run.unlocks.bosses.has(wave),"timeout grants no boss-defeat unlock")
 		check(not a.pickups.any(func(p):return p.has("blueprint")),"an escaped boss drops no blueprint")
+	run.set_difficulty(1)
 	run.wave=5;scene._start_wave();a.teleport_arrival.reset(a);a.wave_t=20
 	var iron=a.make_enemy("boss",1000,550);iron.arrival_t=0;a.hit(iron,1e9)
 	check(run.unlocks.bosses.has(5) and run.save_slots.summary(1).story_flags.get("ironclad_defeated",false),"timed defeat records its persistent achievement")
-	check(run.unlocks.is_unlocked("frame","blunder") and run.unlocks.is_unlocked("item","boots") and run.unlocks.is_unlocked("item","iron_slam"),"timed defeat grants the boss weapon and ability unlocks")
+	check(run.unlocks.is_unlocked("item","iron_slam"),"timed defeat secures the signature ability blueprint")
 	check(a.banner_txt.contains("ACHIEVEMENT"),"achievement is announced")
-	run.wave=10;scene._start_wave();a.teleport_arrival.reset(a);a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.wave_t=0.01;a._update_play(0.02)
-	check(a.state=="clear","Surge also escapes when the clock runs out")
+	run.wave=10;scene._start_wave();a.teleport_arrival.reset(a);var surge=a.make_enemy("boss",1000,550);a.P.boss_spawned=true;a.P.inv=10;a.wave_t=0.01;a._update_play(0.02)
+	check(a.state=="play" and not surge.dead,"Surge holds the wave open when the clock runs out")
+	surge.arrival_t=0;a.hit(surge,1e9);a._update_play(0.02)
+	check(surge.dead and a.state=="clear","defeating Surge clears the overtime wave")
 	# Area shrink affects nearby foes, with cover and friendly exclusions.
 	run.new_run();scene._start_wave();a.walls=[];a.nav.configure([],Vector2(a.AW,a.AH))
 	var front=a.make_enemy("cop",800,550);var near=a.make_enemy("cop",850,550);var far=a.make_enemy("cop",1100,550)
@@ -69,10 +76,12 @@ func _run():
 	# Damage-over-time can cross a research milestone without a direct follow-up shot or victory.
 	run.unlocks.reset();run.new_run();run.wave=5;scene._start_wave();a.teleport_arrival.reset(a);a.P.inv=100
 	iron=a.make_enemy("boss",a.P.x+400,a.P.y);iron.arrival_t=0
-	a.hit(iron,iron.max_hp*0.24,{"silent":true})
-	check(not run.unlocks.is_unlocked("item","focused_emitter"),"less than quarter-health damage leaves emitter module locked")
+	a.hit(iron,iron.max_hp*0.18,{"silent":true})
+	check(not run.unlocks.is_pending("item","focused_emitter"),"damage below the 20% milestone leaves the emitter undiscovered")
 	iron.burn_t=2.0;iron.burn_dps=iron.max_hp*0.08;a._update_enemies(0.5)
-	check(not iron.dead and run.unlocks.is_unlocked("item","focused_emitter"),"partial damage-over-time unlocks the depot module before defeating Ironclad")
+	check(not iron.dead and run.unlocks.is_pending("item","focused_emitter"),"damage-over-time crosses the milestone before defeating Ironclad")
+	run.unlocks.bank_pending()
+	check(run.unlocks.is_unlocked("item","focused_emitter"),"clearing the wave secures the emitter")
 	for e in a.enemies:e.gfx.skip_corpse=true
 	await process_frame;scene.free();await process_frame
 	print("COMBAT FEEDBACK: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

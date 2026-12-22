@@ -10,9 +10,10 @@ var capture := false
 func _initialize() -> void: call_deferred("_run")
 
 func _run() -> void:
+	ProjectSettings.set_setting("game/demo_enabled", false)   # covers waves beyond the demo
 	seed(947)
 	capture = OS.get_cmdline_user_args().has("--screenshots")
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	_test_stats()
 	scene = load(MAIN).instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)
@@ -91,7 +92,8 @@ func _run() -> void:
 const BROWSER_VALUES := [["laser", "add", "dmg", 7], ["laser", "add", "atkSpd", null], ["razor", "add", "dmg", 7], ["razor", "add", "atkSpd", null], ["razor", "add", "bleed", 0.6], ["bullet", "add", "dmg", 10], ["rifle", "set", "dmgMul", 1.8],
 	["pistol", "set", "cd", 0.6], ["blunder", "set", "dmgMul", 0.8], ["rifle", "add", "pierce", null],
 	["bullet", "add", "pierce", null], ["bullet", "add", "crit", null],
-	["storm", "add", "chainMul", 0.4], ["clock", "add", "bomb", 0.15], ["virus", "add", "sick", 0.25], ["hive", "mul", "minionMul", 2], ["flare", "add", "widthPct", 0.3], ["singular", "add", "widthPct", 0.5]]
+	["storm", "add", "chainMul", 0.4], ["clock", "add", "bomb", 0.15], ["virus", "add", "sick", 0.25], ["hive", "mul", "minionMul", 2], ["flare", "add", "widthPct", 0.3], ["singular", "add", "widthPct", 0.5],
+	["coat", "add", "maxHp", 15], ["serum", "add", "regen", 0.6], ["mutagen", "add", "maxHp", 40], ["mutagen", "add", "regen", 2]]
 
 func _tuned_def(id: String) -> Dictionary:
 	for table in [run.AMMO, run.FRAMES]:
@@ -115,27 +117,23 @@ func _test_stats() -> void:
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://character/tests/reference/cases.json"))
 	var tuned := _swap_values(BROWSER_VALUES)
 	var speed_k: float = run.base_stats().speed / BROWSER_SPEED
+	run.ITEM.telescope.hidden = false   # retired since; the game would strip and refund it
 	for config in manifest.cases:
-		run.build = {"ammo":int(config.ammo),"frame":int(config.frame),"items":config.items,"name":"","off":null}
+		run.build = {"ammo":int(config.ammo),"frame":int(config.frame),"items":config.items,"name":"","off":null,
+			"start":{"ammo":int(config.ammo),"frame":int(config.frame)},"swapped":{"ammo":false,"frame":false}}
 		run.recompute()
 		var stats = run.S.duplicate(); stats.maxHp += 30.0; stats.speed = stats.speed / speed_k
-		# The prototype adds this flag lazily; native code keeps an explicit zero default.
-		if not config.stats.S.has("aimGuide") and stats.aimGuide==0: stats.erase("aimGuide")
-		# Native-only stats (laser beam vs bolt, loot drop modifier); the prototype has no such keys.
-		# ...plus melee and damage-type amplifier stats, compared at their neutral defaults.
-		var native := {"beam":0.0,"dropPct":0.0,"burnSpread":0.0,"poisonSpread":0.0,"meleeSpd":0.0,"meleeReach":0.0,"meleeDmg":0.0,
-			"burnMul":1.0,"poisonMul":1.0,"lightningMul":1.0,"rad":0.0,"radMul":1.0,"ebola":0.0,"hitProtection":0.0}
-		for key in ["dashCooldownPct","dashDistancePct","shoveDamage","shovePushPct","shoveAreaPct"]:native[key]=0.0
-		for prefix in ["shove","dash"]:
-			for effect in ["Burn","Poison","Frost","Shock","Radiation"]:native[prefix+effect]=0.0
-		for key in native:
-			if not config.stats.S.has(key) and float(stats[key])==native[key]: stats.erase(key)
+		# Stats the prototype never had are compared at the native game's neutral starting value.
+		var neutral: Dictionary = run.base_stats()
+		for key in neutral:
+			if not config.stats.S.has(key) and _same(stats.get(key),neutral[key]): stats.erase(key)
 		_check(_same(stats,config.stats.S),config.name+": base stats match browser")
 		var expected = config.stats.D.duplicate(); expected.maxHp = maxi(10,roundi(config.stats.S.maxHp-30.0)); expected.speed *= speed_k
 		# Hit Protection is native-only and has its own modifier/timing integration tests.
 		expected.hitProtection=1.0;expected.dashCooldown=0.75;expected.dashDistance=170.0
 		_check(_same(run.D,expected),config.name+": derived stats match browser")
 		_check(_same(run.CNT,config.stats.CNT),config.name+": stack counts match browser")
+	run.ITEM.telescope.hidden = true
 	tuned.reverse(); _swap_values(tuned)
 	run.new_run()
 

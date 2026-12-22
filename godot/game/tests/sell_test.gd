@@ -14,7 +14,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _run() -> void:
 	seed(1234)
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	var scene = load(MAIN).instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)
 	# ---- price and refund ----

@@ -192,7 +192,7 @@ func _blueprint_quality_checks() -> void:
 	var starter: Array = run.ITEMS.filter(func(it): return it.t == 1 and run.item_available(it)).map(func(it): return it.id)
 	var fresh_pool: Array = run.RULES.shop.starter_upgrades.filter(func(id): return run.ITEM[id].t == 1 and id not in conditional)
 	check(starter.size() == fresh_pool.size() and starter.all(func(id): return id in fresh_pool), "the first shop draws from the compatible starter selection")
-	for id in ["palm_driver", "repulsor_brace", "pressure_fan", "telescope", "scope", "magnet", "pocket_clover", "core_battery"] + conditional:
+	for id in ["palm_driver", "repulsor_brace", "pressure_fan", "scope", "magnet", "pocket_clover", "core_battery"] + conditional:
 		check(run.unlocks.rule_for("item", id).is_empty() and not run.needs_blueprint("item", id), id + " no longer rolls as a blueprint")
 	check(run.item_available(run.ITEM.core_battery) and run.ITEM.core_battery.t == 2, "the fire-rate battery keeps its Rare shop tier without needing a blueprint")
 	run.build.items = ["thermite", "poison", "tesla", "uranium", "hypno"]

@@ -11,6 +11,8 @@ func _run() -> void:
 	var a=scene.arena;var run=root.get_node("Run")
 	a.walls=[];a.nav.configure([],Vector2(a.AW,a.AH));a.studio_waves=true;a.arena_run=true
 	a.P.x=a.AW*0.5;a.P.y=a.AH*0.5;a.markers.clear()
+	# Fixed positions: an unlucky layout can fill the ring, and the game then accepts a tighter gap by design.
+	a._wave_position_rng.seed=4242
 	var timer: float=a.spawn_t
 	for kind in ["cop","k9","swat_shield","det"]:
 		run.wave={"cop":1,"k9":2,"swat_shield":3,"det":4}[kind]

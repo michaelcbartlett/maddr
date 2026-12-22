@@ -135,7 +135,3 @@ func _draw() -> void:
 	draw_arc(tip, 7.0, PI, TAU, 12, Color("#eeb481"), 2.0, true)
 	var forward := (to_local(muzzle()) - tip).normalized()
 	draw_line(tip + forward * 3.0, tip + forward * 8.0, Color("#d2ffde"), 2.0, true)
-	var guide: int = Run.orb_stats.aimGuide
-	if guide > 0:
-		var target := tip + forward * minf(Run.orb_derived.range, 170.0 if guide == 1 else INF) / global_scale.x
-		draw_arc(target, 7.0, 0.0, TAU, 16, Color(0.66, 1.0, 0.92, 0.68), 1.0, true)

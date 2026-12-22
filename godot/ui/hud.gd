@@ -169,6 +169,8 @@ func _draw() -> void:
 	if A.bank_vault.active or A.bank_vault.message_t > 0.0:
 		var bv = A.bank_vault
 		var reward: bool = not bv.opened and Run.ITEM.has(Run.bank_reward())
+		var prize: String = "" if not reward else ("VAULT REWARD · %s BLUEPRINT" % Run.ITEM[Run.bank_reward()].name.to_upper()
+			if Run.bank_blueprint_waiting() else "VAULT REWARD · %d SCRAP" % Run.bank_payout())
 		var width := minf(430, W * 0.5)
 		var vault := Rect2(cx - width * 0.5, center_y, width, 42 if reward else 26)
 		panels.append(vault)
@@ -176,10 +178,12 @@ func _draw() -> void:
 		_txt(Vector2(cx, center_y + 17), _fitted(bv.objective(), width - 20, 12), 12,
 			UiKit.GOLD if bv.opened else UiKit.TEXT, HORIZONTAL_ALIGNMENT_CENTER, false)
 		if reward:
-			_txt(Vector2(cx, center_y + 32), "VAULT REWARD · " + Run.ITEM[Run.bank_reward()].name.to_upper(), 10, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, false)
+			_txt(Vector2(cx, center_y + 32), prize, 10, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, false)
 		center_y = vault.end.y + 6
 	_threats(W, H, panels)
-	if site.in_progress(): _site_direction(W, H, panels)
+	if site.in_progress(): _site_direction(W, H, panels, site.target(), site.color())
+	elif A.bank_vault.hall and A.bank_vault.target() != Vector2.INF:
+		_site_direction(W, H, panels, A.bank_vault.target(), UiKit.GOLD)
 	if A.banner_t > 0:
 		# A fresh banner opens out from the centre (ease-out cubic) instead of appearing in one frame.
 		if A.banner_txt != _banner_txt or A.banner_t > _banner_last_t + 0.01: _banner_start = Time.get_ticks_msec()
@@ -394,11 +398,10 @@ func _threats(W: float, H: float, panels: Array[Rect2]) -> void:
 		draw_colored_polygon(PackedVector2Array([head, left, p, right]), Color(0.025, 0.04, 0.05, 0.96))
 		draw_polyline(PackedVector2Array([left, head, right]), col, 2.0, true)
 
-func _site_direction(width: float, height: float, panels: Array[Rect2]) -> void:
+func _site_direction(width: float, height: float, panels: Array[Rect2], target: Vector2, tint: Color) -> void:
 	if A.state != "play": return
-	var site := A.site_heist
 	var screen_size := Vector2(width, height)
-	var screen := A.get_canvas_transform() * site.target() / get_viewport_rect().size * screen_size
+	var screen := A.get_canvas_transform() * target / get_viewport_rect().size * screen_size
 	var visible_area := Rect2(Vector2.ZERO, screen_size).grow(-28.0)
 	if visible_area.has_point(screen) and not panels.any(func(panel): return panel.grow(28).has_point(screen)): return
 	var dir := (screen - screen_size * 0.5).normalized()
@@ -407,7 +410,7 @@ func _site_direction(width: float, height: float, panels: Array[Rect2]) -> void:
 	var diamond := PackedVector2Array([at + dir * 14, at + side * 9, at - dir * 7, at - side * 9])
 	draw_colored_polygon(diamond, Color(0.035, 0.063, 0.075, 0.96))
 	diamond.append(diamond[0])
-	draw_polyline(diamond, site.color(), 2, true)
+	draw_polyline(diamond, tint, 2, true)
 
 func _edge_point(center: Vector2, dir: Vector2, radius: float, panels: Array[Rect2]) -> Vector2:
 	var margin := center - Vector2(22, 22)

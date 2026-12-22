@@ -27,7 +27,7 @@ func _run() -> void:
 	items(["phase_extender","phase_governor"]);check(is_equal_approx(run.D.dashDistance,178.5),"positive and negative dash distance add together")
 	items([]);a.P.x=800;a.P.y=550
 	items(["boots"]);check(is_equal_approx(run.D.speed,speed*1.12),"Rejuvenation Pills increase actual movement speed")
-	check(run.ITEM.boots.name=="Rejuvenation Pills" and run.ITEM.bionic_arm.desc=="Auto melee","shop names and arm description are concise")
+	check(run.ITEM.boots.name=="Rejuvenation Pills" and run.ITEM.bionic_arm.desc.begins_with("Shoves enemies when empty"),"shop names and arm description match what they do")
 	items(["phase_stimulant"]);check(is_equal_approx(run.D.dashCooldown,0.6375) and run.D.speed<speed,"phase stimulant trades speed for shorter dash cooldown")
 	a.dash.reset();a.dash.press();a.dash.update(a,0.01,Vector2.RIGHT,0,true,false)
 	check(is_equal_approx(a.dash.cd,0.6375),"dash uses the purchased cooldown in actual movement")

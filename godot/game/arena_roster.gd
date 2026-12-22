@@ -40,7 +40,7 @@ static func pick(a, wave: int, rng: RandomNumberGenerator, weights: Dictionary) 
 	return entries[rng.rand_weighted(chances)][0]
 static func boss_for(wave: int,difficulty: int) -> Variant:
 	if wave==5:return {"id":"ironclad","hp":1.2,"base_hp":1500.0,"speed":1.75,"name":"CAPTAIN IRONCLAD","optional":true,"time_multiplier":2.2}
-	if wave==10:return {"id":"surge","hp":1.5,"base_hp":1300.0,"name":"STATIC SURGE","hold":true}
+	if wave==10:return {"id":"surge","hp":1.5,"base_hp":1430.0,"name":"STATIC SURGE","hold":true}
 	if wave == 20 and difficulty == 1:
 		# Sandra Sinclair (codename Mirage) is the difficulty-1 final boss: "hold" keeps wave 20 open until she is
 		# defeated, so the run is won only by beating her (she never escapes on the timer).

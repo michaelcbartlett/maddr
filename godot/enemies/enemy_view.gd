@@ -133,7 +133,7 @@ static func head_y(e) -> float:
 const BODY_RADIUS := 16.0
 static func hurt_shape(e) -> Dictionary:
 	var at := Vector2(e.x, e.y)
-	if e.hero != "psychic" and (e.vehicle or e.boss or e.civ or not native(e)): return {"low": at, "high": at, "r": e.r}
+	if e.hero != "psychic" and (e.vehicle or e.boss or not native(e)): return {"low": at, "high": at, "r": e.r}
 	var k := 0.5 if e.shrunk_t > 0.0 else 1.0
 	var radius := BODY_RADIUS * k; var foot := foot_y(e)
 	return {"low": Vector2(e.x, foot - radius), "high": Vector2(e.x, foot - body_height(e) + radius), "r": radius}
@@ -171,6 +171,7 @@ static func _pick_native(e, g: Dictionary) -> void:
 	if moving:
 		st = "walk"
 		if has.call("run") and g.speed > 72.0: st = "run"
+		if e.civ and e.panic and has.call("flee"): st = "flee"
 	var away := Vector2(e.A.P.x - e.x, e.A.P.y - e.y) if e.A != null and e.A.P != null else Vector2(400, 0)
 	if e.ranged and not e.ally:
 		if e.action_phase == "flee": st = "flee" if moving else "idle"
@@ -228,7 +229,7 @@ static func _pick(e, g: Dictionary, t: float) -> void:
 		g.frame = _native_frame(e, g, g.state) if native(e) else int(t * 14.0)
 		g.lift = 0.0; g.jitter = Vector2.ZERO; g.tint = Color.TRANSPARENT
 		return
-	if not e.civ and not e.boss and not e.vehicle and native(e):
+	if not e.boss and not e.vehicle and native(e):
 		_pick_native(e, g)
 		return
 	var idle_fps := Sheets.EditedArt.fps(e.spr, "idle", 6.0 if e.spr == "cop" else 2.4)

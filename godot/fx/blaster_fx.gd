@@ -21,8 +21,17 @@ func clear() -> void:
 	muzzles.clear()
 
 func muzzle(position: Vector2, direction: Vector2, color: Color, continuous: bool = false) -> void:
-	var lifetime := 0.04 if continuous else 0.075
-	muzzles.append({"position":position,"direction":direction,"color":color,"time":lifetime,"life":lifetime,"reach":7.0 if continuous else 13.0})
+	var lifetime := 0.065 if continuous else 0.115
+	# Split shots share one pool of light. Average their directions across the fan.
+	var shared := false
+	for flash in muzzles:
+		if flash.time == lifetime and position.distance_squared_to(flash.position) < 400.0 and direction.dot(flash.direction) > 0.4:
+			flash.sum_dir += direction
+			flash.direction = flash.sum_dir.normalized()
+			shared = true
+			break
+	if not shared:
+		muzzles.append({"position":position,"direction":direction,"sum_dir":direction,"color":color,"time":lifetime,"life":lifetime,"reach":11.0 if continuous else 23.0})
 	if muzzles.size()>MAX_MUZZLES: muzzles.pop_front()
 	for i in (2 if continuous else 4):
 		var velocity = direction.rotated(randf_range(-0.8,0.8))*randf_range(45,130)
@@ -32,7 +41,7 @@ func impact(position: Vector2, normal: Vector2, color: Color, continuous: bool =
 	var lifetime = 0.10 if continuous else 0.16
 	_flash(position, normal, color, lifetime, 8.0 if continuous else 14.0)
 	for i in (3 if continuous else 7):
-		_emit(position,normal.rotated(randf_range(-1.4,1.4))*randf_range(35,150),color,randf_range(0.10,0.27),randf_range(1.0,2.4))
+		_emit(position,normal.rotated(randf_range(-1.4,1.4))*randf_range(90,310),color,randf_range(0.10,0.27),randf_range(1.0,2.4))
 
 func drone_burst(position: Vector2, floor_y: float) -> void:
 	_flash(position, Vector2.ZERO, Color("#ffd2a3"), 0.18, 43.0)
@@ -170,10 +179,16 @@ func draw_glow(canvas: Node2D) -> void:
 				canvas.draw_circle(point, 1.6, Color(HOT_CORE, 0.72 * glint))
 	for flash in impacts:
 		var fade: float = flash.time/flash.life
-		canvas.draw_circle(flash.position,flash.reach*lerpf(0.45,1.0,1.0-fade),Color(flash.color,0.15*fade))
+		var extent: Vector2 = Vector2.ONE * flash.reach * (3.2 - fade)
+		canvas.draw_texture_rect(LightPool.light_tex(), Rect2(flash.position - extent, extent * 2), false, Color(flash.color, 0.56 * fade * fade))
 	for flash in muzzles:
 		var fade: float = flash.time/flash.life
-		canvas.draw_circle(flash.position,flash.reach*0.85,Color(flash.color,0.19*fade))
+		var extent: Vector2 = Vector2.ONE * flash.reach * 1.8
+		canvas.draw_texture_rect(LightPool.light_tex(), Rect2(flash.position - extent, extent * 2), false, Color(flash.color, 0.68 * fade))
+		canvas.draw_set_transform(flash.position, flash.direction.angle())
+		var length: float = flash.reach * 7.0
+		canvas.draw_texture_rect(LightPool.light_tex(), Rect2(-length * 0.16, -length * 0.32, length, length * 0.64), false, Color(flash.color, 0.34 * fade))
+		canvas.draw_set_transform(Vector2.ZERO)
 
 func draw_core(canvas: Node2D) -> void:
 	for particle in particles:
@@ -201,7 +216,12 @@ func draw_core(canvas: Node2D) -> void:
 		var radius: float = flash.reach*lerpf(1.0,0.3,sqrt(fade))
 		if not normal.is_zero_approx():
 			canvas.draw_arc(point,radius,direction-0.9,direction+0.9,10,Color(flash.color,fade*0.8),1.3,true)
-		canvas.draw_circle(point,flash.reach*0.24*fade,Color(HOT_CORE,fade))
+		canvas.draw_circle(point,flash.reach*0.39*fade,Color(HOT_CORE,fade))
+		if fade > 0.5:
+			var ray: Vector2 = Vector2.from_angle(direction + 0.48) * flash.reach * (fade - 0.5) * 2.5
+			canvas.draw_line(point - ray, point + ray, Color(HOT_CORE, fade), 1.6, true)
+			ray = ray.orthogonal() * 0.66
+			canvas.draw_line(point - ray, point + ray, Color(HOT_CORE, fade), 1.3, true)
 	for flash in muzzles:
 		var fade: float = flash.time/flash.life
 		var point: Vector2 = flash.position
@@ -213,12 +233,27 @@ func draw_core(canvas: Node2D) -> void:
 		]),Color(flash.color,fade))
 		canvas.draw_line(point-forward*0.08,point+forward*0.56,Color(HOT_CORE,fade),maxf(1.0,across.length()),true)
 
+## Project the newest muzzle and contact onto reflective surfaces. Leave six
+## of the eight shader slots available for sirens and other scenery.
+func reflect_flashes(emitters: Array) -> void:
+	if not muzzles.is_empty():
+		var m: Dictionary = muzzles.back()
+		emitters.append({"pos":m.position + m.direction * 12.0 + Vector2.DOWN * 26.0, "col":m.color, "e":1.5 * m.time / m.life})
+	if not impacts.is_empty():
+		var hit: Dictionary = impacts.back()
+		emitters.append({"pos":hit.position + Vector2.DOWN * 20.0, "col":hit.color, "e":1.2 * hit.time / hit.life})
+
 func add_lights(pool) -> void:
 	# Limit lighting separately from visible particles, preserving headroom for gameplay lights.
 	for i in mini(impacts.size(),6):
 		var flash: Dictionary = impacts[impacts.size()-1-i]
 		var fade: float = flash.time/flash.life
-		pool.add(flash.position, flash.color, 0.9 * fade, maxf(36.0, flash.reach * 2.0), 12)
-	for i in mini(particles.size(),3):
+		pool.add(flash.position, flash.color, 1.15 * fade * fade, maxf(52.0, flash.reach * 4.8), 24)
+	var cones := mini(muzzles.size(), 3)
+	for i in cones:
+		var flash: Dictionary = muzzles[muzzles.size()-1-i]
+		var fade: float = flash.time / flash.life
+		pool.add_cone(flash.position, flash.direction, flash.color.lightened(0.18), 2.5 * fade, flash.reach * 9.0)
+	for i in mini(particles.size(),3 - cones):
 		var particle: Dictionary = particles[particles.size()-1-i]
 		pool.add(particle.position,particle.color,0.22*particle.time/particle.life,20,10)

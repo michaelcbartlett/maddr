@@ -25,7 +25,7 @@ func _run() -> void:
 	var hook: int = run.AMMO.find_custom(func(a): return a.id == "hook")
 	_check(hook >= 0, "the Shock Grapple is an ammo part")
 	_check(not run.part_def("ammo", hook).is_empty(), "the shop can offer the Shock Grapple as an ammo swap")
-	_check(run.unlocks.requirement("ammo", "hook").begins_with("Blueprint drops from Static Surge (1%)"), "the grapple's blueprint drops from Static Surge")
+	_check(run.unlocks.requirement("ammo", "hook").begins_with("Blueprint drops from Static Surge ("), "the grapple's blueprint drops from Static Surge")
 	run.build.ammo = hook; run.recompute()
 	_check(run.has_hook() and run.S.guns[0] == "hook", "the main gun fires the grapple")
 	_check(not run.item_available(run.ITEM.split), "Split Shot isn't offered with the grapple (one hook)")

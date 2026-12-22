@@ -6,7 +6,7 @@ func check(ok: bool,label: String) -> void:
 	checks+=1
 	if not ok:failures+=1;push_error(label)
 func _run() -> void:
-	var run=root.get_node("Run")
+	var run=root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	run.save_slots=load("res://game/save_slots.gd").new(true)
 	var scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
 	scene.set_process(false);scene.arena.set_process(false);scene.lab_s.set_process(false)

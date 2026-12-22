@@ -35,7 +35,7 @@
     "starter_upgrades": [
       "fins", "flare", "phase_governor", "coat", "goggles", "phase_extender", "phase_stimulant", "adrenal_booster",
       "overclocked_nerves", "auto", "split", "overkill", "reactor", "core_isotope",
-      "palm_driver", "repulsor_brace", "pressure_fan", "telescope", "scope", "magnet", "pocket_clover", "core_battery",
+      "palm_driver", "repulsor_brace", "pressure_fan", "scope", "magnet", "pocket_clover", "core_battery",
       "absorbent_shoes", "clotting_boots",
       "napalm", "spores", "bellows", "venom", "windings", "geiger", "payraise", "grenade_shrapnel", "grenade_wide"
     ],
@@ -56,7 +56,9 @@
     "min_wave": 3,
     "boss_drop": 1,
     "weight_per_point": 0.5,
-    "max_points_per_item": 6
+    "max_points_per_item": 6,
+    "_ban_slots": "Depot bans: Science funds up to 6 permanent ban slots, one at a time at these costs. Each slot lets the player ban one shop offer per run; a banned module is never stocked again that run.",
+    "ban_slot_costs": [10, 15, 20, 25, 30, 35]
   },
   "reflect": {
     "_note": "Hostile shots turned around (game/reflect.gd). A reflected shot seeks the nearest visible foe within seek_range (else flies straight back), its damage x damage_mult, speed x speed_mult, lifetime at least `life` seconds. Seeking missiles are never reflected.",
@@ -151,7 +153,8 @@
     }
   },
   "heist": {"waves":[7, 8, 9], "duration":180, "rewards":["bullion", "rail_spike", "steam_piston", "firebox", "headlamp"]},
-  "bank": {"rewards":["vault_plating", "money_counter", "dye_pack", "tumbler_scope", "gold_reserve"]},
+  "bank": {"rewards":["vault_plating", "money_counter", "dye_pack", "tumbler_scope", "gold_reserve"], "payout": 150, "payout_per_wave": 10},
+  "civilians": {"street": 3, "bank": 6, "every": [8, 14], "cash": 4},
   "blueprint_drops": {"chapter_waves":5,"per_chapter":1},
   "_finale": "Arena run chapters: 1-5 street, 6-10 bank, 11-15 street again, then waves 16-20 at the heist for the run's difficulty (index = stars-1).",
   "finale": {"from":16, "to":20, "themes":["isotope_lab", "prison", "rooftop", "police", "spyhq"], "names":["CDC RESEARCH ANNEX", "PRISON BREAK", "ROOFTOP HEIST", "POLICE HQ HEIST", "SPY HQ HEIST"]},

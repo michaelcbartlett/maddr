@@ -20,7 +20,7 @@ func _start(wave := 1) -> void:
 
 func _run() -> void:
 	seed(8801)
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)
 	_start()

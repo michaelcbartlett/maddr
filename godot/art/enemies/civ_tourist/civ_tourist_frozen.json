@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "civ_tourist",
+  "animation": "frozen",
+  "frame_width": 65,
+  "frame_height": 102,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    30,
+    92
+  ],
+  "anchors": [
+    {
+      "head": [
+        13.44,
+        -67.2
+      ],
+      "eye": [
+        18.48,
+        -60.48
+      ],
+      "eye_far": [
+        10.08,
+        -60.48
+      ],
+      "chest": [
+        0,
+        -35.28
+      ],
+      "hand_n": [
+        21.0,
+        -33.6
+      ],
+      "hand_f": [
+        -16.8,
+        -29.4
+      ],
+      "muzzle": [
+        35.28,
+        -46.2
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "931-civ-tourist-idle",
+  "source_video": ".local\\comfy-civilians\\output\\video\\mad-villain-sprite\\batch\\931-civ-tourist-idle\\181559_00001_audio.mp4",
+  "source_sha256": "a4fb8b90c5e5cc6df4cf248610eb9aa39ed5c2ff7fecd5d883a7c19e79ce341d",
+  "source_frames": [
+    40
+  ],
+  "normal_frame_keys": [
+    "4997251363cc50ff2931a379"
+  ]
+}

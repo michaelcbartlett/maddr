@@ -40,5 +40,16 @@ func _run() -> void:
 	check(a.fire_trails.is_empty() and a.P.hp==hp,"defeating Surge clears his fire")
 	check(not Fire.crossing(Vector2(800,450),Vector2(1000,450),Vector2(900,500),Vector2(900,600),15),"nearby movement outside the flame width stays safe")
 	a.fire_trails=[segment.duplicate()];a.start_wave();check(a.fire_trails.is_empty(),"next wave clears all old fire")
+	# Teleport fan: a visible wind-up first, then slower bolts.
+	a.ebul.clear();boss.action_phase="";boss.fire_cd=99.0;boss.blink_cd=0.0;boss.hp=boss.max_hp;a.P.x=800;a.P.y=550
+	boss.tick(0.016)
+	check(boss.volley_t>0.0 and a.ebul.is_empty(),"landing a teleport starts a wind-up without firing")
+	var landed:=Vector2(boss.x,boss.y)
+	boss.tick(Fire.WINDUP*0.5)
+	check(a.ebul.is_empty() and Vector2(boss.x,boss.y)==landed,"Surge holds still and does not fire during the wind-up")
+	boss.tick(Fire.WINDUP)
+	check(a.ebul.size()==5 and a.ebul.all(func(b):return is_equal_approx(Vector2(b.vx,b.vy).length(),Fire.BOLT_SPEED)),"the fan fires after the wind-up at the slower bolt speed")
+	a.ebul.clear();boss.blink_cd=0.0;boss.hp=boss.max_hp*0.4;boss.tick(0.016);boss.tick(Fire.WINDUP+0.01)
+	check(a.ebul.size()==21,"below half health the ring joins the fan after the same wind-up")
 	for enemy in a.enemies:enemy.gfx.skip_corpse=true
 	scene.free();print("SURGE FIRE: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

@@ -26,7 +26,7 @@ func _run() -> void:
 				continue
 			var theme: String = themes[stars - 1]
 			if stars == 1 and wave == 16: theme = "isotope_lobby"   # wave 20 (Sandra Sinclair) is back in the lab
-			var objective_site := theme in ["isotope_lab", "isotope_lobby", "isotope_elevator", "prison"]
+			var objective_site := theme in ["isotope_lab", "isotope_lobby", "isotope_elevator", "prison", "rooftop", "police", "spyhq"]
 			check(a.level == (theme if objective_site else "finale") and a.arena_level.theme_id == theme, "waves 16–20 use difficulty %d's heist" % stars)
 			var extent := Transition.LIFT_SIZE if theme == "isotope_elevator" else Vector2(3200, 2200)
 			check(Vector2(a.AW, a.AH) == extent, "the finale uses its arena bounds")
@@ -34,13 +34,17 @@ func _run() -> void:
 			check(not a.in_wall(a.P.x,a.P.y,28),"player spawns on clear floor in the finale")
 			check(not a.ambient_fx.street_weather.outdoors,"no rain at the heist")
 			if objective_site:
-				check(not a.arena_level.prop_nodes.is_empty() and a.site_heist.in_progress() == (theme == "prison" and wave == 20), "the furnished site starts its objective on the correct wave")
+				check(not a.arena_level.prop_nodes.is_empty() and a.site_heist.in_progress() == (stars > 1 and wave == 20), "the furnished site starts its objective on the correct wave")
 			else:
 				check(a.arena_level.props.size() == 6, "heist props are placed")
 			for prop in a.arena_level.props:
 				check(a.walls.any(func(w):return w.get("prop_index",-1)==a.arena_level.props.find(prop) and w.rect==prop.rect),"heist props and navigation share a footprint")
+			if a.site_heist.site != null:
+				var site = a.site_heist.site
+				check(site.gate_open() == (wave != 20), "the locked room only shuts for the objective wave")
 			for i in 6:a.spawn_group()
 			for marker in a.markers:check(not a.in_wall(marker.x,marker.y,20),"reinforcements spawn clear of heist props")
+			for marker in a.markers: check(not a.in_locked_room(marker.x, marker.y), "nobody spawns behind the locked gate")
 			a.markers.clear()
 			if wave==20:check(a.boss_spec()!=null and a.boss_spec().id==("psychic" if stars == 1 else "ironclad"),"wave twenty uses the route's boss")
 	await process_frame;await process_frame;scene.free();await process_frame

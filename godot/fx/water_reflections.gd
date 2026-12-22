@@ -56,12 +56,18 @@ func sync(actor_layer: Node2D, view: Rect2, clock: float) -> void:
 		entry.material.set_shader_parameter("ground_y",foot.y)
 		entry.material.set_shader_parameter("arrival_reveal_height",float(actor.get_meta("arrival_reveal_height",-1.0)))
 		entry.material.set_shader_parameter("clock",clock)
-		entry.material.set_shader_parameter("polished",polished)
-		entry.material.set_shader_parameter("polish_size",polish_size)
-		entry.material.set_shader_parameter("wet_sheen",wet_sheen)
-		entry.material.set_shader_parameter("water_map",water_texture)
-		entry.material.set_shader_parameter("use_water_map",water_texture!=null)
-		entry.material.set_shader_parameter("water_world_size",Vector2(RainyStreet.SIZE))
+		# Floor settings persist across frames. Also refresh actors returning from offscreen.
+		if entry.get("polished") != polished or entry.get("polish_size") != polish_size or entry.get("wet_sheen") != wet_sheen or entry.get("water_map") != water_texture:
+			entry.polished = polished
+			entry.polish_size = polish_size
+			entry.wet_sheen = wet_sheen
+			entry.water_map = water_texture
+			entry.material.set_shader_parameter("polished",polished)
+			entry.material.set_shader_parameter("polish_size",polish_size)
+			entry.material.set_shader_parameter("wet_sheen",wet_sheen)
+			entry.material.set_shader_parameter("water_map",water_texture)
+			entry.material.set_shader_parameter("use_water_map",water_texture!=null)
+			entry.material.set_shader_parameter("water_world_size",Vector2(RainyStreet.SIZE))
 		var order:=0
 		var live_sprites := {}
 		for source: Sprite2D in sources:

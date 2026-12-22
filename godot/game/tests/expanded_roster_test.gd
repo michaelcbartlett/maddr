@@ -31,7 +31,8 @@ func _run():
 	for row in Roster.ENTRIES:
 		var first: int=row[1]
 		if first>1:check(not Roster.available(a,first-1).any(func(r):return r[0]==row[0]),row[0]+" does not appear early")
-	check(Roster.boss_for(5,1).id=="ironclad" and Roster.boss_for(10,1).id=="surge" and Roster.boss_for(20,1).stage==2,"starting difficulty uses Ironclad, Surge, then stronger Ironclad")
+	check(Roster.boss_for(5,1).id=="ironclad" and Roster.boss_for(10,1).id=="surge" and Roster.boss_for(20,1).id=="psychic","starting difficulty uses Ironclad, Surge, then Sandra Sinclair")
+	check(Roster.boss_for(20,2).id=="ironclad" and Roster.boss_for(20,2).stage==2,"later difficulties end on the stronger Ironclad")
 	check(Roster.boss_for(15,1)==null and Roster.boss_for(15,2).id=="witch","witch is reserved for later difficulties")
 	var brute=a.make_enemy("brute",770,550);brute.action_cd=0;brute.atk_cd=0
 	AI.tick(brute,0.016,brute.spd);check(brute.action_phase=="swing" and not brute.strike_profile().is_empty(),"brute uses its authored damaging combo")
@@ -49,7 +50,7 @@ func _run():
 	var medic=a.make_enemy("medic",680,550);medic.action_cd=0;brute.hp=brute.max_hp-10
 	var before: float=brute.hp;AI.tick(medic,0.016,medic.spd)
 	check(brute.hp>before and medic.action_phase=="heal","medic heals a wounded ally")
-	run.wave=20;var boss=a.make_enemy("boss",500,550)
+	run.unlocks.highest_difficulty=5;run.set_difficulty(2);run.wave=20;var boss=a.make_enemy("boss",500,550)
 	check(boss.hero=="ironclad" and boss.boss_stage==2,"wave-20 boss uses Ironclad's second stage")
 	a.P.boss_spawned=true;a.P.hp=1000;a.P.inv=10;a.wave_t=0;a._update_play(0.01)
 	check(a.state=="clear" and a.wave_t==0.0,"optional Ironclad encounter ends when time expires")

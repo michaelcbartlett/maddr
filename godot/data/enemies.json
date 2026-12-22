@@ -299,7 +299,7 @@
   },
   "10": {
    "id": "surge",
-   "hp": 0.75,
+   "hp": 0.825,
    "name": "STATIC SURGE",
    "power": "Teleports \u00b7 hurls lightning"
   },

@@ -8,7 +8,7 @@ func _check(ok: bool,label: String) -> void:
 	if not ok: failures+=1; push_error("FAIL: "+label)
 
 func _run() -> void:
-	var run=root.get_node("Run"); run.new_run()
+	var run=root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run); run.new_run()
 	var scene=load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene=scene
 	scene.set_process(false); var a=scene.arena; a.set_process(false); scene._start_wave()
 	run.S.armor=0.0; run.D.maxHp=100

@@ -48,6 +48,10 @@ func _add_floor_shadow(lamps: Array) -> void:
 	floor_shadow.material = material
 	add_child(floor_shadow)
 
+## The robbed vault: the door stands open on its hinges.
+func open_vault() -> void:
+	sprite.texture = Art.texture("vault_open")
+
 func _process(_dt: float) -> void:
 	sprite.visible=not record.broken
 	if floor_shadow != null: floor_shadow.visible = sprite.visible

@@ -23,8 +23,9 @@ Pulse Blaster fires a heavy shot once per trigger press. Recall Disc launches on
 one press and returns on the next, hitting once in each direction. Revolver holds
 six rounds and brings a required Reload action that can occupy X or Y; moving it
 between slots swaps the other assignment. It cannot be discarded while the weapon
-is equipped. These weapon starts unlock at reached waves 2, 4 and 5 respectively;
-normal part offers and scrap prices apply in shops. Their values are prototypes
+is equipped. Each needs its blueprint found and funded with Science (10, 15 and 20)
+before it appears as a start or in shops; see "Starting weapon, part swaps and unlocks".
+Normal part offers and scrap prices then apply. Their values are prototypes
 added after the archived balance baseline, with separate mechanic tests.
 
 Waves **6–10** take place in Northstar Bank: polished ivory marble with brass
@@ -33,29 +34,46 @@ counters and wall panels, leather couches, coffee tables, water coolers and marb
 pilasters. Furniture has shared collision/navigation footprints and destructible
 materials. Indoor lighting replaces the street weather. Wave 5 adds the bank facade
 along the north frontage, with a little northward camera look-ahead on approach.
-Wave 10 retains Static Surge. Waves 11–15 return to the street. The full game's
+Wave 10 retains Static Surge.
+
+**The vault is an optional robbery**, open once per run on any of waves 6–10
+(`game/bank_vault.gd`). One of the customers carries the key. Touch or drop them to
+get it, then carry it to the vault on the north wall. The first vault on each
+difficulty holds that difficulty's blueprint (rare to legendary), saved at once with
+a free copy fitted. Every later vault pays scrap: `bank.payout` + `payout_per_wave` ×
+wave in `data/rules.json`, so 210–250 before the difficulty's payout multiplier.
+Ignoring it costs nothing and never holds up the wave.
+
+**Civilians** walk the street (up to 3) and queue in the bank (up to 6): a banker, a
+tourist, a granny and a jogger. They panic near the Doctor. Pedestrians escape at the
+edge of the street; bank customers are locked in. `civilians` in `data/rules.json`
+sets the numbers and their small cash drop. Finale sites have none.
+
+**Street corners** (`levels/city_corners.gd`) hold shops with an alley, parks, car
+parks and market squares. Waves 1–5 are a shopping street. Waves 11–15 return to a
+different layout. The pavement beside every kerb stays clear. The full game's
 waves 16–20 use the arenas for the chosen difficulty. **Petty Crook (1)** raids
 the fictional CDC Research Annex. Wave 16 starts at reception. Waves 17–19 move
 into the 3200×2200 lab, where each run varies the equipment bays and a side door.
 On wave 19, take the isotope and reach the freight elevator. On wave 20, Mirage
-uses invisibility, projections, and telekinetic blasts on the moving freight
-platform. **Nuisance (2)** attacks the prison. On wave 20, free the
+returns to the lab and uses invisibility, projections and telekinetic blasts there. **Nuisance (2)** attacks the prison. On wave 20, free the
 inmate and escort them through the cellblock and across the outdoor yard. The
 prison has a full 3200×2200 arena, with a shared room and a compact yard gym.
 Extraction awards scrap and clears the wave. Surviving a lockdown clears it
 without the heist payout. Use `play.bat isotope`, `play.bat elevator`, or
-`play.bat prison` for a direct preview that creates no save. Menace, Supervillain, and Arch-Nemesis keep their
-rooftop, police HQ, and spy HQ finales. `play.bat full` starts the full campaign.
+`play.bat prison` for a direct preview that creates no save. **Menace (3)** crosses
+three rooftops joined by bridges, **Supervillain (4)** storms police HQ, and
+**Arch-Nemesis (5)** breaks into a spy base. Each has named rooms, furniture and one
+locked room (`levels/finale_site.gd`). On wave 20, open that room at its control
+point, take what is inside (the strongbox, the evidence crate or the data core) and
+carry it to the exit before the lockdown. `play.bat full` starts the full campaign.
 The [research annex prop notes](art/isotope_lab/README.md) record the generated
 artwork and its matching ComfyUI normals.
 `game/tests/finale_chapter_preview.gd` saves screenshots to `.local/finale-chapter/`. [Bank art and prompts](art/bank/README.md)
 record the generated source art and import process.
 
 Player melee weapons are currently disabled: no melee starts, shop weapons or
-dedicated upgrades. An empty Bionic Arm automatically punches nearby enemies,
-including dogs approaching a stationary Doctor. Its targeting and contact use the
-visible body hurt shape and respect solid cover. Mounting ranged or utility
-equipment replaces that punch. Restoring an old melee build equips the Laser, removes retired melee
+dedicated upgrades. An empty Bionic Arm shoves enemies away; it does not punch. Restoring an old melee build equips the Laser, removes retired melee
 modules, reimburses their current wave-scaled cost once and returns their assigned
 Intel. Data indices and archived art remain for save compatibility. The archived
 melee regression opts into its old mechanics explicitly; the normal game disables
@@ -149,30 +167,43 @@ sickness each retain their own timers and damage. Poison builds up to eight stac
 and bleed to ten; burn refreshes its timer and retains the stronger damage rate.
 Ordinary freeze and stun do not stop those damage ticks, while time lock pauses
 the target's status clocks. Enemy resistances and immunities still apply.
-Ironclad guards wave 5, Surge wave 10, and Overdrive Ironclad wave 20; the witch is
-reserved for later difficulties. The first Ironclad is a required-defeat gate with
-1,800 base HP (1,530 on Petty Crook). His clock runs for twice the usual duration;
-combat continues after it expires, and the HUD says DEFEAT IRONCLAD. Overtime
-reinforcements grant no scrap or Intel and new supply crates stop, preventing
-unlimited farming. Overdrive on wave 20 still permits survival until timeout.
-Defeating the first Ironclad, including during overtime, records his achievement
-and unlocks his original rewards. Surge and the witch also require defeat.
+Campaign bosses (`game/arena_roster.gd` `boss_for`; base HP is multiplied by the
+difficulty, 0.85 on Petty Crook):
 
-The intended first-attempt wall is Captain Ironclad: roughly 80% of new players
-should lose there. This is a design target awaiting human testing. Reaching wave 5
-discovers **Reinforced Clone**; removing 25% of his HP in one encounter discovers
-**Focused Emitter**, and removing 60% discovers **Stabilized Clone**. Fund those
-blueprints with 3, 5 and 8 banked Intel respectively to add them to the depot pool.
-Partial funding persists between runs. Each offered module still costs scrap and
-its effects last for that run. Every new Doctor starts at 30 HP and 8 damage.
+| Wave | Boss | Base HP | Clock | Must be defeated |
+|---|---|---:|---|---|
+| 5 | Captain Ironclad | 1,500 | 110 s (2.2× the usual 50 s) | No; he escapes when time runs out |
+| 10 | Static Surge | 1,430 | 60 s, then overtime | Yes |
+| 15 | Dr. Violet Hex, difficulty 2+ | 1,800 | 60 s | No |
+| 20 | Sandra Sinclair (Mirage), difficulty 1 | 2,320 | 60 s, then overtime | Yes |
+| 20 | Overdrive Ironclad, difficulty 2+ | 3,200 | At least 145 s for the site heist | No |
+
+When a required boss outlasts the clock, combat continues and the HUD says DEFEAT
+BOSS. In Surge's overtime ordinary reinforcements and new supply crates stop,
+which prevents unlimited farming. Defeating Ironclad before he escapes records his
+achievement and secures the **Ironclad Leap** blueprint.
+
+The original first-attempt target was roughly 80% of new players losing at Captain
+Ironclad, set when defeating him was required. He is now optional, so that target
+needs revisiting in human testing. Three early projects give a run lasting progress:
+
+| Blueprint | Discovered by | Science to fund |
+|---|---|---:|
+| **Reinforced Clone** | Reaching wave 5 | 4 |
+| **Focused Emitter** | Dealing 20% of wave-5 Ironclad's HP and surviving the wave, or a rare drop | 20 |
+| **Stabilized Clone** | Defeating Dr. Violet Hex, or a rare drop from wave 7 | 40 |
+
+Funding spends banked Intel, which the menus call Science. Partial funding persists
+between runs. Completing a module's funding installs a free copy for the current run
+when it fits; afterwards it joins the depot pool, where each copy costs scrap and
+lasts for that run. Every new Doctor starts at 30 HP and 8 damage.
 The lab and Intel catalog show these projects and their requirements. Intel picked
 up during combat stays at risk until the round clears; defeat loses that round's
 carried Intel. Clearing a round banks the carried Intel plus one guaranteed point
 in the selected game slot. Banked Intel and blueprint investments survive death.
 Intel spent rigging offers can be refunded; blueprint funding is a permanent spend.
-Current arena runs now
-award reach-wave unlocks and ordinary Intel, and carry uncollected blueprints into
-the following wave of the same run.
+Arena runs also award ordinary Intel and carry uncollected blueprints into the
+following wave of the same run.
 
 **Luck** improves scrap-drop chances, random Intel/blueprint drops and eligible
 shop rarity, with diminishing returns. Pocket Clover costs 12 base scrap for
@@ -329,8 +360,9 @@ It pauses with the game and stops when the run ends. **M** mutes all audio.
 
 The Diabolical Doctor is a Brotato-style arena game. You build a doomsday weapon, then survive 20 waves of police in a
 single 1,600×1,100 arena (`levels/arena_level.gd`). Waves are back to back: 30 s, then +5 s a wave up to 60 s. The
-supply depot opens between waves. Bosses arrive on waves 5, 10, 12, 15, 18 and 20 (Captain Ironclad, Static
-Surge, Velvet Viper, Glacia, Dr. Violet Vex, Omega Paragon). Surviving wave 20 wins the run.
+supply depot opens between waves. This original arena schedules bosses on waves 5, 10, 12, 15, 18 and 20 (Captain Ironclad,
+Static Surge, Velvet Viper, Glacia, Dr. Violet Vex, Omega Paragon). The campaign uses its own shorter boss list, given in the
+table earlier in this file. Clearing wave 20 wins the run.
 
 **Dr. Violet Vex**, wave 18, is a competing evil scientist with long violet hair, laboratory goggles,
 a white coat and twin cyan/magenta laser blasters. She alternates committed, warned volleys with
@@ -439,7 +471,7 @@ spreading targets when possible and reacquiring if one dies. Rockets collide wit
 
 Each boss automatically secures a signature blueprint on defeat. Captain Ironclad grants **Ironclad Leap**
 on the first win. After that, each Ironclad win has a **3%** base chance to secure **Overdrive Charge**.
-Dealing 20% damage to wave-5 Ironclad and surviving the wave secures the **Focused Emitter** even if he escapes.
+Dealing 20% damage to wave-5 Ironclad and surviving the wave secures the **Focused Emitter** blueprint even if he escapes.
 Ironclad's wave-5 encounter gives the Doctor 110 seconds to land the winning hit.
 Once funded, these abilities equip on **X / Y**. Zigzag makes three damaging dashes on a seven-second
 cooldown. Leap travels up to 245 units and lands in a 115-unit ground slam on a ten-second cooldown.
@@ -477,10 +509,11 @@ Player-facing copy stays brief: short unlock notices, item effects, prices and c
 difficulty picker use lock icons without progression instructions; the HUD omits unused arm-slot labels,
 boss move descriptions and repeated action explanations. The shop uses its inline sale confirmation and price.
 
-Captain Ironclad moves 1.95× faster and has about 41% more HP than his previous tuning. He charges earlier,
-with a 0.5-second windup and shorter recovery, and slams in 0.8 seconds with a 115-unit warning circle.
-Below half health he moves another 18% faster, charges more often, and slams in 0.65 seconds with a
-130-unit circle. Telegraphs match the damage area. Other hero bosses retain their own tuning.
+Captain Ironclad moves at 1.75× the base boss speed (2× in Overdrive). On wave 5 he winds up a charge for 0.7 seconds,
+and his slam lands after 1 second in a 100-unit warning circle. Below half health he moves another 18% faster, charges
+more often after a 0.6-second windup, and slams in 0.85 seconds with a 115-unit circle. A charge or slam that ends within
+280 units leaves him winded, taking 25% more damage. Overdrive always uses the below-half-health pace, winds up in 0.45 seconds
+and never rests. Telegraphs match the damage area. Other hero bosses retain their own tuning.
 
 Drones take double lightning damage (chain jumps, Electrode Helmet, live Shock Grapple chain). They are
 immune to direct poison damage, poison stacks and poison spread. A toxin-equipped shot still deals its
@@ -490,11 +523,11 @@ ordinary weapon impact. Resistances live in the drone's `damage_taken` table in 
 frame). Without upgrades the Laser fires a **laser bolt**: a fast (900 px/s) red dash that stops at the first cop
 it hits, like a bullet. Damage is still 8, so it one-shots a wave-1 cop. The **piercing beam** (instant, hits every
 cop in the line) has to be acquired: the **Focusing Lens** (Rare module, 34 scrap, `"beam": 1`) turns every laser you
-carry (main gun, Laser Emitter, off-hand) into a beam. It only shows up in shops after the meta unlock "reach
-wave 5", and only while a laser is equipped. The Sustained Beam Emitter now requires the Lens, and the Lens can't be
+carry (main gun, Laser Emitter, off-hand) into a beam. It only shows up in shops once its
+blueprint is found and funded (20 Science), and only while a laser is equipped. The Sustained Beam Emitter now requires the Lens, and the Lens can't be
 sold while a Sustained Beam is installed. The other ammo (Bullets, Razor Blades, Shock Grapple) and frames (Blunderbuss, Long Rifle, Auto-Repeater) are found later:
 
-- *In a run:* the shop sometimes offers a part that **swaps the main gun's ammo or frame** (`Run.PARTS`, built from
+- *In a run:* once its blueprint is funded, the shop sometimes offers a part that **swaps the main gun's ammo or frame** (`Run.PARTS`, built from
   `data/rules.json` `parts`). Each shop slot has a 25% chance (`parts.chance`) to be a part, at most one per shop,
   from the first shop on. A part can come up on its own tier or any higher rolled tier. Prices are wave-scaled like
   modules (+14% per wave):
@@ -517,24 +550,31 @@ sold while a Sustained Beam is installed. The other ammo (Bullets, Razor Blades,
   the same kind **trades in** the bought one for that 25% refund, which counts towards the price (the card shows
   "Trade in X: −⚙ n" and the net price). A starting part can't be sold and is worth nothing as a trade-in. The run's
   current and starting parts are never offered. The automatic weapon name follows swaps unless you renamed it.
-- *Across runs (Dead Cells-style):* going further unlocks parts as alternative **starting** picks in the Lab
-  (`game/unlocks.gd`; rules in `data/rules.json` `unlocks`). Unlocks only add choices: each run still starts on Laser +
-  Ray Pistol unless you pick otherwise.
+- *Across runs (Dead Cells-style):* parts and modules start as undiscovered blueprints (`game/unlocks.gd`; rules in
+  `data/rules.json` `unlocks` and `blueprint_pools`). Find one, clear the wave to secure it, then fund it with Science
+  in the Lab. A funded part becomes an alternative **starting** pick and can appear in shops. Each run still starts on
+  Laser + Ray Pistol unless you pick otherwise.
 
-  | Unlocks as a start | Requirement |
-  |---|---|
-  | Bullets | Reach wave 4 |
-  | Blunderbuss | Defeat the wave-5 boss (Captain Ironclad) |
-  | Long Rifle | Reach wave 8 |
-  | Razor Blades | Defeat the wave-10 boss (Static Surge) |
-  | Auto-Repeater | Defeat the wave-15 boss (Glacia) |
-  | Shock Grapple | Reach wave 12 (rule added with the grapple work) |
-  | *Focusing Lens* (shop module, not a start) | Reach wave 5 |
+  | Starting part | Blueprint source (rare drops, except the Microwave Gun) | Science |
+  |---|---|---:|
+  | Pulse Blaster | Cops | 10 |
+  | Bullets | Cops and SWAT, wave 2+ | 15 |
+  | Recall Disc | K9s and robot dogs, wave 2+ | 15 |
+  | Revolver | Detectives and undercover officers, wave 4+ | 20 |
+  | Blunderbuss | Captain Ironclad, riot officers and Brutes, wave 5+ | 25 |
+  | Repulsor Rounds | Captain Ironclad, riot officers and Brutes, wave 5+ | 30 |
+  | Mirror Shards | SWAT Shields, riot officers and Glacia, wave 6+ | 30 |
+  | Long Rifle | SWAT, guards and FBI, wave 8+, difficulty 2+ | 30 |
+  | Razor Blades | Velvet Viper, drones and robot dogs, wave 8+ | 40 |
+  | Shock Grapple | Static Surge, Paragon, Interceptors and SWAT Shields, wave 10+, difficulty 2+ | 50 |
+  | Auto-Repeater | Glacia, tanks, SWAT and police captains, wave 12+, difficulty 2+ | 50 |
+  | Microwave Gun | Defeat Static Surge on wave 10 | Free |
 
-  Any difficulty counts. Wave progress is recorded when a wave starts (`main._start_wave`) and bosses when they die
-  (`arena.gd`). A new unlock shows in the boss banner and on the game-over screen. The Lab shows locked parts
+  Ordinary drops stay at risk until the wave is cleared. Signature boss rewards, train heist rewards and bank vault
+  rewards are secured at once; heist and vault modules need no funding. Wave progress is recorded when a wave starts
+  (`main._start_wave`) and bosses when they die (`arena.gd`). The Lab shows locked parts
   greyed out with lock icons. Progress is
-  saved to `user://unlocks.json` (`{"version", "best_wave", "bosses", "unlocked", "highest_difficulty", "heists"}`). A missing or damaged file
+  saved to `user://unlocks.json` (`{"version", "best_wave", "bosses", "unlocked", "highest_difficulty", "heists", "banks", "prefunded"}`). A missing or damaged file
   starts a fresh profile. Test processes (`--script`, `--autoplay`, `--wave`) keep progress in memory and never
   write the player's save.
 
@@ -704,7 +744,7 @@ was 12%); per-hero `hp` factor)
 
 **Starting loadout** (later the same day): runs now always start on the Laser Ray Pistol that these numbers were tuned
 around. The other ammo and frames are shop swaps or unlockable starts (see "Starting weapon, part swaps and unlocks"
-above). `data/ammo.json`, `frames.json` and `items.json` are unchanged, so `character/art/gear.json` didn't need a re-sync.
+above).
 
 ## Controls
 
@@ -733,8 +773,9 @@ Exporting from Sprite Lab no longer updates the art used by the native rig.
 - `pixel_canvas.gd`, `pixel_pen.gd`, `height_profiles.gd`: albedo/height rasterization, selective outlines,
   OpenGL normal maps, and pixel primitives shared by textures and live overlays.
 - `villain.gd`: rig, animation, aim/recoil, anchors, both guns, lights, orb, reactions, and caching.
-- `art/gear.json`: character-local snapshot of ammo, frame and item definitions. The tests check it against
-  `data/` so the standalone character and gameplay stay in agreement.
+- `art/gear.json`: character-local snapshot of ammo, frame and item definitions. Re-sync it after any edit to `data/ammo.json`,
+  `frames.json` or `items.json`: a part missing here is drawn as the first entry (Laser or Ray Pistol). The character
+  check fails when they differ.
 - `game/villain_view.gd`: connects the run's build and combat state to the character.
 
 All original items can change the body or weapon appearance. Modules stack into rails, the barrel grows

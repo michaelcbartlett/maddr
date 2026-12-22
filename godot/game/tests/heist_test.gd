@@ -103,7 +103,7 @@ func _run() -> void:
 	_check(a.heist.won and a.state == "clear" and a.banner_txt == "VAULT CRACKED!", "reaching the vault ends the wave as a heist win")
 	_check(run.unlocks.is_unlocked("item", "bullion") and a.heist.unlocked and a.heist.reward == "bullion", "Petty Crook unlocks the Gold Bullion Ballast")
 	_check(run.build.items.has("bullion") and run.S.armor >= 2.0, "the reward is installed for the rest of the run")
-	_check(a.heist.message.contains("GOLD BULLION BALLAST UNLOCKED"), "HUD announces the unlock")
+	_check(a.heist.message.contains("GOLD BULLION BALLAST BLUEPRINT SECURED"), "HUD announces the unlock")
 	for id in REWARDS.slice(1): _check(not run.unlocks.is_unlocked("item", id), "%s stays locked after a Petty Crook heist" % id)
 	_check(run.item_available(run.ITEM.bullion), "the won reward joins the shop pool")
 	scene._game_over(false)

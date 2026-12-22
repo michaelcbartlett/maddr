@@ -133,11 +133,14 @@ func _draw_glow() -> void:
 		if floor_kind in ["street", "planks"]:
 			var scale_factor: float = _level.STUDIO_LAMP_SCALE if _level.size.x > 1600.0 else 1.0   # studio-scale maps (rainy street, finale dock)
 			var head: Vector2 = l + _level.StreetlightArt.BULB_OFFSET*scale_factor
-			var mouth: float = _level.StreetlightArt.HOOD_HALF_WIDTH*scale_factor
-			g.draw_polygon(PackedVector2Array([head + Vector2(-mouth, 0), head + Vector2(mouth, 0), Vector2(head.x+52*scale_factor,l.y+10*scale_factor), Vector2(head.x-52*scale_factor,l.y+10*scale_factor)]),
-				PackedColorArray([Color(lamp_col, 0.16 * flick), Color(lamp_col, 0.16 * flick), Color(lamp_col, 0.0), Color(lamp_col, 0.0)]))
-			if theme!="rainy_street": _blob(g, head, 14*scale_factor, Color(lamp_col, 0.55 * flick))
-			_blob(g, Vector2(head.x,l.y+4*scale_factor), 70*scale_factor, Color(lamp_col, 0.07 * flick))
+			# Use the same feathered beam as the surface light. Its lower half
+			# starts at the bulb, with a flattened pool where it meets the road.
+			var width := 86.0 * scale_factor
+			var shaft := Rect2(head.x - width, head.y, width * 2.0, l.y - head.y + 30.0 * scale_factor)
+			g.draw_texture_rect_region(LightPool.cone_tex(), shaft, Rect2(0,128,256,128), Color(lamp_col, 0.25 * flick))
+			_blob(g, head, 14*scale_factor, Color(lamp_col, 0.38 * flick))
+			var pool := Vector2(65, 25) * scale_factor
+			g.draw_texture_rect(LightPool.light_tex(), Rect2(Vector2(head.x, l.y) - pool, pool * 2), false, Color(lamp_col, 0.13 * flick))
 		elif floor_kind not in ["grid", "gravel"] and theme!="bank_hall":   # the polished bank floor already carries its own soft ceiling reflections
 			g.draw_polygon(PackedVector2Array([l + Vector2(-30, -260), l + Vector2(30, -260), l + Vector2(90, 30), l + Vector2(-90, 30)]),
 				PackedColorArray([Color(lamp_col, 0.035), Color(lamp_col, 0.035), Color(lamp_col, 0.0), Color(lamp_col, 0.0)]))
@@ -183,13 +186,7 @@ func _draw_glow() -> void:
 			_blob(g, Vector2(c.x, c.y), 40.0 * a + 10.0, Color(0.7, 1.0, 0.4, 0.5 * a))
 
 func _blob(g: Node2D, p: Vector2, r: float, c: Color) -> void:
-	if theme=="rainy_street":
-		g.draw_texture_rect(LightPool.light_tex(),Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2.0),false,c)
-		return
-	# cheap radial falloff: stacked translucent discs
-	for i in 4:
-		var k := 1.0 - i * 0.24
-		g.draw_circle(p, r * k, Color(c.r, c.g, c.b, c.a * 0.32))
+	g.draw_texture_rect(LightPool.light_tex(),Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2.0),false,c)
 
 func _star(g: Node2D, p: Vector2, r: float, c: Color) -> void:
 	g.draw_line(p - Vector2(r, 0), p + Vector2(r, 0), c, 1.0); g.draw_line(p - Vector2(0, r), p + Vector2(0, r), c, 1.0)

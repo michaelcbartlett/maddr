@@ -24,6 +24,8 @@ func _check(ok: bool, label: String) -> void:
 func _run() -> void:
 	var arena := StrikeArena.new()
 	var cop = load("res://game/enemy.gd").new(); cop.A = arena; cop.gfx = {"speed": 0.0, "seed": 0.0}
+	_check(cop.strike_profile().hit_frames.size() == 1, "the male cop lands one committed blow")
+	cop.spr = "cop_female"   # her combo covers multiple contacts
 	var profile: Dictionary = cop.strike_profile()
 	_check(profile.frame_count == 36 and profile.fps == 30, "native strike has all 36 frames at 30 fps")
 	cop._swing(0.0, 20.0)
@@ -34,7 +36,7 @@ func _run() -> void:
 		cop._swing(1.0 / 30.0, 20.0)
 		View._pick(cop, cop.gfx, 0.0)
 		_check(cop.gfx.state == "attack" and cop.gfx.frame == i, "attack frame %d follows gameplay clock" % (i + 1))
-		_check(arena.contacts.size() == (0 if i < 11 else 1 if i < 19 else 2), "damage only at strike contact frames (%d)" % (i + 1))
+		_check(arena.contacts.size() == (0 if i < 9 else 1 if i < 24 else 2), "damage only at strike contact frames (%d)" % (i + 1))
 	_check(is_equal_approx(float(arena.contacts[0]) + float(arena.contacts[1]), cop.dmg), "combo divides base damage between the two contacts")
 	cop._swing(1.0 / 30.0, 20.0)
 	View._pick(cop, cop.gfx, 0.0)
@@ -76,11 +78,12 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 func _live_cop(scene):
+	seed(11)   # the cop's approach and the parked cars are random; these checks are about the blows
 	scene._start_wave()
 	var a=scene.arena
 	a.spawn_t=1000.0; a.civ_t=1000.0; a.crate_t=1000.0
 	var cop=a.make_enemy("cop",a.P.x-24.0,a.P.y)
-	cop.atk_cd=0.0
+	cop.spr="cop_female"; cop.atk_cd=0.0
 	return cop
 
 func _advance_live(a,cop,velocity:=Vector2.ZERO) -> Array:
@@ -102,9 +105,10 @@ func _test_live_damage() -> void:
 	var contacts:=_advance_live(a,cop)
 	_check(contacts.size()==2,"both authored club blows cause real HP loss when the doctor stays close")
 	if contacts.size()==2:
-		_check(is_equal_approx(float(contacts[1]-contacts[0])/60.0,8.0/30.0),"the second real hit lands when the default damage-based grace expires")
+		_check(is_equal_approx(float(contacts[1]-contacts[0])/60.0,15.0/30.0),"the second real hit lands when the default damage-based grace expires")
 	cop=_live_cop(scene); cop.dmg=12.0
-	_check(_advance_live(a,cop).size()==1,"a heavier first blow gives enough shared protection to block the follow-up")
+	# The clip spaces its blows 0.5 s apart, past the longest hit protection (0.4 s).
+	_check(_advance_live(a,cop).size()==2,"even a heavy first blow leaves the follow-up to be dodged")
 	cop=_live_cop(scene); contacts=_advance_live(a,cop,Vector2(0,60))
 	_check(contacts.size()==2,"a small sidestep does not automatically evade the whole combo")
 	cop=_live_cop(scene); contacts=_advance_live(a,cop,Vector2(float(run.D.speed),0))

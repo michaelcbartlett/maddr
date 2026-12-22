@@ -51,6 +51,7 @@ func _run() -> void:
 	src = _cop("riot", a.P.x + 300, a.P.y); nb = _cop("riot", a.P.x + 340, a.P.y)
 	var far = _cop("riot", a.P.x + 300 + 200, a.P.y)
 	src.burn_t = 100.0; src.burn_dps = 4.0; src.burn_gen = 0
+	src._spread(1.0, run.S) # 120%/s: guaranteed catch while both enemies are still in range
 	_tick(src, 4.0)
 	_check(nb.burn_t > 0.0 and nb.burn_gen == 1 and is_equal_approx(nb.burn_dps, 3.0), "a burning cop ignites a neighbour (gen 1, 75% dps)")
 	_check(far.burn_t <= 0.0, "fire doesn't jump past the spread radius")
@@ -203,15 +204,34 @@ func _test_ironclad() -> void:
 	iron._boss_ai(0.01, 250, 0, 250, iron.spd)   # windup begins: the charge is aimed now
 	var aimed: Vector2 = iron.action_dir
 	a.P.y += 120.0   # sidestep during the telegraph
-	for frame in 12: iron._boss_ai(0.05, 250, 0, 250, iron.spd)
+	for frame in 15: iron._boss_ai(0.05, 250, 0, 250, iron.spd)
 	_check(Vector2(iron.cvx, iron.cvy).normalized().dot(aimed) > 0.999, "Ironclad's charge keeps the aim shown at the start of its windup, so a sidestep dodges it")
 	a.P.y -= 120.0
-	_check(iron.charging > 0 and iron.charge_t < 3 and Vector2(iron.cvx, iron.cvy).length() > iron.spd * 3, "Ironclad launches a fast charge within 0.6 seconds, with a shorter recovery")
+	_check(iron.charging > 0 and iron.charge_t < 3 and Vector2(iron.cvx, iron.cvy).length() > iron.spd * 3, "Ironclad launches a fast charge within 0.75 seconds, with a shorter recovery")
+	iron.slam_cd = 0
+	for frame in 20: iron._boss_ai(0.05, 250, 0, 250, iron.spd)
+	_check(iron.charging <= 0 and iron.recover_t > 0.0 and iron.slam == null, "a finished charge leaves Ironclad winded instead of leaping straight into a slam")
+	_check(is_equal_approx(iron.damage_taken("physical"), iron.IRONCLAD_RECOVERY_DAMAGE * float(run.ET[iron.type].get("damage_taken", {}).get("physical", 1.0))), "winded Ironclad takes extra damage")
+	var winded_x: float = iron.x
+	iron._boss_ai(0.5, 250, 0, 250, iron.spd)
+	_check(iron.x == winded_x and iron.punch_t <= 0.0 and iron.charge_t >= 0.0, "winded Ironclad neither moves nor attacks")
+	_check(iron.slam_cd >= 0.5, "the slam stays on cooldown through the charge recovery")
+	iron.recover_t = 0.0
 	iron.charging = 0; iron.charge_t = 10; iron.slam_cd = 0; iron.x = start
 	iron._boss_ai(0.01, 250, 0, 250, iron.spd)
 	_check(iron.slam != null and iron.slam.T >= 1.0 and iron.slam.radius == 100 and iron.slam_cd <= 4, "Ironclad's normal slam leaves time to run out of a 100 px circle")
 	iron._boss_ai(1.01, 250, 0, 250, iron.spd)
 	_check(iron.slam == null and a.booms.back().r == 100, "the normal slam lands with the telegraphed radius")
+	_check(is_equal_approx(iron.recover_t, iron.IRONCLAD_RECOVERY), "a landed slam opens Ironclad's punish window")
+	iron.recover_t = 0.0
+	iron.boss_stage = 2; iron.charging = 0.01; iron.charge_t = 10
+	iron._boss_ai(0.05, 250, 0, 250, iron.spd)
+	_check(iron.recover_t == 0.0 and iron.charge_windup == 0.45, "Overdrive Ironclad keeps its original quick rhythm")
+	iron.boss_stage = 1
+	iron.x = a.P.x - 900; iron.charging = 0.01; iron.charge_t = 10
+	iron._boss_ai(0.05, 900, 0, 900, iron.spd)
+	_check(iron.recover_t == 0.0, "a charge that ends far from the villain does not stall Ironclad out of range")
+	iron.x = start
 	iron.hp = iron.max_hp * 0.49; iron.slam_cd = 0; iron.charge_t = 10; iron.x = start
 	iron._boss_ai(0.01, 250, 0, 250, iron.spd)
 	_check(iron.slam != null and iron.slam.T < 1.0 and iron.slam.T >= 0.85 and iron.slam.radius == 115 and iron.slam_cd <= 3.2, "enraged Ironclad slams faster, wider and more often")

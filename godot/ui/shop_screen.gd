@@ -23,6 +23,7 @@ var shop_info_l: Label
 var odds_box: GridContainer
 var _offer_buy_buttons := {}
 var _offer_lock_buttons := {}
+var _offer_ban_buttons := {}
 const SUPPLY_DESCS := {"disguise":"Disguise · Lose pursuit for 4s. Firing reveals you.", "grenade":"Chem Beaker · Lob along your aim; shatters in a green blast after a short fuse.",
 	"shrink_pill":"Shrinking Pill · 55% size and hitbox for 10s. Replaces enlargement.",
 	"enlarge_pill":"Enlargement Pill · 160% size for 10s. Walk over small ground enemies to stomp them.",
@@ -170,7 +171,7 @@ func refresh(focus_idx := -1) -> void:
 		stat.custom_minimum_size.x = 80 if i % 2 else 104
 	stats_box.add_child(stat_grid)
 	for c in offers_box.get_children(): offers_box.remove_child(c); c.queue_free()   # detach now: focus_default() must never pick a card that is about to be freed
-	_offer_buy_buttons.clear(); _offer_lock_buttons.clear()
+	_offer_buy_buttons.clear(); _offer_lock_buttons.clear(); _offer_ban_buttons.clear()
 	var focus_me: Control = null
 	for i in Run.offers.size():
 		if not Run.item_enabled(Run.offers[i].it):continue
@@ -231,6 +232,11 @@ func _wire_focus() -> void:
 	var keys: Array = _offer_buy_buttons.keys(); keys.sort()
 	var buys: Array = keys.map(func(k): return _offer_buy_buttons[k]).filter(usable)
 	var locks: Array = keys.map(func(k): return _offer_lock_buttons[k]).filter(usable)
+	var lock_row: Array = []
+	for k in keys:
+		lock_row.append(_offer_lock_buttons[k])
+		if _offer_ban_buttons.has(k): lock_row.append(_offer_ban_buttons[k])
+	lock_row = lock_row.filter(usable)
 	var action_row := [reroll_btn, odds_btn, blueprints_btn, next_btn]
 	var actions: Array = action_row.filter(usable)
 	var link := func(a: Control, side: StringName, b: Control) -> void:
@@ -240,7 +246,7 @@ func _wire_focus() -> void:
 			link.call(row[i], &"focus_neighbor_left", row[i - 1] if i > 0 else null)
 			link.call(row[i], &"focus_neighbor_right", row[i + 1] if i + 1 < row.size() else tail)
 	chain.call(buys, next_btn if usable.call(next_btn) else null)
-	chain.call(locks, next_btn if usable.call(next_btn) else null)
+	chain.call(lock_row, next_btn if usable.call(next_btn) else null)
 	chain.call(actions, null)
 	var below := func(k: int) -> Control:
 		var pick: Control = action_row[mini(k, action_row.size() - 1)]
@@ -253,6 +259,8 @@ func _wire_focus() -> void:
 		if usable.call(buy):
 			link.call(buy, &"focus_neighbor_bottom", down)
 			if usable.call(lock): link.call(buy, &"focus_neighbor_top", lock)
+		var ban: Control = _offer_ban_buttons.get(k)
+		if usable.call(ban): link.call(ban, &"focus_neighbor_bottom", buy if usable.call(buy) else down)
 	# Up from the action row returns to the nearest usable card (Buy first, then Lock).
 	var up_target: Control = buys[buys.size() - 1] if not buys.is_empty() else (locks[locks.size() - 1] if not locks.is_empty() else null)
 	var up_left: Control = buys[0] if not buys.is_empty() else (locks[0] if not locks.is_empty() else null)
@@ -418,9 +426,6 @@ func _offer(i: int) -> Array:
 	var description := Run.offer_description(it, quality)
 	if it.id in Run.CAPACITORS and Run.capacitor_id(to_orb)!="":
 		description += "\nReplaces " + Run.ITEM[Run.capacitor_id(to_orb)].name
-	if not to_orb and it.id == "telescope" and Run.aim_guide_level() >= 1:
-		name_text += " II"
-		description = description.replace(it.desc, "Crosshair at max range. Mouse aim follows the cursor.")
 	vb.add_child(UiKit.label(name_text, 13, UiKit.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	var d := UiKit.label(description, 11, UiKit.TEXT); d.size_flags_vertical = Control.SIZE_EXPAND_FILL; vb.add_child(d)
 	var back := 0
@@ -443,8 +448,22 @@ func _offer(i: int) -> Array:
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var border: Color = Color.WHITE if state == "focus" else (UiKit.GOLD if locked else UiKit.LINE)
 		lock.add_theme_stylebox_override(state, UiKit.box(Color("#2c3c3d") if state in ["hover", "focus"] else Color("#223031"), border, 1, 3))
-	lock.disabled = o.sold; _focusable(lock); vb.add_child(lock)
+	lock.disabled = o.sold; _focusable(lock)
 	_offer_lock_buttons[i] = lock
+	if Run.can_ban_offer(i):
+		# Funded depot ban slots: strike this module from the rest of the run and restock the slot.
+		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 4); vb.add_child(row)
+		lock.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(lock)
+		var ban := UiKit.button("Ban (%d)" % Run.bans_left(), _on_ban.bind(i), true)
+		ban.name = "BanOffer"; ban.add_theme_font_size_override("font_size", 10); ban.custom_minimum_size.y = 28
+		ban.tooltip_text = "Ban %s: it will not appear in the depot again this run. %d ban%s left." % [it.name, Run.bans_left(), "" if Run.bans_left() == 1 else "s"]
+		for state in ["normal", "hover", "pressed", "focus"]:
+			var edge: Color = Color.WHITE if state == "focus" else UiKit.BAD
+			ban.add_theme_stylebox_override(state, UiKit.box(Color("#3a2224") if state in ["hover", "focus"] else Color("#2a1c1e"), edge, 1, 3))
+		ban.add_theme_color_override("font_color", UiKit.BAD)
+		_focusable(ban); row.add_child(ban)
+		_offer_ban_buttons[i] = ban
+	else: vb.add_child(lock)
 	var b := UiKit.button("SOLD" if o.sold else ("⚙ %d" % (o.price - back)), _on_buy.bind(i))
 	var available := Run.item_available(it, false, to_orb)
 	b.disabled = o.sold or short > 0 or not available; _focusable(b)
@@ -480,6 +499,12 @@ func _on_toggle_weapon_target() -> void:
 	_confirm_id = ""
 	refresh()
 	_focus_later(weapon_target_btn)
+
+func _on_ban(i: int) -> void:
+	if not Run.ban_offer(i): return
+	_confirm_id = ""; Sfx.play("reroll"); refresh()
+	# Stay on the restocked card: its Ban if more bans remain, otherwise its Lock.
+	_focus_later(_offer_ban_buttons.get(i, _offer_lock_buttons.get(i, next_btn)))
 
 func _on_lock(i: int) -> void:
 	if not Run.toggle_offer_lock(i): return

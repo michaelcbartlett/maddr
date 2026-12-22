@@ -79,7 +79,7 @@ func _run() -> void:
 	var plain_shops := _shops_with(target.id, 1500)
 	run.intel.assign(target.id, cap)
 	var rigged_shops := _shops_with(target.id, 1500)
-	_check(1500 - rigged_shops < (1500 - plain_shops) * 0.5, "rigging cuts the chance of missing the module in more than half (%d -> %d shops contain it of 1500)" % [plain_shops, rigged_shops])
+	_check(rigged_shops > plain_shops * 2, "rigging more than doubles how often shops stock the module (%d -> %d shops contain it of 1500)" % [plain_shops, rigged_shops])
 	print("Intel odds for %s (%d points): pool picks %d -> %d of 6000, shops containing it %d -> %d of 1500" % [target.id, cap, base_hits, rigged_hits, plain_shops, rigged_shops])
 	run.intel.reset()
 
@@ -150,7 +150,7 @@ func _run() -> void:
 	await _tap(JOY_BUTTON_DPAD_RIGHT)
 	_check(root.gui_get_focus_owner() == depot.blueprints_btn, "D-pad Right goes directly from odds to blueprints")
 	await _tap(JOY_BUTTON_A)
-	_check(ov.visible and ov.catalog_filter.selected == 3 and ov.info_l.text.contains("clear the wave"), "blueprints button explains discovery when no plans are available")
+	_check(ov.visible and ov.catalog_filter.selected == 3 and ov.info_l.text.to_lower().contains("clear the wave"), "blueprints button explains discovery when no plans are available")
 	await _tap(JOY_BUTTON_B)
 	_check(root.gui_get_focus_owner() == depot.blueprints_btn, "closing blueprints returns to its own button")
 	run.unlocks.collect_blueprint("pulse", "ammo")

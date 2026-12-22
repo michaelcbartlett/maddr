@@ -109,11 +109,17 @@ var air := 0.0
 var slam_cd := 4.0
 var punch_cd := 0.0
 var punch_t := 0.0
+var recover_t := 0.0   # Ironclad stands winded after a charge or slam: no attacks, takes extra damage
+const IRONCLAD_RECOVERY := 1.2
+const IRONCLAD_RAGE_RECOVERY := 0.9
+const IRONCLAD_RECOVERY_DAMAGE := 1.25
 var punch_dir := Vector2.RIGHT
 var blink_cd := 2.0
 var fire_cd := 5.0
 var fire_points := PackedVector2Array()
 var fire_cursor := 0
+var volley_t := 0.0       # Surge: wind-up left before the post-teleport lightning fan
+var volley_rage := false  # Surge: that fan also releases the rage ring
 var shard_cd := 1.5
 var nova_cd := 4.0
 var laser_cd := 3.0
@@ -205,11 +211,12 @@ func setup(arena: Node, t: String, px: float, py: float) -> void:
 			psychic = PsychicBoss.new()
 			action_cd = 1.15
 		if hero == "ironclad":
-			spd *= float(B.get("speed", 1.0)); charge_t = 1.25; charge_windup = 0.55; slam_cd = 2.4
+			spd *= float(B.get("speed", 1.0)); charge_t = 1.25; charge_windup = 0.7; slam_cd = 2.4
 
 func damage_taken(element: String) -> float:
 	if psychic != null and psychic.cloaked: return 0.0
-	return float(Run.ET[type].get("damage_taken", {}).get(element, 1.0))*(0.85 if buff_t>0.0 else 1.0)
+	var recovering := IRONCLAD_RECOVERY_DAMAGE if recover_t > 0.0 else 1.0
+	return float(Run.ET[type].get("damage_taken", {}).get(element, 1.0))*(0.85 if buff_t>0.0 else 1.0)*recovering
 
 func targetable() -> bool:
 	return not dead and not ally and (psychic == null or not psychic.cloaked)
@@ -594,6 +601,13 @@ func _minion_damage(base: float, weapon_share: float) -> float:
 	var derived := Run.orb_derived if orb_minion else Run.D
 	return (base + derived.dmg * weapon_share) * stats.minionMul
 
+## Ironclad's punish window after a charge or slam lands near the villain. Far from the fight he keeps closing
+## in (recovering out of range only stretches the wave); Overdrive keeps its original relentless rhythm.
+const IRONCLAD_RECOVERY_RANGE := 280.0
+func _ironclad_recover(rage: bool, overdrive: bool) -> void:
+	if overdrive or Vector2(A.P.x - x, A.P.y - y).length() > IRONCLAD_RECOVERY_RANGE: return
+	recover_t = IRONCLAD_RAGE_RECOVERY if rage else IRONCLAD_RECOVERY
+
 func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 	var P = A.P
 	var AW: float = A.AW; var AH: float = A.AH
@@ -605,8 +619,13 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 		"ironclad":   # armored bruiser: flying rush, rocket slam and proximity punch
 			var rage := hp < max_hp * 0.5 or boss_stage==2
 			punch_cd=maxf(0.0,punch_cd-dt)
-			charge_windup = 0.45 if rage else 0.55   # a touch more telegraph than before (was 0.4 / 0.5)
+			var overdrive := boss_stage==2
+			# Overdrive keeps the old quick tells; the wave-5 fight gives slower players time to read the charge.
+			charge_windup = 0.45 if overdrive else (0.6 if rage else 0.7)
 			if rage: sp *= 1.18
+			if recover_t > 0.0:   # winded after a charge or slam: the punish window
+				recover_t = maxf(0.0, recover_t - dt); air = 0.0
+				return
 			if slam != null:
 				gfx.airborne_move=true
 				var s: Dictionary = slam; s.t -= dt; var k: float = 1.0 - maxf(0.0, s.t) / s.T
@@ -621,6 +640,7 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 					if not Sfx.play_group("ironclad_landing"): A.snd("slam")
 					if Vector2(P.x-x,P.y-y).length()<rr+P.r and A.nav.clear_segment(Vector2(x,y),Vector2(P.x,P.y),0.0):A.hurt_player(dmg*1.2)
 					slam = null
+					_ironclad_recover(rage, overdrive)
 				return
 			if punch_t>0.0:
 				var before:=punch_t;punch_t=maxf(0.0,punch_t-dt)
@@ -637,6 +657,9 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 			if charging > 0.0:
 				charging -= dt; x += cvx * dt; y += cvy * dt
 				if randf() < 0.5: A.poof(x, y + 20, Color("#888888"), 1, 30)
+				if charging <= 0.0:
+					_ironclad_recover(rage, overdrive)
+					slam_cd = maxf(slam_cd, 1.0)   # never chain a leap straight off the end of a charge
 			elif charge_t < 0.0:
 				charge_t -= dt
 				if charge_t < -charge_windup:
@@ -658,6 +681,7 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 			preload("res://game/viper_boss.gd").tick(self, dt, sp)
 		"surge":   # speedster: blink + lightning volleys
 			if preload("res://game/surge_fire.gd").tick(self,dt):return
+			if preload("res://game/surge_fire.gd").tick_windup(self,dt):return
 			blink_cd -= dt
 			if blink_cd <= 0.0:
 				var rage := hp < max_hp * 0.5; blink_cd = 1.5 if rage else 2.3
@@ -669,11 +693,8 @@ func _boss_ai(dt: float, dx: float, dy: float, d: float, sp: float) -> void:
 				A.poof(x, y, Color("#fff36b"), 14, 160)
 				A.add_lightning_arc(Vector2(x, y), Vector2(nx, ny), Color("#fff36b"), 0.25)
 				x = nx; y = ny; A.poof(x, y, Color("#fff36b"), 14, 160); A.snd("blink")
-				preload("res://game/surge_fire.gd").volley(self, 5, 0.16, 380.0)
-				if rage:
-					for i in 16:
-						var a := i * TAU / 16.0
-						A.ebul.append({"x": x, "y": y, "vx": cos(a) * 230, "vy": sin(a) * 230, "r": 5.0, "dmg": dmg * 0.5, "t": 3.0, "col": Color("#fff36b"), "zap": true})
+				# The fan no longer fires on landing: a short visible wind-up gives the player time to react.
+				preload("res://game/surge_fire.gd").telegraph(self, rage)
 			else:
 				var want := 1.0 if d > 230 else (-1.0 if d < 170 else 0.0)
 				_move((dx / d * want - dy / d * 0.8) * sp * dt, (dy / d * want + dx / d * 0.8) * sp * dt)

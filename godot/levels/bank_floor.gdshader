@@ -65,6 +65,11 @@ void fragment(){
 		float bars=line(w.x-at.x-48.0,1.0)+line(w.x-at.x+48.0,1.0);
 		color+=fixture_tint.rgb*0.18*fixture_power*reflection*(1.0-oak)*(1.0-bars*0.3);
 	}
+	for(int i=0;i<8;i++){
+		if(i>=wet_glow_count)break;
+		vec2 d=(w-wet_glow_points[i].xy)/wet_glow_points[i].zw;
+		color+=wet_glow_colors[i].rgb*wet_glow_colors[i].a*exp(-dot(d,d))*0.38*(1.0-oak);
+	}
 	for(int i=0;i<16;i++){
 		if(i>=wet_ray_count)break;
 		vec2 a=wet_rays[i].xy+vec2(0,26), b=wet_rays[i].zw+vec2(0,26), ab=b-a;

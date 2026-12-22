@@ -25,7 +25,7 @@ func _focus() -> Control: return root.gui_get_focus_owner()
 func _name(c: Control) -> String: return "<none>" if c == null else (c.text if c is Button else c.name)
 
 func _run() -> void:
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.arena.set_process(false)
 	await process_frame

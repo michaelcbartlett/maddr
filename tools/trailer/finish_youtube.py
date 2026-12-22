@@ -141,6 +141,10 @@ def make_filter(has_audio: bool, *, no_text=False, gameplay_only=False):
         f"[0:v]fps=30,scale=1920:1080:flags=lanczos,setsar=1,trim=duration={gameplay_seconds},setpts=PTS-STARTPTS[game]",
     ]
     current = "game"
+    if gameplay_only:
+        # Keep the edges quieter without obscuring the street shadows.
+        graph.append("[game]eq=gamma=1.055:saturation=1.07,format=gbrp,vignette=angle=PI/8[graded]")
+        current = "graded"
     if not gameplay_only:
         graph += [
         # 8 seconds = 240 frames; the laboratory slowly moves.
@@ -157,7 +161,30 @@ def make_filter(has_audio: bool, *, no_text=False, gameplay_only=False):
         current=nxt
     graph.append(f"[{current}]fade=t=out:st=59.3:d=0.7,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[vout]")
     graph.append("[1:a]atrim=duration=60,asetpts=PTS-STARTPTS,aresample=48000,volume=0.72,afade=t=in:d=0.18,afade=t=out:st=58:d=2[music]")
-    if has_audio:
+    if has_audio and gameplay_only:
+        # Give transients a little space in the song. Key from the dry game
+        # stem so the music recovers naturally between volleys.
+        graph += [
+            "[0:a]atrim=duration=60,asetpts=PTS-STARTPTS,aresample=48000,apad=whole_dur=60,"
+            "highpass=f=36,equalizer=f=105:t=q:w=0.9:g=2.5,afade=t=out:st=59.3:d=0.7,asplit=2[key][fx]",
+            "[music][key]sidechaincompress=threshold=0.055:ratio=2.2:attack=7:release=180:link=maximum[bed]",
+        ]
+        # A short rush of air into the boss, beam and final crowd reveals.
+        # The descending low hit starts exactly on the first frame of each cut.
+        for cut, lead, pitch in [(30, 0.72, 51), (40, 0.35, 74), (55, 0.95, 46)]:
+            graph += [
+                f"anoisesrc=color=pink:r=48000:d={lead}:seed={cut},highpass=f=240,lowpass=f=4200,"
+                f"afade=t=in:d={lead}:curve=qua,afade=t=out:st={lead-0.035}:d=0.035,"
+                f"adelay={round((cut-lead)*1000)}[air{cut}]",
+                f"aevalsrc='0.26*sin(2*PI*({pitch}*t+3*(1-exp(-42*t))))*exp(-7*t)':s=48000:d=0.8,"
+                f"afade=t=in:d=0.003,adelay={cut*1000}[hit{cut}]",
+            ]
+        graph += [
+            "[bed][fx][air30][hit30][air40][hit40][air55][hit55]"
+            "amix=inputs=8:duration=first:weights='1 1.12 0.85 1 0.64 0.65 1 1':normalize=0,"
+            "volume=1.80,alimiter=limit=0.82:attack=5:release=90:level=0:latency=1[aout]",
+        ]
+    elif has_audio:
         graph += [
             f"[0:a]atrim=duration={gameplay_seconds},asetpts=PTS-STARTPTS,aresample=48000,volume=0.48,apad=whole_dur=60[sfx]",
             "[music][sfx]amix=inputs=2:duration=first:normalize=0,volume=1.3335,alimiter=limit=0.89:attack=5:release=80:level=0[aout]",
@@ -181,10 +208,11 @@ def build_command(source: Path, output: Path, *, test=False, no_text=False, game
     filter_file=GRAPHICS/("finish-action-filter.txt" if gameplay_only else "finish-no-text-filter.txt" if no_text else "finish-filter.txt")
     filter_file.write_text(make_filter(has_audio,no_text=no_text,gameplay_only=gameplay_only),encoding="utf-8")
     cmd += ["-filter_complex",filter_file.read_text(encoding="utf-8"),"-map","[vout]","-map","[aout]",
-            "-t","2" if test else "60","-r","30","-frames:v","60" if test else "1800",
+            "-t","2" if test else "60","-r","30",
             "-c:v","libx264","-preset","fast" if test else "medium","-crf","18","-profile:v","high",
             "-level:v","4.1","-pix_fmt","yuv420p","-maxrate","16M","-bufsize","32M",
             "-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709","-color_range","tv",
+            "-x264-params","colorprim=bt709:transfer=bt709:colormatrix=bt709",
             "-c:a","aac","-b:a","320k","-ar","48000","-ac","2","-movflags","+faststart",
             "-metadata","title=The Diabolical Doctor | 60 Second Gameplay Trailer",
             "-metadata","artist=Carakal Games",str(output)]

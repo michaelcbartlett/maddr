@@ -1,10 +1,10 @@
 extends SceneTree
 ## Reference tests captured from the original browser renderer before the transfer.
 ## Exercises every item, all poses, 12 ammo/frame pairs, stacked modules and mixed builds.
-const Art = preload("res://character/art_renderer.gd")
-const Rig = preload("res://character/villain.gd")
-const Pen = preload("res://character/pixel_pen.gd")
-const Pixels = preload("res://character/pixel_canvas.gd")
+var Art
+var Rig
+var Pen
+var Pixels
 const REFERENCE = "res://character/tests/reference/"
 var failures := 0
 var comparisons := 0
@@ -14,6 +14,8 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	# Loaded here because these scripts need the autoloads.
+	Art = load("res://character/art_renderer.gd"); Rig = load("res://character/villain.gd"); Pen = load("res://character/pixel_pen.gd"); Pixels = load("res://character/pixel_canvas.gd")
 	seed(731)
 	var started = Time.get_ticks_msec()
 	var skin = Art.body_skin
@@ -27,6 +29,13 @@ func _run() -> void:
 	for table in ["ammo","frames","items"]:
 		var game_table = JSON.parse_string(FileAccess.get_file_as_string("res://data/"+table+".json"))
 		_check(game_table == definitions[table],"character/game definitions agree: "+table)
+	# Barrel width was tuned after the reference sheets were captured, so draw them with the original values.
+	Art.new().configure([],"laser","pistol")   # loads the shared definitions
+	var tuned := {}
+	for item in Art._definitions.items:
+		if item.id in ["flare","singular"]:
+			tuned[item.id] = item.add.widthPct
+			item.add.widthPct = {"flare":0.3,"singular":0.5}[item.id] / 0.3   # the renderer now scales widthPct by 0.3
 	for index in manifest.cases.size():
 		var config: Dictionary = manifest.cases[index]
 		var art = Art.new()
@@ -57,6 +66,8 @@ func _run() -> void:
 		var state = {"moving":true,"firing":true,"recoil":0.5,"flash":0.1}
 		for effect in body.anims+gun.anims+off.anims: art.draw_effect(pen,effect,state,0.37)
 		art.draw_shout(pen,0.37)
+	for item in Art._definitions.items:
+		if tuned.has(item.id): item.add.widthPct = tuned[item.id]
 	_test_rig()
 	_test_dense_build()
 	Art.body_skin = skin

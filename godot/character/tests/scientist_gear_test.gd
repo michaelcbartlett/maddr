@@ -1,8 +1,8 @@
 extends SceneTree
 ## Every worn item must visibly change the native scientist, in every movement clip, without moving him.
-const Rig = preload("res://character/villain.gd")
-const Gear = preload("res://character/scientist_gear.gd")
-const Scientist = preload("res://character/scientist_sprites.gd")
+var Rig
+var Gear
+var Scientist
 var checks := 0
 var failures := 0
 func _initialize() -> void: call_deferred("_run")
@@ -16,6 +16,8 @@ func _difference(a: Image, b: Image) -> int:
 			if a.get_pixel(x,y) != b.get_pixel(x,y): n += 1
 	return n
 func _run() -> void:
+	# Loaded here because these scripts need the autoloads.
+	Rig = load("res://character/villain.gd"); Gear = load("res://character/scientist_gear.gd"); Scientist = load("res://character/scientist_sprites.gd")
 	var items := {}
 	for it in JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json")): items[it.id] = it
 	for id in Gear.WORN: _check(items.has(id),"%s is a real item" % id)

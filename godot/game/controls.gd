@@ -101,7 +101,7 @@ func _input(e: InputEvent) -> void:
 	if not capturing and e.is_action_pressed("mute") and not e.is_echo(): Settings.set_muted(not Settings.muted)
 
 func _process(_dt: float) -> void:
-	var cursor := Input.MOUSE_MODE_HIDDEN if (aim_src == "pad" or Run.aim_guide_level() >= 2) and get_tree().paused == false and _in_play() else Input.MOUSE_MODE_VISIBLE
+	var cursor := Input.MOUSE_MODE_HIDDEN if aim_src == "pad" and get_tree().paused == false and _in_play() else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != cursor: Input.mouse_mode = cursor
 
 func _in_play() -> bool:

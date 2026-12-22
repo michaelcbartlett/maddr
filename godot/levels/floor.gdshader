@@ -67,11 +67,12 @@ void fragment() {
 	if (theme_id == 0 && inside) {
 		float water_time = street_preview ? preview_clock : TIME;
 		// wet asphalt: puddles that mirror the lamps, with rain ripples
-		float wet = smoothstep(0.56, 0.64, fbm(w * 0.0055 + vec2(3.1, 7.7)));
-		float damp = smoothstep(0.45, 0.6, fbm(w * 0.0055 + vec2(3.1, 7.7)));
+		float moisture = fbm(w * 0.0055 + vec2(3.1, 7.7));
+		float wet = smoothstep(0.56, 0.64, moisture);
+		float damp = smoothstep(0.45, 0.6, moisture);
 		if (street_preview) {
 			float pool = water_field(w);
-			wet = water_mask(w);
+			wet = smoothstep(0.525,0.565,pool);
 			float shore = smoothstep(0.51,0.525,pool)-smoothstep(0.525,0.55,pool);
 			col = mix(col,vec3(0.11,0.175,0.235)+col*0.24,wet*0.85);
 			col += vec3(0.045,0.075,0.105)*shore;
@@ -79,51 +80,56 @@ void fragment() {
 		}
 		col = mix(col, col * 0.9, damp);
 		col = mix(col, col * 0.7 + vec3(0.02, 0.03, 0.05), wet);
-		vec2 cell = floor(w / 22.0); vec2 f = fract(w / 22.0) - 0.5;
-		float tt = fract(water_time * 0.8 + hash(cell) * 7.0);
-		vec2 off = (vec2(hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.5;
-		float r = length(f - off);
-		float ring = exp(-abs(r - tt * 0.55) * 28.0) * (1.0 - tt) * step(0.35, hash(cell + 9.9));
-		if (street_preview) ring *= rain_strength;
-		g += normalize(f - off + 0.0001) * ring * (street_preview ? 0.12 : 1.4) * wet;
-		col += vec3(0.5, 0.6, 0.7) * ring * (street_preview ? 0.045 : 0.12) * wet;
-		if (street_preview) {
-			col += vec3(0.035,0.06,0.085)*wet;
-			// Broken, rippling lamp reflections belong to the wet ground only.
-			for (int i=0;i<24;i++) {
-				if (i>=street_lamp_count) break;
-				vec2 delta=w-(street_lamps[i]+vec2(34.2,12.0));
-				float ripple=sin(floor(w.y/3.0)*1.7+water_time*3.0)*4.0;
-				float streak=exp(-pow((delta.x+ripple)/(12.0+abs(delta.y)*0.11),2.0));
-				float falloff=exp(-abs(delta.y-50.0)/100.0)*smoothstep(-30.0,0.0,delta.y);
-				float broken=0.45+0.55*noise(vec2(floor(w.y/3.0),water_time*1.4));
-				col+=lamp_col.rgb*streak*falloff*broken*wet*0.5*wet_sheen;
+		// Dry asphalt has no ripple normals or reflections. Skip all three light loops.
+		if (wet > 0.0) {
+			vec2 cell = floor(w / 22.0); vec2 f = fract(w / 22.0) - 0.5;
+			float tt = fract(water_time * 0.8 + hash(cell) * 7.0);
+			vec2 off = (vec2(hash(cell + 3.1), hash(cell + 5.3)) - 0.5) * 0.5;
+			float r = length(f - off);
+			float ring = exp(-abs(r - tt * 0.55) * 28.0) * (1.0 - tt) * step(0.35, hash(cell + 9.9));
+			if (street_preview) ring *= rain_strength;
+			g += normalize(f - off + 0.0001) * ring * (street_preview ? 0.12 : 1.4) * wet;
+			col += vec3(0.5, 0.6, 0.7) * ring * (street_preview ? 0.045 : 0.12) * wet;
+			if (street_preview) {
+				col += vec3(0.035,0.06,0.085)*wet;
+				// Broken, rippling lamp reflections belong to the wet ground only.
+				for (int i=0;i<24;i++) {
+					if (i>=street_lamp_count) break;
+					vec2 delta=w-(street_lamps[i]+vec2(34.2,12.0));
+					float ripple=sin(floor(w.y/3.0)*1.7+water_time*3.0)*4.0;
+					float across=(delta.x+ripple)/(12.0+abs(delta.y)*0.11);
+					float streak=exp(-across*across);
+					float falloff=exp(-abs(delta.y-50.0)/100.0)*smoothstep(-30.0,0.0,delta.y);
+					float broken=0.45+0.55*noise(vec2(floor(w.y/3.0),water_time*1.4));
+					col+=lamp_col.rgb*streak*falloff*broken*wet*0.5*wet_sheen;
+				}
 			}
-		}
-		// Active roof lamps reflect only within the shared water mask.
-		for(int i=0;i<8;i++) {
-			if(i>=wet_glow_count) { break; }
-			vec2 offset=w-wet_glow_points[i].xy;
-			offset.x+=sin(floor(w.y/2.0)*0.7+water_time*3.0)*2.0;
-			vec2 shape=offset/max(wet_glow_points[i].zw,vec2(1.0));
-			float glow=exp(-dot(shape,shape)*1.4);
-			float glint=exp(-offset.x*offset.x/140.0-offset.y*offset.y/5.0);
-			float broken=0.6+0.4*water_noise(vec2(floor(w.y/2.0),water_time*1.5));
-			col+=wet_glow_colors[i].rgb*wet_glow_colors[i].a*wet*broken*(glow*0.45+glint*0.85);
-		}
-		// Reflected rays are projected beneath their live world-space source.
-		// The water mask clips both the streak and its glow at each pool edge.
-		for (int i=0;i<16;i++) {
-			if (i>=wet_ray_count) break;
-			vec2 a=wet_rays[i].xy+vec2(0.0,30.0);
-			vec2 b=wet_rays[i].zw+vec2(0.0,30.0);
-			vec2 ripple=vec2(sin(floor(w.y/2.0)*1.3+water_time*5.0),cos(w.x*0.1+water_time*4.0))*1.6;
-			vec2 ab=b-a; float along=clamp(dot(w+ripple-a,ab)/max(dot(ab,ab),0.01),0.0,1.0);
-			float distance_to_ray=length(w+ripple-(a+ab*along));
-			float core=exp(-distance_to_ray*distance_to_ray/7.0);
-			float glow=exp(-distance_to_ray*distance_to_ray/180.0);
-			float broken=0.6+0.4*noise(vec2(floor(w.y/2.0),water_time*2.0));
-			col+=wet_ray_colors[i].rgb*wet_ray_colors[i].a*wet*broken*(core*0.9+glow*0.25);
+			// Active roof lamps reflect only within the shared water mask.
+			for(int i=0;i<8;i++) {
+				if(i>=wet_glow_count) { break; }
+				vec2 offset=w-wet_glow_points[i].xy;
+				offset.x+=sin(floor(w.y/2.0)*0.7+water_time*3.0)*2.0;
+				vec2 shape=offset/max(wet_glow_points[i].zw,vec2(1.0));
+				float glow=exp(-dot(shape,shape)*1.4);
+				float glint=exp(-offset.x*offset.x/140.0-offset.y*offset.y/5.0);
+				float broken=0.6+0.4*water_noise(vec2(floor(w.y/2.0),water_time*1.5));
+				col+=wet_glow_colors[i].rgb*wet_glow_colors[i].a*wet*broken*(glow*0.45+glint*0.85);
+			}
+			// Reflected rays are projected beneath their live world-space source.
+			// The water mask clips both the streak and its glow at each pool edge.
+			for (int i=0;i<16;i++) {
+				if (i>=wet_ray_count) break;
+				vec2 a=wet_rays[i].xy+vec2(0.0,30.0);
+				vec2 b=wet_rays[i].zw+vec2(0.0,30.0);
+				vec2 ripple=vec2(sin(floor(w.y/2.0)*1.3+water_time*5.0),cos(w.x*0.1+water_time*4.0))*1.6;
+				vec2 ab=b-a; float along=clamp(dot(w+ripple-a,ab)/max(dot(ab,ab),0.01),0.0,1.0);
+				vec2 ray_offset=w+ripple-(a+ab*along);
+				float distance_sq=dot(ray_offset,ray_offset);
+				float core=exp(-distance_sq/7.0);
+				float glow=exp(-distance_sq/180.0);
+				float broken=0.6+0.4*noise(vec2(floor(w.y/2.0),water_time*2.0));
+				col+=wet_ray_colors[i].rgb*wet_ray_colors[i].a*wet*broken*(core*0.9+glow*0.25);
+			}
 		}
 		spec = vec3(0.9, 0.95, 1.0) * (0.08 * damp + 0.8 * wet); shine = mix(0.35, 1.0, wet);
 		if (street_preview) { spec *= 0.22*wet_sheen; shine = mix(0.25,0.65,wet); }

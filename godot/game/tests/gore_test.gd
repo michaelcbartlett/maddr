@@ -23,10 +23,10 @@ func _run() -> void:
 	for i in 60: g.update(1.0 / 30)
 	_check(g.drops.is_empty() and not g.batches.is_empty(), "drops land as stains")
 	var sounds = root.get_node("Sfx")
-	var channel: int = sounds._next
+	sounds._last.erase("enemy_death")
 	a.hit(cop, 16.0)
 	_check(cop.dead and g.pools.size() == 1 and g.pools[0].r >= cop.r * 2.7 and g.gibs.is_empty(), "an ordinary kill leaves a larger pool")
-	_check(sounds._next == channel, "an ordinary kill plays no death cue")
+	_check(sounds._last.has("enemy_death"), "an ordinary kill plays a death recording")
 	_check(not cop.gfx.get("skip_corpse", false), "an ordinary kill keeps the corpse")
 	var torn = make.call("cop", Vector2(-90, 0)); a.explode(torn.x, torn.y, torn.max_hp * 4.0, 40.0, Color.ORANGE)
 	_check(torn.dead and g.gibs.size() >= 14 and torn.gfx.get("skip_corpse", false), "explosive overkill throws more gibs")

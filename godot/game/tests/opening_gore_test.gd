@@ -68,5 +68,6 @@ func _run() -> void:
 	a.opening_mission=null
 	scene._start_wave()
 	_check(g.pools.is_empty() and g.gibs.is_empty() and g.batches.is_empty(),"a fresh mission clears previous gore")
-	scene.free()
+	for e in a.enemies: e.gfx.skip_corpse=true
+	await process_frame;scene.free();await process_frame   # let deferred corpses attach so they are freed too
 	print("OPENING GORE: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

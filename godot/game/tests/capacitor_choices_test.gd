@@ -20,7 +20,7 @@ func shot() -> Dictionary:
 func target(hp:=100.0):
 	var e=a.make_enemy("cop",a.P.x+300,a.P.y);e.max_hp=100;e.hp=hp;return e
 func _run() -> void:
-	run=root.get_node("Run");scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
+	run=root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run);scene=load("res://game/main.tscn").instantiate();root.add_child(scene);current_scene=scene
 	scene.set_process(false);a=scene.arena;a.set_process(false)
 	# Every alternate capacitor is available, charged once, and replaces all other types.
 	for old in run.CAPACITORS:

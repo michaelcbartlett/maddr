@@ -198,5 +198,4 @@ func _utility(it: Dictionary, wave: int) -> float:
 	if it.has("arm"): utility += 2.0
 	if it.has("consumable"): utility += 1.5
 	if it.has("action"): utility += 2.0
-	if it.get("set", {}).has("aimGuide"): utility += 0.8 if run.aim_guide_level() == 0 else 0.3
 	return utility / (1.0 + float(run.CNT.get(it.id, 0)) * 0.12)

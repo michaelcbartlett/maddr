@@ -35,7 +35,7 @@ func _kill(enemy, proc := true):
 
 func _run() -> void:
 	Corpse=load("res://enemies/enemy_corpse.gd")
-	run = root.get_node("Run")
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run)
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	scene.set_process(false); a = scene.arena; a.set_process(false)
 	await _start([])

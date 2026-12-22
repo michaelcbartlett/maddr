@@ -40,8 +40,10 @@ func hitstop(seconds: float) -> void:
 ## Real frame time in, simulation time out.
 func scale_dt(dt: float) -> float:
 	if _stop_t <= 0.0: return dt
-	_stop_t -= dt
-	return dt * STOP_SCALE
+	# Only slow the part of the frame covered by the remaining pause.
+	var held := minf(_stop_t, dt)
+	_stop_t -= held
+	return dt - held * (1.0 - STOP_SCALE)
 
 ## Camera target and offset for this frame. `shake` is the arena's px amplitude.
 ## `follow` is false while a scripted shot (bank room) owns the camera position.
@@ -96,8 +98,9 @@ func draw(g: CanvasItem) -> void:
 		var r: float = b.r * (0.35 + 0.9 * ease_out)
 		if b.core:
 			g.draw_circle(b.pos, r * 0.55 * fade, Color(1, 1, 1, 0.55 * fade * fade))
-			g.draw_circle(b.pos, r * 0.85, Color(b.col, 0.12 * fade))
-		g.draw_arc(b.pos, r, 0, TAU, 28, Color(b.col, 0.85 * fade), maxf(1.0, 4.0 * fade))
+			var extent := Vector2.ONE * r * 1.85
+			g.draw_texture_rect(LightPool.light_tex(), Rect2(b.pos - extent, extent * 2), false, Color(b.col, 0.56 * fade * fade))
+		g.draw_arc(b.pos, r, 0, TAU, 28, Color(b.col, (0.48 if b.core else 0.85) * fade), maxf(1.0, 4.0 * fade))
 	for s in sparks:
 		var fade: float = s.t / s.life
 		var d: Vector2 = s.vel.normalized() * s.len * (0.4 + fade)

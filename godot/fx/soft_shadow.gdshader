@@ -7,10 +7,10 @@ uniform float span_v = 0.2;            // UV height from the pivot to the top of
 uniform float max_blur = 14.0;         // blur radius in texels at the tip
 uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);   // frame rect in UV (x, y, w, h): no bleed from neighbours
 
-float sample_alpha(sampler2D tex, vec2 uv) {
+// 1 inside this frame's rect, 0 outside. TEXTURE is read in fragment(): it can't be passed to a function.
+float inside(vec2 uv) {
 	vec2 lo = region.xy, hi = region.xy + region.zw;
-	if (uv.x < lo.x || uv.y < lo.y || uv.x > hi.x || uv.y > hi.y) return 0.0;
-	return texture(tex, uv).a;
+	return uv.x < lo.x || uv.y < lo.y || uv.x > hi.x || uv.y > hi.y ? 0.0 : 1.0;
 }
 
 void fragment() {
@@ -24,7 +24,8 @@ void fragment() {
 		for (int i = 0; i < taps; i++) {
 			float ang = 6.2831853 * float(i) / float(taps) + float(ring) * 0.26;
 			float w = ring == 0 ? 2.0 : (ring == 1 ? 1.4 : 1.0);
-			sum += sample_alpha(TEXTURE, UV + vec2(cos(ang), sin(ang)) * rr * texel) * w;
+			vec2 at = UV + vec2(cos(ang), sin(ang)) * rr * texel;
+			sum += texture(TEXTURE, at).a * inside(at) * w;
 			weight += w;
 		}
 	}

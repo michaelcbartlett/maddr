@@ -122,7 +122,10 @@ func catalog_ids() -> Array:
 				ids.append(part + ":" + String(definition.id))
 	return ids
 
+const BAN_ID := "depot_ban"   # pseudo-row: Science funds depot ban slots one at a time
+
 ## Discovered blueprints still waiting for Science (starting parts and modules), then the ones already funded.
+## The depot-ban project always closes the list.
 func blueprint_ids() -> Array:
 	var waiting: Array = []; var funded: Array = []
 	for rule in Run.unlocks.rules:
@@ -131,7 +134,7 @@ func blueprint_ids() -> Array:
 		if rule.part == "ammo" and _definition("ammo:" + String(rule.id)).has("melee") and not Run.melee_enabled(): continue
 		var id: String = rule.id if rule.part == "item" else rule.part + ":" + rule.id
 		(waiting if Run.blueprint_awaiting_funding(rule.part, rule.id) else funded).append(id)
-	return waiting + funded
+	return waiting + funded + [BAN_ID]
 
 ## "ammo:bullet" -> ["ammo", "bullet"]; "boots" -> ["item", "boots"].
 func _part_id(id: String) -> Array:
@@ -162,9 +165,27 @@ func _build() -> void:
 		b.focus_entered.connect(Sfx.play.bind("ui"))
 		b.mouse_entered.connect(_show_info.bind(id))
 		list.add_child(b); _rows[id] = b
+	_link_done()
 	_refresh_rows()
 
+## Controller paths to Done: down from the last row, and down/right from the side-panel buttons.
+func _link_done() -> void:
+	var done := done_btn.get_path()
+	for b in [invest_one, invest_rest, reserve_btn]: b.focus_neighbor_bottom = done
+	invest_rest.focus_neighbor_right = done
+	if _rows.is_empty():
+		done_btn.focus_neighbor_top = catalog_filter.get_path(); return
+	var rows: Array = _rows.values()
+	rows[-1].focus_neighbor_bottom = done
+	if not _rows.has(_focused_id): done_btn.focus_neighbor_top = rows[0].get_path()
+
+func _ban_text() -> String:
+	var n: int = Run.next_ban_slot()
+	if n == 0: return "✓ Depot Bans · %d / %d slots" % [Run.MAX_BAN_SLOTS, Run.MAX_BAN_SLOTS]
+	return "🚫 Depot Ban slot %d · %d / %d Science" % [n, Run.intel.investment(Run.ban_slot_key(n)), Run.ban_slot_cost(n)]
+
 func _row_text(id: String) -> String:
+	if id == BAN_ID: return _ban_text()
 	var it := _definition(id)
 	if _is_part(id):
 		var part: String = id.get_slice(":", 0)
@@ -192,6 +213,7 @@ func _refresh_rows() -> void:
 	var total := 0; var unlocked := 0
 	if catalog_filter.selected >= Section.STARTING_PARTS:
 		for id in catalog_ids():
+			if id == BAN_ID: continue
 			total += 1
 			var pi := _part_id(id)
 			if Run.part_ready(pi[0], pi[1]): unlocked += 1
@@ -210,6 +232,7 @@ func _refresh_rows() -> void:
 
 func _on_focus(id: String) -> void:
 	_focused_id = id; _show_info(id)
+	if _rows.has(id): done_btn.focus_neighbor_top = _rows[id].get_path()
 
 ## Conditional pool before slot exclusions: only enabled modules eligible for the current build.
 func _tier_pool(id: String) -> Array:
@@ -252,6 +275,14 @@ func _availability(id: String) -> String:
 func _show_info(id: String) -> void:
 	_focused_id=id
 	invest_one.hide();invest_rest.hide();reserve_btn.hide()
+	if id == BAN_ID:
+		var n: int = Run.next_ban_slot()
+		info_l.text = ("No blueprints yet. Clear the wave with a pickup or defeat a boss to secure its signature blueprint.\n\n" if _rows.size() <= 1 else "") + "🚫 DEPOT BANS · %d / %d slots\nEach slot bans one module for the rest of a run: press Ban on a shop card and it is never stocked again until the next game." % [Run.ban_slots(), Run.MAX_BAN_SLOTS]
+		if n == 0: odds_l.text = "All ban slots funded."
+		else:
+			odds_l.text = "Slot %d funding: %d / %d Science" % [n, Run.intel.investment(Run.ban_slot_key(n)), Run.ban_slot_cost(n)]
+			_show_invest(id)
+		return
 	var it := _definition(id)
 	if _is_part(id):
 		var part: String = id.get_slice(":", 0)
@@ -295,14 +326,16 @@ func _show_invest(id: String) -> void:
 
 ## +1 / −1 point on a module. Feedback on refusals (no free points, cap reached, nothing to remove).
 func _adjust(id: String, delta: int) -> void:
-	if _is_part(id) or catalog_filter.selected == Section.BLUEPRINTS:
+	if id == BAN_ID or _is_part(id) or catalog_filter.selected == Section.BLUEPRINTS:
 		_show_info(id)
 		if delta > 0 and invest_one.visible and not invest_one.disabled: _focus_later(invest_one)
 		elif delta > 0 and reserve_btn.visible: _focus_later(reserve_btn)
+		elif delta > 0: _focus_later(done_btn)
 		return
 	if delta > 0 and (not Run.item_enabled(Run.ITEM[id]) or not Run.module_unlocked(id)):
 		Sfx.play("ui"); _show_info(id)
 		if invest_one.visible and not invest_one.disabled: _focus_later(invest_one)
+		else: _focus_later(done_btn)
 		return
 	if Run.intel.assign(id, delta):
 		Sfx.play("select" if delta > 0 else "reroll")
@@ -336,9 +369,21 @@ func _invest(amount: int) -> void:
 	var id:=_focused_id
 	if id=="":return
 	var pi := _part_id(id)
+	var at: int = _rows.keys().find(id)
+	if id == BAN_ID:
+		if Run.invest_ban_slot(amount): Sfx.play("select"); _refresh_rows(); _show_info(id); _focus_later(_rows[id])
+		else: Sfx.play("ui"); _show_info(id)
+		return
 	if Run.invest_unlock(pi[1],amount,pi[0]):
-		Sfx.play("select");_build();_show_info(id)
-		_focus_later(_rows.get(id,catalog_filter))
+		Sfx.play("select");_build()
+		# A funded module leaves the Locked Modules list: keep the cursor where it was, or on Done if the list emptied.
+		# A funded module leaves the Locked Modules list: go to Done, with Up returning to where the row was.
+		if _rows.has(id):
+			_show_info(id); _focus_later(_rows[id]); return
+		if not _rows.is_empty():
+			var near: Button = _rows.values()[clampi(at, 0, _rows.size() - 1)]
+			_on_focus(_rows.find_key(near)); done_btn.focus_neighbor_top = near.get_path()
+		_focus_later(done_btn)
 	else:
 		Sfx.play("ui");_show_info(id)
 

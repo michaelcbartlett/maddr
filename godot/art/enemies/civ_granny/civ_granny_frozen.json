@@ -1,0 +1,60 @@
+{
+  "format": "enemy-edited-clip-v1",
+  "native": true,
+  "kind": "civ_granny",
+  "animation": "frozen",
+  "frame_width": 53,
+  "frame_height": 90,
+  "frame_count": 1,
+  "fps": 1,
+  "holds": [
+    1
+  ],
+  "origin": [
+    28,
+    80
+  ],
+  "anchors": [
+    {
+      "head": [
+        11.52,
+        -57.6
+      ],
+      "eye": [
+        15.84,
+        -51.839999999999996
+      ],
+      "eye_far": [
+        8.64,
+        -51.839999999999996
+      ],
+      "chest": [
+        0,
+        -30.24
+      ],
+      "hand_n": [
+        18.0,
+        -28.8
+      ],
+      "hand_f": [
+        -14.4,
+        -25.2
+      ],
+      "muzzle": [
+        30.24,
+        -39.6
+      ]
+    }
+  ],
+  "loop": false,
+  "normal_mode": "moge-2",
+  "source_clip": "951-civ-granny-idle",
+  "source_video": ".local\\comfy-civilians\\output\\video\\mad-villain-sprite\\batch\\951-civ-granny-idle\\183735_00001_audio.mp4",
+  "source_sha256": "41ca0484c241ed26ea44ed7db89ade6a5d632ae3edef6aa28670d8067416f3a2",
+  "source_frames": [
+    40
+  ],
+  "normal_frame_keys": [
+    "04dff7c716c6aa6104ef51be"
+  ]
+}

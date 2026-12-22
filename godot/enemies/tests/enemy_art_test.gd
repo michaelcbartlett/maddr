@@ -162,7 +162,7 @@ func _test_combat() -> void:
 	if capture: await _shot("enemies-bosses")
 	# deaths leave a corpse that plays the death animation, then cleans up
 	var before := Corpse.live
-	var victims: Array = a.enemies.filter(func(e): return not e.dead and not e.boss).slice(0, 3)
+	var victims: Array = a.enemies.filter(func(e): return not e.dead and not e.boss and e.type != "k9").slice(0, 3)   # dogs run away instead
 	for v in victims: v.hp = 0.0; a.kill(v)
 	a._sync(0.0)
 	await process_frame; await process_frame

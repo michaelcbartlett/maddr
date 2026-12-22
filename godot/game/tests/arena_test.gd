@@ -12,8 +12,9 @@ var capture := false
 func _initialize() -> void: call_deferred("_run")
 
 func _run() -> void:
+	ProjectSettings.set_setting("game/demo_enabled", false)   # covers waves beyond the demo
 	seed(3015); capture = OS.get_cmdline_user_args().has("--screenshots")
-	run = root.get_node("Run"); run.new_run()
+	run = root.get_node("Run"); preload("res://game/tests/support/funding.gd").fund_all(run); run.new_run()
 	scene = load("res://game/main.tscn").instantiate(); root.add_child(scene); current_scene = scene
 	arena = scene.arena; arena.set_process(false)
 	# ---- flow: design -> difficulty -> wave 1 ----
@@ -78,7 +79,7 @@ func _run() -> void:
 	var origin = arena.villain.off_shoulder_global()
 	var enemy = arena.make_enemy("cop", origin.x + 56, origin.y); enemy.hp = 1000; enemy.max_hp = 1000
 	arena._update_melee(0.01); arena._update_melee(0.12)
-	_check(enemy.hp < 1000, "the arm punches nearby foes")
+	_check(enemy.hp == 1000 and run.melee_spec().is_empty(), "an empty arm shoves instead of attacking on its own")
 	_buy("offhand")
 	arena.P.aim = 0; arena.P.off_cd = 0; arena.gun_cd.fill(0); arena._fire_weapons(1.0 / 60.0, true, true)
 	_check(arena.projs.any(func(p): return p.source == -1 and p.vx < 0), "the arm gun fires opposite the main aim")
